@@ -66,7 +66,6 @@
   .chip small{font-weight:500;opacity:.6;margin-left:6px;font-size:12px}
   .who{display:block;font-size:13px;font-weight:500;color:var(--dim);margin-top:2px}
   .total{font-size:76px;line-height:1;text-align:center;color:var(--accent)}
-  .rank{text-align:center;font-weight:800;font-size:18px;margin-top:4px}
   .grid{font-size:30px;text-align:center;letter-spacing:4px;margin:14px 0 4px}
   .rowres{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
   .rowres:first-of-type{border-top:0}
@@ -202,7 +201,6 @@
   .who{color:var(--dim)}
   .plus{font-family:'Orbitron',sans-serif;font-weight:900;font-size:30px;color:#fff;text-shadow:0 0 12px var(--cyan),0 0 30px rgba(18,196,220,.6);margin-top:6px}
   .total{font-family:'Orbitron',sans-serif;font-weight:900;font-size:54px;color:#fff;text-shadow:0 0 10px #fff,0 0 26px var(--pink),0 0 60px var(--pink)}
-  .rank{font-family:'Mr Dafoe',cursive;font-weight:400;font-size:34px;color:var(--cyan);text-shadow:0 0 8px #fff,0 0 20px var(--cyan);transform:rotate(-4deg);margin-top:2px}
   .rowres{border-top:1px solid rgba(70,130,170,.22)}
   .rowres small{color:var(--dim)}
   .rowres .r{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:.06em;text-transform:uppercase;line-height:1.5}
@@ -350,7 +348,6 @@
   #npTip{position:fixed;z-index:50;pointer-events:none;background:rgba(5,7,14,.96);border:1px solid rgba(95,227,242,.5);border-radius:8px;padding:7px 10px;font-size:12.5px;color:#c9d4e3;box-shadow:0 6px 20px rgba(0,0,0,.6);max-width:220px}
   #npTip b{display:block;color:#fff;font-size:15px}
   .empty{color:#c9d4e3;font-size:14px;margin-top:8px}
-  .ranksub{text-align:center;color:#c9d4e3;font-size:14px;font-style:italic;margin-top:8px;letter-spacing:.01em}
   /* ---------- scoreboard, leagues, profile ---------- */
   #boards .card{margin-top:14px}
   .seg{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
@@ -398,7 +395,7 @@
       <div class="label">How it works</div>
       <ul class="rules">
         <li>You get 30 seconds to name one player who fits the prompt.</li>
-        <li>The last two prompts are the tough ones: prompt 4 is worth <b>×2</b>, prompt 5 is worth <b>×3</b>. Max score 800.</li>
+        <li>The last two prompts are the tough ones: prompt 4 is worth <b>×2</b>, prompt 5 is worth <b>×3</b>.</li>
         <li>Any right answer counts, but famous names score less.</li>
         <li>Name someone who doesn't fit and it's <b>Not a Guy</b>: keep guessing until the clock runs out. No right answer in time: <b>Ur a Bum</b>, 0 points.</li>
         <li>Some prompts list a minimum in the fine print (snaps, minutes or games). Name a guy under it and it's <b>Too Deep</b>: guess again.</li>
@@ -471,8 +468,6 @@
     <h1 class="logo" style="font-size:24px;margin-top:6px"><b>Nice</b><br><span>Pull</span></h1>
     <div class="card" style="margin-top:16px">
       <div class="total" id="total"></div>
-      <div class="rank" id="rank"></div>
-      <div class="ranksub" id="rankSub"></div>
       <div class="grid" id="grid"></div>
     </div>
     <div class="card" id="breakdown"></div>
@@ -511,17 +506,6 @@
 </div>
 
 <script type="text/plain" id="gamecode">
-// Titles (Austin, Nov 26): subtitle shows on the results screen only, never in shared text
-var TITLES = [
-  { min: 490, name: "Gigachad/The Schwab",      sub: "Nice! Now go touch grass." },
-  { min: 370, name: "Kind of a Beast",          sub: "how much time do you spend on Reddit?" },
-  { min: 250, name: "Sports Talk Radio Caller", sub: "you've definitely said \"I watched the tape\"" },
-  { min: 140, name: "Kind of a Bum",            sub: "your fantasy team is on autodraft" },
-  { min: 0,   name: "U Don't Know Ball",        sub: "at least you have hobbies" },
-];
-// Title cutoffs are set for a 700-point game and scale with the game's max (5-prompt games with ×2 and ×3 max out at 800).
-function titleFor(total, max){ const k = (max || 800) / 700; return TITLES.find(t => total >= Math.round(t.min * k)); }
-function rankFor(total, max){ return titleFor(total, max).name; }
 // 5-prompt games (from Game #3, Nov 28, 2026): prompt 4 counts double, prompt 5 triple. Older 7-prompt games count everything once.
 const MULTS5 = [1, 1, 1, 2, 3];
 const multAt = (g, i) => g && g.length === 5 ? MULTS5[i] : 1;
@@ -765,7 +749,7 @@ function renderStart(){
   const tick = () => { const el = document.getElementById("nextIn"); if(el) el.textContent = untilTomorrow(); };
   if(rec){
     $("playBtn").textContent = `See today's results · #${t}`;
-    $("gameBtns").innerHTML = `<p class="hint" style="font-size:14px;margin-top:14px">You played today's game: <b>${rec.total}</b> · ${esc(rankFor(rec.total, maxFor(t)))}<br>Next game in <b id="nextIn"></b></p>`;
+    $("gameBtns").innerHTML = `<p class="hint" style="font-size:14px;margin-top:14px">You played today's game: <b>${rec.total}</b><br>Next game in <b id="nextIn"></b></p>`;
   } else {
     $("playBtn").textContent = `Play today's game · #${t}`;
     $("gameBtns").innerHTML = `<p class="hint" style="font-size:14px;margin-top:14px">One game a day. One shot at it.</p>`;
@@ -903,10 +887,7 @@ $("nextBtn").onclick = () => { idx++; nextPrompt(); };
 
 function showResults(){
   const total = results.reduce((s,r)=>s+r.pts,0);
-  const max = maxFor(gameNo);
-  $("total").textContent = `${total} / ${max}`;
-  $("rank").textContent = rankFor(total, max);
-  $("rankSub").textContent = titleFor(total, max).sub;
+  $("total").textContent = `${total}`;
   const grid = results.map(r=>r.tier.emoji).join("");
   $("grid").innerHTML = results.map((r,k) => `<i class="bulb${r.t < 0 ? " off" : ""}" style="--tc:${r.tier.color};animation-delay:${.15 + k*.12}s" title="${esc(r.tier.name)}"></i>`).join("");
   $("breakdown").innerHTML = `<div class="label" style="margin-bottom:6px">Your pulls</div>` + results.map(r=>
@@ -914,10 +895,10 @@ function showResults(){
   const best = results.reduce((a,b)=> b.pts>a.pts?b:a, results[0]);
   const icons = results.map(r=>SPORT[r.s].split(" ")[0]).join("");
   // link sits mid-message: iMessage only builds a big preview card when a link ends (or is) the message
-  $("shareText").value = `Nice Pull · ${gameLabel}\nnicepull.io\n${grid}\n${total}/${max} · ${rankFor(total, max)}`;
+  $("shareText").value = `Nice Pull · ${gameLabel}\nnicepull.io\n${grid}\n${total} pts`;
   $("shareText").classList.add("hide");
   $("shareBtn").textContent = "Copy results";
-  saveScore(gameNo, {total, grid, rank: rankFor(total, max), results: results.map(r => ({q:r.q, s:r.s, d:r.d, name:r.name, t:r.t, pts:r.pts, m:r.m || 1, timeout:r.timeout, misses:r.misses, bum:r.bum}))});
+  saveScore(gameNo, {total, grid, rank: null, results: results.map(r => ({q:r.q, s:r.s, d:r.d, name:r.name, t:r.t, pts:r.pts, m:r.m || 1, timeout:r.timeout, misses:r.misses, bum:r.bum}))});
   const y = todayGame() - 1, showY = gameNo === todayGame() && y >= 0;
   $("yResBtn").classList.toggle("hide", !showY); $("yResMsg").classList.add("hide");
   $("boardsResBtn").textContent = "Scoreboard 🏆" + (isSignedIn() ? "" : " 🔒");
@@ -940,7 +921,7 @@ $("boardsResBtn").onclick = () => openBoards();
 
 // ---------- accounts: save games to the player's account ----------
 const sb = () => (typeof npSB !== "undefined" && npSB) ? npSB : null;
-const recToRow = (n, rec) => ({ user_id: window.NP_USER.id, game_no: +n, total: rec.total, rank: rankFor(rec.total, maxFor(n)),
+const recToRow = (n, rec) => ({ user_id: window.NP_USER.id, game_no: +n, total: rec.total, rank: null,
   results: rec.results || [], played_at: new Date(rec.at || Date.now()).toISOString() });
 async function cloudPush(n, rec){
   if(!isSignedIn() || !sb() || !rec || !rec.results) return;
@@ -1007,14 +988,14 @@ async function cloudSync(force){
 window.cloudSync = cloudSync;
 
 // ---------- your stats ----------
+// Calendar heat colors by score (no titles since Nov 28, 2026). Cutoffs are for an 800-point game; 7-prompt games scale to 700.
 const BANDS = [
-  { min: 560, name: "Gigachad/The Schwab",      color: "#b5f1fb", ink: "#05121a" },
-  { min: 423, name: "Kind of a Beast",          color: "#5cd3ea", ink: "#05121a" },
-  { min: 286, name: "Sports Talk Radio Caller", color: "#1fa9c6", ink: "#fff" },
-  { min: 160, name: "Kind of a Bum",            color: "#1b7f97", ink: "#fff" },
-  { min: 0,   name: "U Don't Know Ball",        color: "#1c5566", ink: "#fff" },
+  { min: 600, color: "#b5f1fb", ink: "#05121a" },
+  { min: 450, color: "#5cd3ea", ink: "#05121a" },
+  { min: 300, color: "#1fa9c6", ink: "#fff" },
+  { min: 150, color: "#1b7f97", ink: "#fff" },
+  { min: 0,   color: "#1c5566", ink: "#fff" },
 ];
-// Band cutoffs below are for an 800-point (5-prompt) game; older 7-prompt games scale to their 700 max.
 const bandOf = (total, n) => { const k = (n == null ? 800 : maxFor(n)) / 800; return BANDS.find(b => total >= Math.round(b.min * k)); };
 const DAYMS = 86400000;
 const gameDate = n => new Date(DAY0 + (Math.max(1, n) - 1) * DAYMS);   // UTC date of game #n (the bonus game shares launch day)
@@ -1034,7 +1015,7 @@ function demoScores(){
       return { q: "Demo prompt " + (i + 1), s, name: "Demo", t: tt >= 0 ? Math.max(0, tt) : -1, pts: tier.pts, timeout: bum || miss, misses: Math.floor(r() * 2.2), bum, d: i === 6 ? "hard" : i === 5 ? "medium" : "easy" };
     });
     const total = res.reduce((a, x) => a + x.pts, 0);
-    out[n] = { total, rank: rankFor(total), results: res, grid: "", at: gameDate(n).getTime() + 15 * 3600000 };
+    out[n] = { total, rank: null, results: res, grid: "", at: gameDate(n).getTime() + 15 * 3600000 };
   }
   return out;
 }
@@ -1134,10 +1115,10 @@ function calendarHTML(st){
     const ts = Date.UTC(calMonth.y, calMonth.m, d), n = Math.round((ts - DAY0) / DAYMS) + 1, g = n >= 1 ? byN[n] : undefined;   // the bonus game stays off the calendar
     const cls = (n === t ? " today" : "") + (n > t || n < 1 ? " fut" : "");
     if(g){ const b = bandOf(g.total, n);
-      h += `<button class="c${cls}" data-n="${n}" style="background:${b.color};color:${b.ink}" aria-label="${fmtDate(new Date(ts))}, game ${n}: ${g.total} points, ${esc(b.name)}">${d}<span class="sc">${g.total}</span></button>`;
+      h += `<button class="c${cls}" data-n="${n}" style="background:${b.color};color:${b.ink}" aria-label="${fmtDate(new Date(ts))}, game ${n}: ${g.total} points">${d}<span class="sc">${g.total}</span></button>`;
     } else h += `<div class="c${cls}">${d}</div>`;
   }
-  h += `</div><div class="scale" aria-label="Color key">` + BANDS.slice().reverse().map(b => `<span><i style="background:${b.color}"></i>${b.min}+ ${esc(b.name)}</span>`).join("") + `</div>`;
+  h += `</div><div class="scale" aria-label="Color key">` + BANDS.slice().reverse().map(b => `<span><i style="background:${b.color}"></i>${b.min}+</span>`).join("") + `</div>`;
   return h;
 }
 
@@ -1146,7 +1127,7 @@ function trendSVG(st){
   const W = 340, H = 170, L = 30, R = 12, T = 10, B = 22, iw = W - L - R, ih = H - T - B;
   const x = i => L + (G.length === 1 ? iw / 2 : i * iw / (G.length - 1)), y = v => T + ih - Math.min(v, 800) / 800 * ih;
   let s = `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Your total score for your last ${G.length} games">`;
-  for(const v of [0, ...BANDS.map(b => b.min).filter(Boolean).reverse(), 800]) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? "rgba(140,170,200,.14)" : "rgba(140,170,200,.4)"}" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end" font-size="9.5" fill="#8b93a7" style="font-variant-numeric:tabular-nums">${v}</text>`;
+  for(const v of [0, 200, 400, 600, 800]) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? "rgba(140,170,200,.14)" : "rgba(140,170,200,.4)"}" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end" font-size="9.5" fill="#8b93a7" style="font-variant-numeric:tabular-nums">${v}</text>`;
   const avgY = y(st.avg);
   s += `<line x1="${L}" x2="${W - R}" y1="${avgY}" y2="${avgY}" stroke="#ff8fc6" stroke-width="1" opacity=".75"/>`;
   s += `<path d="${G.map((g, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(g.total).toFixed(1)).join(" ")}" fill="none" stroke="#12c4dc" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -1168,7 +1149,7 @@ function wireTrend(st){
     xl.setAttribute("x1", x(i)); xl.setAttribute("x2", x(i)); xl.setAttribute("visibility", "visible");
     dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(g.total)); dot.setAttribute("visibility", "visible");
     const r = svg.getBoundingClientRect(), k = r.width / W;
-    showTip(r.left + x(i) * k, r.top + y(g.total) * k, `${g.total} pts`, `${labelFor(g.n)} · ${fmtDate(gameDate(g.n))} · ${rankFor(g.total, maxFor(g.n))}`);
+    showTip(r.left + x(i) * k, r.top + y(g.total) * k, `${g.total} pts`, `${labelFor(g.n)} · ${fmtDate(gameDate(g.n))}`);
   };
   const off = () => { xl.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); };
   hit.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / (r.width / W);
@@ -1200,7 +1181,7 @@ function renderStats(){
   const recent = st.games.slice(-10).reverse();
   body.innerHTML =
     (NP_DEMO ? `<p class="hint" style="margin-top:10px">Preview with sample data</p>` : "") +
-    `<div class="card"><div class="label">Average score</div><div class="hero"><span class="v">${st.avg.toFixed(0)}</span><span class="s">per game · ${esc(rankFor(st.avg))}</span></div>
+    `<div class="card"><div class="label">Average score</div><div class="hero"><span class="v">${st.avg.toFixed(0)}</span><span class="s">per game</span></div>
       <div class="kpis">
         <div class="kpi"><div class="k">Played</div><div class="v">${st.games.length}</div><div class="s">games</div></div>
         <div class="kpi"><div class="k">Best</div><div class="v">${st.best.total}</div><div class="s">${labelFor(st.best.n)}</div></div>
@@ -1214,12 +1195,12 @@ function renderStats(){
     `<div class="card"><div class="label">How your answers land</div><p class="hint" style="margin-top:6px;font-size:12px">Share of all ${totalAns} answers</p>${barsHTML(tierRows, Math.max(...tierRows.map(r => r.v)), r => Math.round(r.v / Math.max(1, totalAns) * 100) + "%")}</div>` +
     `<div class="card"><div class="label">Points by sport</div><p class="hint" style="margin-top:6px;font-size:12px">Average points per answer</p>${barsHTML(sportRows, 100, r => r.v.toFixed(0))}</div>` +
     `<div class="card"><div class="label">Tips from your games</div><ul class="insights">${insightsFor(st).map(i => `<li>${i.html}</li>`).join("")}</ul></div>` +
-    `<div class="card"><div class="label">Recent games</div><table class="gtable"><thead><tr><th>Game</th><th>Date</th><th class="r">Score</th><th>Title</th></tr></thead><tbody>` +
-      recent.map(g => `<tr class="click" data-n="${g.n}" tabindex="0"><td>${shortLabel(g.n)}</td><td>${fmtDate(gameDate(g.n))}</td><td class="r">${g.total}</td><td>${esc(rankFor(g.total, maxFor(g.n)))}</td></tr>`).join("") + `</tbody></table></div>`;
+    `<div class="card"><div class="label">Recent games</div><table class="gtable"><thead><tr><th>Game</th><th>Date</th><th class="r">Score</th></tr></thead><tbody>` +
+      recent.map(g => `<tr class="click" data-n="${g.n}" tabindex="0"><td>${shortLabel(g.n)}</td><td>${fmtDate(gameDate(g.n))}</td><td class="r">${g.total}</td></tr>`).join("") + `</tbody></table></div>`;
   // wire up
   const wireCal = () => {
     $("calWrap").querySelectorAll("button.c").forEach(b => { const n = +b.dataset.n, g = st.games.find(x => x.n === n);
-      tipOn(b, `${g.total} pts`, `${labelFor(n)} · ${fmtDate(gameDate(n))} · ${bandOf(g.total, n).name}`);
+      tipOn(b, `${g.total} pts`, `${labelFor(n)} · ${fmtDate(gameDate(n))}`);
       b.onclick = () => { hideTip(); if(!NP_DEMO) { if(showSaved(n)) return; } }; });
     $("calPrev").onclick = () => { calMonth.m--; if(calMonth.m < 0) { calMonth.m = 11; calMonth.y--; } $("calWrap").innerHTML = calendarHTML(st); wireCal(); };
     $("calNext").onclick = () => { calMonth.m++; if(calMonth.m > 11) { calMonth.m = 0; calMonth.y++; } $("calWrap").innerHTML = calendarHTML(st); wireCal(); };
@@ -1277,12 +1258,12 @@ function dayTable(rows, lg, n){
   if(!rows.length) return `<p class="empty">No scores on ${labelFor(n)} yet.${lg ? "" : " Be the first."}</p>`;
   let out = "", prev = 0;
   for(const r of rows){
-    if(!lg && r.pos > prev + 1 && prev >= 100) out += `<tr class="gap"><td colspan="4">⋯</td></tr>`;
+    if(!lg && r.pos > prev + 1 && prev >= 100) out += `<tr class="gap"><td colspan="3">⋯</td></tr>`;
     if(r.pos) prev = r.pos;
     out += `<tr class="${r.is_me ? "me" : ""}"><td class="pos">${r.pos || "–"}</td><td class="nm">${esc(r.username)}${r.is_me ? " <small>you</small>" : ""}</td>` +
-      `<td class="r">${r.total == null ? "—" : r.total}</td><td class="tt">${r.total == null ? "<small>Hasn't played</small>" : esc(rankFor(r.total, maxFor(n)))}</td></tr>`;
+      `<td class="r">${r.total == null ? "<small>Hasn't played</small>" : r.total}</td></tr>`;
   }
-  return `<table class="gtable btable"><thead><tr><th>#</th><th>Player</th><th class="r">Score</th><th>Title</th></tr></thead><tbody>${out}</tbody></table>`;
+  return `<table class="gtable btable"><thead><tr><th>#</th><th>Player</th><th class="r">Score</th></tr></thead><tbody>${out}</tbody></table>`;
 }
 function allTable(rows, lg){
   if(!rows.length) return `<p class="empty">No one qualifies yet.</p>`;
