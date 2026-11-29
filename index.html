@@ -219,6 +219,13 @@
   .who{color:var(--dim)}
   .plus{font-family:'Orbitron',sans-serif;font-weight:900;font-size:30px;color:#fff;text-shadow:0 0 12px var(--cyan),0 0 30px rgba(18,196,220,.6);margin-top:6px}
   .total{font-family:'Orbitron',sans-serif;font-weight:900;font-size:54px;color:#fff;text-shadow:0 0 10px #fff,0 0 26px var(--pink),0 0 60px var(--pink)}
+  .streak{font-family:'Orbitron',sans-serif;font-weight:700;font-size:15px;text-align:center;color:var(--sun);text-shadow:0 0 10px rgba(255,178,31,.55);margin-top:10px;letter-spacing:.04em}
+  .streak small{display:block;font-family:inherit;font-weight:400;font-size:12px;color:var(--dim);text-shadow:none;letter-spacing:0;margin-top:3px}
+  .crowd{font-size:14px;text-align:center;color:var(--chalk);margin-top:8px}
+  .crowd b{color:var(--cyan)}
+  .pulse{font-size:14px;color:var(--chalk);margin-top:8px}
+  .pulse b{color:var(--cyan)}
+  .rowres small.pl{display:block;color:var(--cyan);margin-top:2px}
   .rowres{border-top:1px solid rgba(70,130,170,.22)}
   .rowres small{color:var(--dim)}
   .rowres .r{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:.06em;text-transform:uppercase;line-height:1.5}
@@ -471,6 +478,7 @@
       <div class="badge" id="rvBadge"></div>
       <div class="you" id="rvYou"></div>
       <div class="sub" id="rvRead" style="margin-top:4px"></div>
+      <div class="pulse" id="rvPulse"></div>
       <div class="plus" id="rvPts"></div>
       <div class="deeper" id="rvDeeper"></div>
     </div>
@@ -497,6 +505,8 @@
     <div class="card" style="margin-top:16px">
       <div class="total" id="total"></div>
       <div class="grid" id="grid"></div>
+      <div class="crowd" id="crowd"></div>
+      <div class="streak" id="streak"></div>
     </div>
     <div class="card" id="breakdown"></div>
     <button class="btn" id="shareBtn">Copy results</button>
@@ -745,7 +755,7 @@ const loadScores = () => {
   if(drop){ try { localStorage.setItem(STORE, JSON.stringify(s)); } catch(e) {} }
   return s;
 };
-const saveScore = (n, rec) => { rec.at = rec.at || Date.now(); let isNew = false; try { const s = loadScores(); if(!s[n]) { s[n] = rec; isNew = true; } localStorage.setItem(STORE, JSON.stringify(s)); } catch(e) {} if(isNew) { cloudPush(n, rec); logFinish(n, rec); } };
+const saveScore = (n, rec) => { rec.at = rec.at || Date.now(); let isNew = false; try { const s = loadScores(); if(!s[n]) { s[n] = rec; isNew = true; } localStorage.setItem(STORE, JSON.stringify(s)); } catch(e) {} if(isNew) { cloudPush(n, rec); window.NP_FINISH = logFinish(n, rec); } };
 const labelFor = n => n === 0 ? "Bonus game" : `Game #${n}`;
 const shortLabel = n => n === 0 ? "Bonus" : `#${n}`;
 // the members' extra game: launch day's bonus game (0), then yesterday's game every day after
@@ -775,12 +785,14 @@ function renderStart(){
   }
   const rec = loadScores()[t];
   const tick = () => { const el = document.getElementById("nextIn"); if(el) el.textContent = untilTomorrow(); };
+  const streak = streakNow();
   if(rec){
     $("playBtn").textContent = `See today's results · #${t}`;
-    $("gameBtns").innerHTML = `<p class="hint" style="font-size:14px;margin-top:14px">You played today's game: <b>${rec.total}</b><br>Next game in <b id="nextIn"></b></p>`;
+    $("gameBtns").innerHTML = `<p class="hint" style="font-size:14px;margin-top:14px">You played today's game: <b>${rec.total}</b>${streak >= 2 ? ` · 🔥 ${streak}-day streak` : ""}<br>Next game in <b id="nextIn"></b></p>`;
   } else {
     $("playBtn").textContent = `Play today's game · #${t}`;
-    $("gameBtns").innerHTML = `<p class="hint" style="font-size:14px;margin-top:14px">One game a day. One shot at it.</p>`;
+    $("gameBtns").innerHTML = `<p class="hint" style="font-size:14px;margin-top:14px">${streak >= 1
+      ? `🔥 You're on a ${streak}-day streak. Play today to keep it going.` : "One game a day. One shot at it."}</p>`;
   }
   const y = t - 1, yrec = loadScores()[y];
   if(rec && y >= 0) $("gameBtns").insertAdjacentHTML("beforeend",
@@ -820,8 +832,50 @@ $("poolNote").textContent = `${N_GAMES} games · ${BANK.length} prompts · ${NAM
 
 const SPORT = {NFL:"🏈 NFL", NBA:"🏀 NBA", College:"🏟️ College", Crossover:"🔀 Crossover", MLB:"⚾ MLB", Golf:"⛳ Golf", Olympics:"🏅 Olympics", Tennis:"🎾 Tennis"};
 function chipHTML(p){ return `<span class="schip s-${p.s}">${SPORT[p.s]}</span>` + (p.d === "hard" ? `<span class="schip hardchip">🔥 Tough one</span>` : ""); }
-function startGame(d, label){ round = d; gameLabel = label; idx = 0; results = []; nextPrompt(); }
+function startGame(d, label){ round = d; gameLabel = label; idx = 0; results = []; loadPulse(gameNo); nextPrompt(); }
 const cur = () => round[idx];
+
+// ---------- streak: consecutive daily games played, from this browser's saved scores (works signed out) ----------
+// Same rule as the stats page: count back from today (or yesterday, if today isn't played yet).
+function streakNow(){
+  const s = loadScores(), t = todayGame();
+  const has = n => !!(s[n] && typeof s[n].total === "number");
+  let cur = 0; for(let n = has(t) ? t : t - 1; n >= 1 && has(n); n--) cur++;
+  return cur;
+}
+
+// ---------- crowd numbers: how everyone else answered (anonymous finished games, np_game_pulse) ----------
+let pulse = null;
+async function loadPulse(n){
+  if(!sb()) return null;
+  try { const { data, error } = await sb().rpc("np_game_pulse", { p_game: +n }); if(error || !data) return null; data.n = +n; pulse = data; return data; }
+  catch(e) { return null; }
+}
+// correct answers to prompt k (0-based) of game n: count per name, total hits, and the most-named answer
+function pulseAt(n, k, q){
+  if(!pulse || pulse.n !== +n) return null;
+  const by = new Map(); let hits = 0;
+  for(const a of pulse.answers || []){
+    if(a.k !== k + 1 || !a.name) continue;
+    if(REISSUED.includes(+n) && a.q !== q) continue;   // reissued games: only answers to the current prompts
+    by.set(a.name, (by.get(a.name) || 0) + a.c); hits += a.c;
+  }
+  let top = null; for(const [name, c] of by) if(!top || c > top[1]) top = [name, c];
+  return { by, hits, top };
+}
+const pct = (a, b) => Math.round(a / b * 100);
+// shown on the answer screen; the player's own answer isn't in the numbers yet (their game isn't finished)
+function revealPulse(p, r){
+  const pa = pulseAt(gameNo, idx, p.q);
+  if(!pa || pa.hits < 3) return "";
+  const top = pa.top ? ` Most named: ${esc(pa.top[0])} (${pct(pa.top[1], pa.hits)}%).` : "";
+  if(r.t >= 0){
+    const c = pa.by.get(r.name) || 0;
+    if(c === 0) return `🎣 <b>Nobody else</b> has named him yet.` + top;
+    return `<b>${pct(c, pa.hits)}%</b> of players named him (${c} of ${pa.hits}).` + (pa.top && pa.top[0] !== r.name ? top : "");
+  }
+  return pa.top ? `Most named: <b>${esc(pa.top[0])}</b> (${pct(pa.top[1], pa.hits)}% of ${pa.hits} players who got it).` : "";
+}
 
 function nextPrompt(){
   if(idx >= round.length) return showResults();
@@ -894,6 +948,7 @@ function submit(raw){
   if(r.also && r.also.length) note += (note ? " · " : "") + `Also fits: ${r.also.slice(0,2).map(i=>NAMES[i][0]).join(", ")}. Type the full name to pick one.`;
   if(misses.length) note += (note ? " · " : "") + `Got there after ${misses.length} miss${misses.length>1?"es":""}`;
   $("rvRead").textContent = note;
+  $("rvPulse").innerHTML = revealPulse(p, r);
 
   // show the best-known name from each tier above yours, so the examples are guys you could have named
   const deeper = [];
@@ -919,14 +974,19 @@ function showResults(){
   const grid = results.map(r=>r.tier.emoji).join("");
   $("grid").innerHTML = results.map((r,k) => `<i class="bulb${r.t < 0 ? " off" : ""}" style="--tc:${r.tier.color};animation-delay:${.15 + k*.12}s" title="${esc(r.tier.name)}"></i>`).join("");
   $("breakdown").innerHTML = `<div class="label" style="margin-bottom:6px">Your pulls</div>` + results.map(r=>
-    `<div class="rowres"><div><b>${SPORT[r.s].split(" ")[0]} ${esc(r.q)}${r.m > 1 ? ` <span class="schip multchip">×${r.m}</span>` : ""}</b><small>${r.timeout?"Time's up":esc(r.name)}${r.misses?` · ${r.misses} miss${r.misses>1?"es":""}`:""}</small></div><div class="r" style="color:${r.tier.color}">${r.tier.name}<br>${r.pts}</div></div>`).join("");
-  const best = results.reduce((a,b)=> b.pts>a.pts?b:a, results[0]);
-  const icons = results.map(r=>SPORT[r.s].split(" ")[0]).join("");
+    `<div class="rowres"><div><b>${SPORT[r.s].split(" ")[0]} ${esc(r.q)}${r.m > 1 ? ` <span class="schip multchip">×${r.m}</span>` : ""}</b><small>${r.timeout?"Time's up":esc(r.name)}${r.misses?` · ${r.misses} miss${r.misses>1?"es":""}`:""}</small><small class="pl" data-k="${results.indexOf(r)}"></small></div><div class="r" style="color:${r.tier.color}">${r.tier.name}<br>${r.pts}</div></div>`).join("");
+  window.NP_FINISH = null;
+  saveScore(gameNo, {total, grid, rank: null, results: results.map(r => ({q:r.q, s:r.s, d:r.d, name:r.name, t:r.t, pts:r.pts, m:r.m || 1, timeout:r.timeout, misses:r.misses, bum:r.bum}))});
+  // streak: only for today's game (yesterday's game played late doesn't need the nudge)
+  const streak = gameNo === todayGame() ? streakNow() : 0;
+  $("streak").innerHTML = !streak ? "" : (streak >= 2 ? `🔥 ${streak}-day streak` : `🔥 Day 1 of your streak`) +
+    `<small>${isSignedIn() ? (streak >= 2 ? "Don't break it. " : "Come back tomorrow for day 2. ") + `Next game in ${untilTomorrow()}.`
+      : `Saved on this device only. <a href="#" onclick="npSignIn();return false" style="color:var(--cyan)">Sign in</a> to keep it.`}</small>`;
   // link sits mid-message: iMessage only builds a big preview card when a link ends (or is) the message
-  $("shareText").value = `Nice Pull · ${gameLabel}\nnicepull.io\n${grid}\n${total} pts`;
+  $("shareText").value = `Nice Pull · ${gameLabel}\nnicepull.io\n${grid}\n${total} pts` + (streak >= 2 ? `\n🔥 ${streak}-day streak` : "");
   $("shareText").classList.add("hide");
   $("shareBtn").textContent = "Copy results";
-  saveScore(gameNo, {total, grid, rank: null, results: results.map(r => ({q:r.q, s:r.s, d:r.d, name:r.name, t:r.t, pts:r.pts, m:r.m || 1, timeout:r.timeout, misses:r.misses, bum:r.bum}))});
+  renderCrowd(gameNo, total);
   const y = todayGame() - 1, showY = gameNo === todayGame() && y >= 0;
   $("yResBtn").classList.toggle("hide", !showY); $("yResMsg").classList.add("hide");
   $("boardsResBtn").textContent = "Scoreboard 🏆" + (isSignedIn() ? "" : " 🔒");
@@ -936,6 +996,22 @@ function showResults(){
     $("yResMsg").innerHTML = extraMsg(y);
   }
   show("results");
+}
+// after the finish is logged, fetch everyone's numbers (now including this game) for the results screen
+async function renderCrowd(n, total){
+  $("crowd").innerHTML = "";
+  try { await window.NP_FINISH; } catch(e) {}
+  const d = await loadPulse(n);
+  if(!d || n !== gameNo || $("results").classList.contains("hide")) return;
+  const players = d.players || 0, others = players - 1, below = (d.totals || []).filter(x => x < total).length;
+  $("crowd").innerHTML = others >= 4 ? `You beat <b>${pct(below, others)}%</b> of ${others} other players${n === todayGame() ? " today" : ""}`
+    : players >= 1 ? `You're one of the first ${players} to play this one. Check back later to see how you stack up.` : "";
+  results.forEach((r, k) => {
+    const el = document.querySelector(`#breakdown small.pl[data-k="${k}"]`), pa = pulseAt(n, k, r.q);
+    if(!el || r.t < 0 || !pa || pa.hits < 5) return;
+    const c = pa.by.get(r.name) || 0;
+    el.innerHTML = c <= 1 ? "🎣 Only you named him" : `${pct(c, pa.hits)}% named him`;
+  });
 }
 $("yResBtn").onclick = () => playYesterday("yResMsg");
 $("shareBtn").onclick = async () => {
