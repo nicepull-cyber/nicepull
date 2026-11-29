@@ -711,9 +711,9 @@ const GAMES = Array.isArray(window.SCHED) && SCHED.length ? SCHED.map(g => g.map
 // so on any day its game (and its "yesterday's game") is never one GND is showing around then.
 const TRACK_OFFSET = Math.floor(N_GAMES / 2) + 1;   // +1 when launch day was renumbered #2 -> #1: same library game each day
 const libGame = k => ((k - 1 + TRACK_OFFSET) % N_GAMES + N_GAMES) % N_GAMES;   // Nice Pull game #k -> index in GAMES
-// One-time early release (Austin, Nov 27, 2026): Game #3 opened for everyone at 7:55pm Eastern on Nov 27 instead of
-// local midnight. Game #4 and every game after still unlock at local midnight on their own day; the schedule is unchanged.
-const EARLY = { game: 3, from: Date.UTC(2026, 10, 28, 0, 55) };
+// Early releases (Austin): Game #3 opened at 7:55pm Eastern on Nov 27, and Game #4 at 9:12pm Eastern on Nov 28,
+// instead of local midnight. Later games still unlock at local midnight on their own day; the schedule is unchanged.
+const EARLY = { game: 4, from: Date.UTC(2026, 10, 29, 2, 12) };
 const todayGame = () => Math.max(1, dayNum(), Date.now() >= EARLY.from ? Math.min(EARLY.game, dayNum() + 1) : 0);
 const maxFor = n => maxOf(GAMES[libGame(+n)]);
 // Accounts arrive with sign-in (Supabase). Until then nobody is signed in and the bonus game stays locked.
