@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nice Pull</title>
-<meta name="description" content="A daily sports trivia game. Five prompts a day: name a player who fits. The deeper the pull, the bigger the points.">
+<title>Nice Pull: Daily Sports Trivia Game for Guys to Name Dudes</title>
+<meta name="description" content="Free daily sports trivia game. Five prompts a day across the NFL, NBA, MLB and college: name a player who fits. The deeper the pull, the bigger the points.">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#05070d">
 <link rel="canonical" href="https://nicepull.io/">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -12,7 +13,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nice Pull">
-<meta property="og:title" content="Nice Pull: the daily sports trivia game">
+<meta property="og:title" content="Nice Pull: Daily Sports Trivia Game for Guys to Name Dudes">
 <meta property="og:description" content="Name a guy. The deeper the pull, the bigger the points.">
 <meta property="og:url" content="https://nicepull.io/">
 <meta property="og:image" content="https://nicepull.io/og.png">
@@ -20,9 +21,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Nice Pull logo in neon: Name a guy. The deeper the pull, the bigger the points.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Nice Pull: the daily sports trivia game">
+<meta name="twitter:title" content="Nice Pull: Daily Sports Trivia Game for Guys to Name Dudes">
 <meta name="twitter:description" content="Name a guy. The deeper the pull, the bigger the points.">
 <meta name="twitter:image" content="https://nicepull.io/og.png">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebSite", "name": "Nice Pull", "alternateName": "nicepull.io", "url": "https://nicepull.io/"}, {"@context": "https://schema.org", "@type": "WebApplication", "name": "Nice Pull", "url": "https://nicepull.io/", "description": "A free daily sports trivia game: five prompts a day across the NFL, NBA, MLB and college football. Name a player who fits; the deeper the pull, the bigger the points.", "applicationCategory": "GameApplication", "genre": ["Sports trivia", "Daily puzzle"], "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "inLanguage": "en-US", "image": "https://nicepull.io/og.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}]</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700&family=Mr+Dafoe&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
@@ -405,6 +407,10 @@
   .check small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
   /* collapsible rule cards on the start screen (Nov 28): Play sits above the fold */
   details.fold{margin-top:14px}
+  .kicker{text-align:center;font:600 13px 'Chakra Petch',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:14px 0 0}
+  summary .sh{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;margin:0;display:inline}
+  .about p{font-size:14px;line-height:1.55;color:var(--chalk);margin:0 0 10px}
+  .about h3{font:700 13px 'Chakra Petch',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:14px 0 4px}
   details.fold > summary{cursor:pointer;list-style:none;user-select:none;-webkit-tap-highlight-color:transparent}
   details.fold > summary::-webkit-details-marker{display:none}
   details.fold > summary i.tog{order:3;font-style:normal;font-family:'Orbitron',sans-serif;font-size:15px;line-height:1;color:var(--pink);text-shadow:0 0 8px var(--pink)}
@@ -424,13 +430,14 @@
     <div id="acct"></div>
     
     <h1 class="logo"><b>Nice</b><br><span>Pull</span></h1>
+    <h2 class="kicker">Daily sports trivia for guys to name dudes</h2>
     <div class="label" style="text-align:center;font-size:12px;white-space:nowrap;margin-top:56px">🏈 🏀 🏟️ ⚾ ⛳ 🏅 🎾</div>
     <p class="tag">Five prompts. One answer each. The deeper the pull, the bigger the points. <b style="color:var(--gold,#ffc93a)">Prompt 4 counts double. Prompt 5 counts triple.</b></p>
     <button class="btn" id="playBtn" disabled>Play today's game</button>
     <div style="display:flex;flex-direction:column;gap:6px" id="gameBtns"></div>
     <div id="inviteCard"></div>
     <details class="card fold">
-      <summary class="label">How it works<i class="tog" aria-hidden="true"></i></summary>
+      <summary class="label"><h2 class="sh">How it works</h2><i class="tog" aria-hidden="true"></i></summary>
       <ul class="rules">
         <li>You get 30 seconds to name one player who fits the prompt.</li>
         <li>The last two prompts are the tough ones: prompt 4 is worth <b>×2</b>, prompt 5 is worth <b>×3</b>.</li>
@@ -440,8 +447,22 @@
       </ul>
     </details>
     <details class="card fold">
-      <summary class="label">The ladder<i class="tog" aria-hidden="true"></i></summary>
+      <summary class="label"><h2 class="sh">The ladder</h2><i class="tog" aria-hidden="true"></i></summary>
       <div class="ladder" id="ladder"></div>
+    </details>
+    <details class="card fold">
+      <summary class="label"><h2 class="sh">About Nice Pull</h2><i class="tog" aria-hidden="true"></i></summary>
+      <div class="about">
+        <p>Nice Pull is a free daily sports trivia game. Every day there's a new game of five prompts, like <i>"Caught a pass from Peyton Manning,"</i> <i>"Won an NBA title in the '90s"</i> or <i>"Played college football at Alabama."</i> You name one player who fits. Anyone who fits counts, but the famous answers are chalk: the deeper the pull, the more points you get.</p>
+        <h3>What sports are in it?</h3>
+        <p>The NFL, college football, the NBA and Major League Baseball, plus a mixed bag of crossovers, golf, tennis and the Olympics.</p>
+        <h3>When is there a new game?</h3>
+        <p>Every day at midnight, your local time. Everyone plays the same game that day, so you can compare scores with friends.</p>
+        <h3>Is it free?</h3>
+        <p>Yes. Sign in free with Google to save your scores, get personal stats, join the scoreboard, start a private league with friends and play yesterday's game.</p>
+        <h3>How is scoring decided?</h3>
+        <p>Each right answer lands on a tier, from Chalk for the names everyone knows up to Ur a Beast for the true deep cuts. Prompt 4 counts double and prompt 5 counts triple.</p>
+      </div>
     </details>
     <p class="foot"><span id="poolNote">Loading players…</span><br>A new game every day: NFL, college football, NBA, baseball and a mixed bag (crossovers, golf, tennis, the Olympics).<br>Data: nflverse, Basketball Reference, ESPN via hoopR and cfbfastR, the Lahman Baseball Database, Olympedia, Wikipedia.<br><a href="/privacy" style="color:inherit">Privacy</a> · <a href="/terms" style="color:inherit">Terms</a> · <a href="mailto:support@nicepull.io" style="color:inherit">Contact</a></p>
   </section>
