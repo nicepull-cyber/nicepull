@@ -223,6 +223,13 @@
   .plus{font-family:'Orbitron',sans-serif;font-weight:900;font-size:30px;color:#fff;text-shadow:0 0 12px var(--cyan),0 0 30px rgba(18,196,220,.6);margin-top:6px}
   .total{font-family:'Orbitron',sans-serif;font-weight:900;font-size:54px;color:#fff;text-shadow:0 0 10px #fff,0 0 26px var(--pink),0 0 60px var(--pink)}
   .streak{font-family:'Orbitron',sans-serif;font-weight:700;font-size:15px;text-align:center;color:var(--sun);text-shadow:0 0 10px rgba(255,178,31,.55);margin-top:10px;letter-spacing:.04em}
+  .nudge{margin-top:14px;text-align:center;border-color:rgba(255,31,142,.55);box-shadow:0 0 18px rgba(255,31,142,.18) inset}
+  .nudge h3{font-family:'Orbitron',sans-serif;font-weight:700;font-size:15px;letter-spacing:.04em;color:#fff;margin:6px 0 6px;text-shadow:0 0 10px rgba(255,31,142,.6)}
+  .nudge p{font-size:13.5px;line-height:1.5;color:var(--dim);margin:0 0 12px}
+  .nudge ul{list-style:none;margin:0 0 12px;padding:0;font-size:13px;line-height:1.7;color:var(--chalk)}
+  .nudge .btn{margin-top:0}
+  .nudge .later{background:none;border:0;color:var(--dim);font-size:12px;margin-top:8px;cursor:pointer;text-decoration:underline}
+  .nudge.done{border-color:rgba(18,196,220,.5);box-shadow:none}
   .streak small{display:block;font-family:inherit;font-weight:400;font-size:12px;color:var(--dim);text-shadow:none;letter-spacing:0;margin-top:3px}
   .crowd{font-size:14px;text-align:center;color:var(--chalk);margin-top:8px}
   .crowd b{color:var(--cyan)}
@@ -534,6 +541,7 @@
     <div class="card" id="breakdown"></div>
     <button class="btn" id="shareBtn">Copy results</button>
     <textarea id="shareText" rows="5" class="hide" readonly></textarea>
+    <div id="signNudge"></div>
     <button class="btn ghost hide" id="yResBtn"></button>
     <p class="hint hide" id="yResMsg" style="font-size:13px">Yesterday's game is for members. It's free.<br><button class="btn ghost signin-inline" onclick="npSignIn()">Sign in with Google</button></p>
     <button class="btn ghost" id="boardsResBtn">Scoreboard 🏆</button>
@@ -991,6 +999,22 @@ function submit(raw){
 }
 $("nextBtn").onclick = () => { idx++; nextPrompt(); };
 
+// ---------- sign-in nudge on the results screen (signed-out players only) ----------
+const NUDGE_KEY = "np-nudge-later";
+function renderSignNudge(total, streak){
+  const el = $("signNudge"); if(!el) return;
+  let later = null; try { later = localStorage.getItem(NUDGE_KEY); } catch(e) {}
+  if(isSignedIn() || later === String(todayGame())){ el.innerHTML = ""; return; }
+  const head = streak >= 2 ? `Don't lose your ${streak}-day streak` : `Save your ${total} points`;
+  const why = streak >= 2 ? `Your streak and scores only live on this device right now.` : `Right now your scores only live on this device.`;
+  el.innerHTML = `<div class="card nudge"><div class="label">Free account</div><h3>${head}</h3><p>${why} Sign in free with Google and they're saved to your account, on every device.</p>
+    <ul><li>🏆 Get on the scoreboard</li><li>👥 Start a league with your friends</li><li>⏪ Play yesterday's game</li><li>📊 See your stats and streaks</li></ul>
+    <button class="btn" onclick="npSignIn()">Sign in with Google</button>
+    <button class="later" onclick="nudgeLater()">Not now</button></div>`;
+}
+function nudgeLater(){ try { localStorage.setItem(NUDGE_KEY, String(todayGame())); } catch(e) {} $("signNudge").innerHTML = ""; }
+window.renderSignNudge = renderSignNudge; window.nudgeLater = nudgeLater;
+
 function showResults(){
   const total = results.reduce((s,r)=>s+r.pts,0);
   $("total").textContent = `${total}`;
@@ -1006,6 +1030,7 @@ function showResults(){
     `<small>${isSignedIn() ? (streak >= 2 ? "Don't break it. " : "Come back tomorrow for day 2. ") + `Next game in ${untilTomorrow()}.`
       : `Saved on this device only. <a href="#" onclick="npSignIn();return false" style="color:var(--cyan)">Sign in</a> to keep it.`}</small>`;
   // link sits mid-message: iMessage only builds a big preview card when a link ends (or is) the message
+  renderSignNudge(total, streak);
   $("shareText").value = `Nice Pull · ${gameLabel}\nnicepull.io\n${grid}\n${total} pts` + (streak >= 2 ? `\n🔥 ${streak}-day streak` : "");
   $("shareText").classList.add("hide");
   $("shareBtn").textContent = "Copy results";
@@ -1695,6 +1720,8 @@ async function npAuthInit(){
   npOnUser();
   npSB.auth.onAuthStateChange((_ev, session) => {
     window.NP_USER = session ? session.user : null;
+    const nudge = document.getElementById("signNudge");
+    if(nudge && window.NP_USER && nudge.innerHTML) nudge.innerHTML = `<div class="card nudge done"><div class="label">You're in</div><h3>Score saved ✅</h3><p style="margin:0">Your games are saved to your account. Pick a username to get on the scoreboard.</p></div>`;
     npRenderAcct();
     npOnUser();
     if(window.NP_USER && typeof window.cloudSync === "function") window.cloudSync();
