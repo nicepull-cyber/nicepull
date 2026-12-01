@@ -195,7 +195,7 @@
   .schip{font-family:'Orbitron',sans-serif;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;border-radius:5px;padding:6px 10px;background:rgba(2,4,9,.7);border:1px solid currentColor;box-shadow:0 0 12px -2px currentColor}
   .s-NFL{background:rgba(2,4,9,.7);color:var(--t2)} .s-NBA{background:rgba(2,4,9,.7);color:var(--t4)}
   .s-College{background:rgba(2,4,9,.7);color:var(--cyan)} .s-Crossover{background:rgba(2,4,9,.7);color:#a48bff}
-  .s-MLB{background:rgba(2,4,9,.7);color:#ff6b8b} .s-Olympics{background:rgba(2,4,9,.7);color:#e9eef5} .s-Golf{background:rgba(2,4,9,.7);color:var(--t3)} .s-Tennis{background:rgba(2,4,9,.7);color:#d7f36b}
+  .s-MLB{background:rgba(2,4,9,.7);color:#ff6b8b} .s-Olympics{background:rgba(2,4,9,.7);color:#e9eef5} .s-Golf{background:rgba(2,4,9,.7);color:var(--t3)} .s-Tennis{background:rgba(2,4,9,.7);color:#d7f36b} .s-NHL{background:rgba(2,4,9,.7);color:#9fd8ff}
   .multchip{background:#ffc93a!important;color:#05070d!important;border-color:#ffc93a!important;font-weight:900}
   /* 5-prompt games: step row and the ×2 / ×3 banner (Austin, Nov 27: make the multipliers obvious) */
   .steps{display:flex;gap:6px;margin:10px 0 2px}
@@ -463,7 +463,7 @@
       <div class="about">
         <p>Nice Pull is a free daily sports trivia game. Every day there's a new game of five prompts, like <i>"Caught a pass from Peyton Manning,"</i> <i>"Won an NBA title in the '90s"</i> or <i>"Played college football at Alabama."</i> You name one player who fits. Anyone who fits counts, but the famous answers are chalk: the deeper the pull, the more points you get.</p>
         <h3>What sports are in it?</h3>
-        <p>The NFL, college football, the NBA and Major League Baseball, plus a mixed bag of crossovers, golf, tennis and the Olympics.</p>
+        <p>The NFL, college football, the NBA and Major League Baseball, plus a mixed bag of crossovers, hockey, golf, tennis and the Olympics.</p>
         <h3>When is there a new game?</h3>
         <p>Every day at midnight, your local time. Everyone plays the same game that day, so you can compare scores with friends.</p>
         <h3>Is it free?</h3>
@@ -472,7 +472,7 @@
         <p>Each right answer lands on a tier, from Chalk for the names everyone knows up to Ur a Beast for the true deep cuts. Prompt 4 counts double and prompt 5 counts triple.</p>
       </div>
     </details>
-    <p class="foot"><span id="poolNote">Loading players…</span><br>A new game every day: NFL, college football, NBA, baseball and a mixed bag (crossovers, golf, tennis, the Olympics).<br>Data: nflverse, Basketball Reference, ESPN via hoopR and cfbfastR, the Lahman Baseball Database, Olympedia, Wikipedia.<br><a href="/privacy" style="color:inherit">Privacy</a> · <a href="/terms" style="color:inherit">Terms</a> · <a href="mailto:support@nicepull.io" style="color:inherit">Contact</a></p>
+    <p class="foot"><span id="poolNote">Loading players…</span><br>A new game every day: NFL, college football, NBA, baseball and a mixed bag (crossovers, hockey, golf, tennis, the Olympics).<br>Data: nflverse, Basketball Reference, ESPN via hoopR and cfbfastR, the Lahman Baseball Database, Olympedia, Wikipedia.<br><a href="/privacy" style="color:inherit">Privacy</a> · <a href="/terms" style="color:inherit">Terms</a> · <a href="mailto:support@nicepull.io" style="color:inherit">Contact</a></p>
   </section>
 
   <!-- ARCHIVE -->
@@ -861,7 +861,7 @@ $("playBtn").onclick = () => { const t = todayGame(); if(t === null) return; if(
 renderStart();
 $("poolNote").textContent = `${N_GAMES} games · ${BANK.length} prompts · ${NAMES.length.toLocaleString()} players across football, basketball, baseball, golf and the Olympics`;
 
-const SPORT = {NFL:"🏈 NFL", NBA:"🏀 NBA", College:"🏟️ College", Crossover:"🔀 Crossover", MLB:"⚾ MLB", Golf:"⛳ Golf", Olympics:"🏅 Olympics", Tennis:"🎾 Tennis"};
+const SPORT = {NFL:"🏈 NFL", NBA:"🏀 NBA", College:"🏟️ College", Crossover:"🔀 Crossover", MLB:"⚾ MLB", Golf:"⛳ Golf", Olympics:"🏅 Olympics", Tennis:"🎾 Tennis", NHL:"🏒 NHL"};
 function chipHTML(p){ return `<span class="schip s-${p.s}">${SPORT[p.s]}</span>` + (p.d === "hard" ? `<span class="schip hardchip">🔥 Tough one</span>` : ""); }
 function startGame(d, label){ round = d; gameLabel = label; idx = 0; results = []; loadPulse(gameNo); nextPrompt(); }
 const cur = () => round[idx];
@@ -1152,7 +1152,7 @@ const bandOf = (total, n) => { const k = (n == null ? 800 : maxFor(n)) / 800; re
 const DAYMS = 86400000;
 const gameDate = n => new Date(DAY0 + (Math.max(1, n) - 1) * DAYMS);   // UTC date of game #n (the bonus game shares launch day)
 const fmtDate = (d, opts) => d.toLocaleDateString(undefined, Object.assign({ timeZone: "UTC" }, opts || { month: "short", day: "numeric" }));
-const SPORT_NAME = { NFL: "NFL", NBA: "NBA", College: "College football", Crossover: "Crossover", MLB: "Baseball", Golf: "Golf", Olympics: "Olympics", Tennis: "Tennis" };
+const SPORT_NAME = { NFL: "NFL", NBA: "NBA", College: "College football", Crossover: "Crossover", MLB: "Baseball", Golf: "Golf", Olympics: "Olympics", Tennis: "Tennis", NHL: "Hockey" };
 
 function demoScores(){
   const r = rng(7), out = {}, t = statsToday();
