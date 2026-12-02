@@ -97,10 +97,24 @@
   .rv{padding:2px 0 14px}
   .rv .rvh{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:12px 0 6px}
   .rv .rvh small{letter-spacing:0;text-transform:none;font-weight:600;color:var(--dim)}
-  .rv .chips{display:flex;flex-wrap:wrap;gap:5px}
-  .rv .chip{font-size:12px;line-height:1.3;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
-  .rv .chip.me{background:var(--tc);border-color:var(--tc);color:#0b0d14;font-weight:700}
-  .rv .chip.xd{opacity:.6;text-decoration:line-through}
+  .rv .rvt{display:flex;justify-content:space-between;align-items:baseline;width:100%;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:11px 0 9px;cursor:pointer;text-align:left}
+  .rv .rvt small{letter-spacing:0;text-transform:none;font-weight:600;color:var(--dim)}
+  .rv .rows{padding-bottom:6px}
+  .rv .rrow{display:flex;align-items:center;gap:8px;padding:7px 0 7px 8px;border-left:2px solid transparent;font-size:14px}
+  .rv .rrow + .rrow{border-top:1px solid rgba(255,255,255,.05)}
+  .rv .rrow.me{border-left-color:var(--tc);background:rgba(255,255,255,.05)}
+  .rv .rrow.me .rn{color:var(--tc);font-weight:700}
+  .rv .rrow.xd .rn{color:var(--dim);text-decoration:line-through}
+  .rv .rn{flex:1;min-width:0}
+  .rv .rn small{display:block;font-size:11px;color:var(--dim);margin-top:1px}
+  .rv .fb{flex:none;background:none;border:1px solid rgba(255,255,255,.12);color:var(--dim);border-radius:999px;font:inherit;font-size:14px;line-height:1;padding:5px 10px;cursor:pointer}
+  .rv .fbx{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 10px 8px}
+  .rv .fbx button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:inherit;border-radius:999px;font:inherit;font-size:12px;font-weight:700;padding:6px 10px;cursor:pointer}
+  .rv .fbx button small{font-weight:500;color:var(--dim)}
+  .rv .fbok{flex:none;font-size:12px;font-weight:700;color:var(--dim)}
+  .rv .miss{display:flex;gap:6px;margin-top:12px}
+  .rv .miss input{flex:1;font-size:14px;padding:9px 12px;margin:0}
+  .rv .miss button{flex:none;width:auto;margin:0;padding:9px 14px;font-size:13px}
   .rv .rvmore{background:none;border:0;color:var(--cyan,var(--accent));font:inherit;font-size:12px;font-weight:700;padding:3px 4px;cursor:pointer}
   .rv input.rvq{width:100%;margin:6px 0 0;font-size:14px;padding:9px 12px}
   textarea{width:100%;margin-top:10px;background:#161618;color:var(--chalk);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px Inter;resize:none}
@@ -1057,51 +1071,93 @@ function showResults(){
   }
   show("results");
 }
-// ---------- after the game: every answer for each prompt, by tier (like Krillion's reveal) ----------
-let RV = {};   // per-prompt reveal state: {q: filter text, all: Set of tiers shown in full}
+// ---------- after the game: every answer for each prompt, by tier, one per row, with feedback (Dec 2, 2026) ----------
+let RV = {};   // per-prompt reveal state: {q: search text, open: Set of open tiers, all: Set of tiers shown in full, fb: row with its feedback choices open}
 const RV_CAP = 60, RV_SEARCH_AT = 120;
+const FB = {deeper: "Deeper than that", chalk: "That's chalk", notaguy: "Not a guy"};
+const FB_HINT = {deeper: "worth more", chalk: "worth less", notaguy: "shouldn't count"};
+const FB_KEY = "np-feedback-v1";
+const fbSent = () => { try { return JSON.parse(localStorage.getItem(FB_KEY)) || {}; } catch(e) { return {}; } };
+const fbId = (k, name) => { const p = promptFor(k, results[k]); return `${gameNo}|${p ? p.id || p.q : k}|${name}`; };
 function promptFor(k, r){ const g = GAMES[libGame(+gameNo)] || []; return g.find(p => p && p.q === r.q) || null; }
 const rvSortKey = i => { const n = NAMES[i][0]; return lastOf(n) + " " + norm(n); };
-function rvList(ids){   // one chip per display name, sorted by last name
+function rvList(ids){   // one row per display name, sorted by last name
   const seen = new Set(), out = [];
   for(const i of ids){ const n = NAMES[i][0]; if(seen.has(n)) continue; seen.add(n); out.push(i); }
   return out.sort((a, b) => rvSortKey(a) < rvSortKey(b) ? -1 : 1);
 }
+const rvState = k => RV[k] || (RV[k] = {q: "", open: new Set(results[k] && results[k].t >= 0 ? [results[k].t] : []), all: new Set(), fb: null});
+function rvRow(k, i, ti, color, sent){
+  const n = NAMES[i][0], me = n === results[k].name, done = sent[fbId(k, n)], tag = tagOf(i);
+  const row = `<div class="rrow${me ? " me" : ""}${ti < 0 ? " xd" : ""}" style="--tc:${color}"><div class="rn">${esc(n)}${tag ? `<small>${esc(tag)}</small>` : ""}</div>` +
+    (ti < 0 ? "" : done ? `<span class="fbok">${esc(FB[done] || "Sent")} ✓</span>` : `<button class="fb" data-fb="${k}|${ti}|${esc(n)}" aria-label="Feedback on ${esc(n)}">⋯</button>`) + `</div>`;
+  const st = rvState(k);
+  return row + (st.fb === n && !done ? `<div class="fbx">` + Object.keys(FB).map(kind =>
+    `<button data-fbk="${k}|${ti}|${esc(n)}|${kind}">${FB[kind]} <small>· ${FB_HINT[kind]}</small></button>`).join("") + `</div>` : "");
+}
 function renderReveal(k){
   const r = results[k], p = promptFor(k, r), box = $("rv" + k);
   if(!p || !box) return;
-  const st = RV[k] || (RV[k] = {q: "", all: new Set()});
+  const st = rvState(k), sent = fbSent();
   const q = norm(st.q || ""), hit = i => !q || NORMS[i].some(a => a.includes(q));
   const total = new Set(p.t.flat().map(i => NAMES[i][0])).size;
   let html = total >= RV_SEARCH_AT ? `<input class="rvq" data-rvq="${k}" placeholder="Search all ${total.toLocaleString()} answers" value="${esc(st.q || "")}" autocomplete="off" autocapitalize="off" spellcheck="false">` : "";
   let shown = 0;
+  const section = (ti, label, color, ids, cap) => {
+    const open = q || st.open.has(ti), full = q || st.all.has(ti) || ids.length <= cap;
+    html += `<button class="rvt" style="color:${color}" data-rvt="${k}:${ti}">${label}<small>${ids.length.toLocaleString()} guy${ids.length > 1 ? "s" : ""} ${open ? "▴" : "▾"}</small></button>`;
+    if(!open) return;
+    html += `<div class="rows">` + (full ? ids : ids.slice(0, cap)).map(i => rvRow(k, i, ti < 9 ? ti : -1, color, sent)).join("") +
+      (full ? "" : `<button class="rvmore" data-rvall="${k}:${ti}">Show all ${ids.length.toLocaleString()}</button>`) + `</div>`;
+  };
   TIERS.forEach((T, ti) => {
     const ids = rvList((p.t[ti] || []).filter(hit));
     if(!ids.length) return;
     shown += ids.length;
-    const full = q || st.all.has(ti) || ids.length <= RV_CAP, list = full ? ids : ids.slice(0, RV_CAP);
-    html += `<div class="rvh" style="color:${T.color}">${T.emoji} ${T.name} · ${T.pts}<small>${ids.length.toLocaleString()} guy${ids.length > 1 ? "s" : ""}</small></div><div class="chips">` +
-      list.map(i => `<span class="chip${NAMES[i][0] === r.name ? " me" : ""}" style="--tc:${T.color}"${tagOf(i) ? ` title="${esc(tagOf(i))}"` : ""}>${esc(NAMES[i][0])}</span>`).join("") +
-      (full ? "" : `<button class="rvmore" data-rvall="${k}:${ti}">+${(ids.length - RV_CAP).toLocaleString()} more</button>`) + `</div>`;
+    section(ti, `${T.emoji} ${T.name} · ${T.pts}`, T.color, ids, RV_CAP);
   });
   const xs = rvList((p.x || []).filter(hit));
-  if(xs.length) html += `<div class="rvh" style="color:var(--dim)">Too Deep · didn't count<small>${xs.length} guy${xs.length > 1 ? "s" : ""}</small></div><div class="chips">` +
-    xs.slice(0, q ? xs.length : RV_CAP).map(i => `<span class="chip xd">${esc(NAMES[i][0])}</span>`).join("") + `</div>`;
+  if(xs.length) section(9, "Too Deep · didn't count", "var(--dim)", xs, RV_CAP);
   if(q && !shown && !xs.length) html += `<p class="hint" style="text-align:left">No answer matches "${esc(st.q)}".</p>`;
+  html += st.missSent ? `<p class="hint" style="text-align:left">Thanks. We'll check it out ✓</p>`
+    : `<div class="miss"><input data-miss="${k}" placeholder="Missing someone? Name him" maxlength="60" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn ghost" data-misssend="${k}">Send</button></div>`;
   box.innerHTML = html;
 }
-$("breakdown").addEventListener("click", e => {
+async function sendFeedback(k, name, tier, kind){
+  const p = promptFor(k, results[k]); if(!p) return false;
+  try {
+    if(!sb()) return false;
+    const { error } = await sb().from("answer_feedback").insert({ game_no: +gameNo, prompt_id: String(p.id || p.q).slice(0, 80),
+      prompt_q: String(p.q).slice(0, 200), name: String(name).slice(0, 80), tier: tier >= 0 && tier <= 5 ? tier : null, kind, signed_in: isSignedIn() });
+    return !error;
+  } catch(e) { return false; }
+}
+$("breakdown").addEventListener("click", async e => {
   const b = e.target.closest("[data-rv]");
   if(b){ const k = +b.dataset.rv, box = $("rv" + k), open = box.classList.contains("hide");
     box.classList.toggle("hide", !open); b.textContent = open ? "Hide answers ▴" : "See every answer ▾";
     if(open && !box.innerHTML) renderReveal(k); return; }
+  const t = e.target.closest("[data-rvt]");
+  if(t){ const [k, ti] = t.dataset.rvt.split(":").map(Number), st = rvState(k); st.open.has(ti) ? st.open.delete(ti) : st.open.add(ti); renderReveal(k); return; }
   const m = e.target.closest("[data-rvall]");
-  if(m){ const [k, ti] = m.dataset.rvall.split(":").map(Number); (RV[k] || (RV[k] = {q: "", all: new Set()})).all.add(ti); renderReveal(k); }
+  if(m){ const [k, ti] = m.dataset.rvall.split(":").map(Number); rvState(k).all.add(ti); renderReveal(k); return; }
+  const f = e.target.closest("[data-fb]");
+  if(f){ const [k, , ...nm] = f.dataset.fb.split("|"), st = rvState(+k), n = nm.join("|"); st.fb = st.fb === n ? null : n; renderReveal(+k); return; }
+  const fk = e.target.closest("[data-fbk]");
+  if(fk){ const parts = fk.dataset.fbk.split("|"), k = +parts[0], ti = +parts[1], kind = parts.pop(), n = parts.slice(2).join("|");
+    const all = fbSent(); all[fbId(k, n)] = kind; try { localStorage.setItem(FB_KEY, JSON.stringify(all)); } catch(err) {}
+    rvState(k).fb = null; renderReveal(k); sendFeedback(k, n, ti, kind); return; }
+  const ms = e.target.closest("[data-misssend]");
+  if(ms){ const k = +ms.dataset.misssend, inp = document.querySelector(`[data-miss="${k}"]`), v = (inp && inp.value || "").trim();
+    if(v.length < 2) return; rvState(k).missSent = true; renderReveal(k); sendFeedback(k, v, -1, "missing"); }
+});
+$("breakdown").addEventListener("keydown", e => {
+  const inp = e.target.closest("[data-miss]"); if(inp && e.key === "Enter"){ e.preventDefault(); const btn = document.querySelector(`[data-misssend="${inp.dataset.miss}"]`); if(btn) btn.click(); }
 });
 $("breakdown").addEventListener("input", e => {
   const inp = e.target.closest("[data-rvq]"); if(!inp) return;
   const k = +inp.dataset.rvq, pos = inp.selectionStart;
-  (RV[k] || (RV[k] = {q: "", all: new Set()})).q = inp.value; renderReveal(k);
+  rvState(k).q = inp.value; renderReveal(k);
   const again = document.querySelector(`[data-rvq="${k}"]`); if(again){ again.focus(); try { again.setSelectionRange(pos, pos); } catch(err) {} }
 });
 // after the finish is logged, fetch everyone's numbers (now including this game) for the results screen
