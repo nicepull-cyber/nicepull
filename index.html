@@ -1079,7 +1079,7 @@ const FB_HINT = {deeper: "worth more", chalk: "worth less", notaguy: "shouldn't 
 const FB_KEY = "np-feedback-v1";
 const fbSent = () => { try { return JSON.parse(localStorage.getItem(FB_KEY)) || {}; } catch(e) { return {}; } };
 const fbId = (k, name) => { const p = promptFor(k, results[k]); return `${gameNo}|${p ? p.id || p.q : k}|${name}`; };
-function promptFor(k, r){ const g = GAMES[libGame(+gameNo)] || []; return g.find(p => p && p.q === r.q) || null; }
+function promptFor(k, r){ const g = GAMES[libGame(+gameNo)] || []; return g.find(p => p && p.q === r.q) || (g[k] && g[k].s === r.s ? g[k] : null); }   // falls back to the same slot if a prompt was reworded after you played
 const rvSortKey = i => { const n = NAMES[i][0]; return lastOf(n) + " " + norm(n); };
 function rvList(ids){   // one row per display name, sorted by last name
   const seen = new Set(), out = [];
