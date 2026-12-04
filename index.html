@@ -229,6 +229,9 @@
   .steps span.done{opacity:.45}
   .steps span.on{color:#05070d;background:#12c4dc;border-color:#12c4dc;box-shadow:0 0 12px rgba(18,196,220,.6)}
   .steps span.x.on{background:#ffc93a;border-color:#ffc93a;box-shadow:0 0 16px rgba(255,201,58,.75)}
+  .clock{display:flex;align-items:center;gap:12px;margin:16px 0 8px}
+  .clock .timer{flex:1;margin:0}
+  .clock .secs{min-width:2.2em;text-align:right;line-height:1}
   .multbanner{margin:12px 0 2px;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,#ffc93a,#ff9f1c);color:#05070d;
     font:900 italic 22px 'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.04em;text-align:center;
     box-shadow:0 0 26px rgba(255,201,58,.55);animation:multpulse 1.6s ease-in-out infinite}
@@ -509,13 +512,13 @@
   <!-- PLAY -->
   <section id="play" class="hide">
     <div class="top"><span id="qnum">Prompt 1 of 7</span><span class="score-pill" id="running">0 pts</span></div>
-    <div class="timer" id="timer"><i id="bar"></i></div>
-    <div class="secs" id="secs">30</div>
     <div class="steps" id="steps"></div>
     <div class="multbanner hide" id="multBanner"></div>
     <div id="chip" style="margin-top:6px"></div>
     <div class="prompt" id="prompt"></div>
     <div class="sub" id="sub"></div>
+    <!-- the clock sits right above the answer box so it stays on screen when the phone keyboard opens (Austin, Dec 4) -->
+    <div class="clock" id="clock"><div class="timer" id="timer"><i id="bar"></i></div><div class="secs" id="secs">30</div></div>
     <div class="inputwrap">
       <input id="answer" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Name a guy…" enterkeyhint="go">
     </div>
@@ -968,6 +971,8 @@ function tick(){
 $("answer").addEventListener("keydown", e => {
   if(e.key==="Enter"){ e.preventDefault(); if($("answer").value.trim()) submit($("answer").value); }
 });
+// when the keyboard opens, keep the clock in view above the answer box
+$("answer").addEventListener("focus", () => setTimeout(() => { try { $("clock").scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch(e) {} }, 350));
 $("lockBtn").onclick = () => { if($("answer").value.trim()) submit($("answer").value); else $("answer").focus(); };
 
 let misses = [];
