@@ -1386,12 +1386,14 @@ const FX = (() => {
   function fishing(card, badge, word, color, my){
     const NS = "http://www.w3.org/2000/svg", W = card.clientWidth, H = card.clientHeight;
     const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "fishfx"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("preserveAspectRatio", "xMinYMin meet"); svg.style.width = W + "px"; svg.style.height = H + "px";
     const mk = (tag, attrs) => { const el = document.createElementNS(NS, tag); for(const k in attrs) el.setAttribute(k, attrs[k]); svg.appendChild(el); return el; };
     const cr = card.getBoundingClientRect(), br = badge.getBoundingClientRect();
     const waterY = br.bottom - cr.top + 36, cyan = "#12c4dc";
     const glow = mk("defs", {}); glow.innerHTML = `<filter id="fxGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
     const rod = mk("path", {class: "rod", stroke: color, "stroke-width": 3.6, opacity: 0, filter: "url(#fxGlow)"});
     const line = mk("path", {class: "fline", opacity: 0});
+    const hook = mk("path", {fill: "none", stroke: "#fff", "stroke-width": 1.8, "stroke-linecap": "round", opacity: 0, filter: "url(#fxGlow)"});
     // opaque water: "PULL" (and the line below the surface) can't be seen until it's pulled out (Austin)
     glow.innerHTML += `<linearGradient id="fxDeep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3140"/><stop offset=".25" stop-color="#071621"/><stop offset="1" stop-color="#05080f"/></linearGradient>`;
     const deep = mk("path", {fill: "url(#fxDeep)", opacity: 0});
@@ -1417,7 +1419,9 @@ const FX = (() => {
       deep.setAttribute("opacity", (t < 250 ? 1 : wa).toFixed(2));
       water2.setAttribute("d", wave(-t / 190 + 1.7, 1.6, .06)); water2.setAttribute("opacity", (.35 * wa).toFixed(2));
       // the hook point follows the top of the word
-      const wr = word.getBoundingClientRect(), hx = wr.left - cr.left + wr.width / 2, hy = wr.top - cr.top + 2;
+      // measured every frame (the page can shift when the phone keyboard closes); the hook bites into the top of the letters
+      const cr2 = card.getBoundingClientRect(), wr = word.getBoundingClientRect();
+      const hx = wr.left - cr2.left + wr.width / 2, hy = wr.top - cr2.top + wr.height * .3;
       // rod swings in from the corner, bends hard during the fight, snaps back after the landing
       const swing = ease((t - 120) / 260), fight = t > 500 && t < 1220 ? (t < 760 ? .9 + Math.sin(t / 45) * .25 : .75 - (t - 760) / 1000) : t >= 1220 ? Math.max(0, .3 - (t - 1220) / 500) : 0;
       // the rod tip hangs right above the word, so the line drops straight down (Austin: pure vertical)
@@ -1427,18 +1431,22 @@ const FX = (() => {
       rod.setAttribute("opacity", (swing * (t > 1300 ? Math.max(0, 1 - (t - 1300) / 250) : 1)).toFixed(2));
       // line: drops straight down from the tip to the word, rides up with it, then fades after the landing
       const cast = ease((t - 260) / 220), ey = tip.y + (hy - tip.y) * cast;
-      line.setAttribute("d", `M ${tip.x.toFixed(1)} ${tip.y.toFixed(1)} L ${tip.x.toFixed(1)} ${ey.toFixed(1)}`);
-      line.setAttribute("opacity", (t < 260 ? 0 : t > 1250 ? Math.max(0, .85 - (t - 1250) / 250) : .85).toFixed(2));
+      // the line stops at the hook's eye; the hook curls down into the word
+      const eye = ey - 9;
+      line.setAttribute("d", `M ${tip.x.toFixed(1)} ${tip.y.toFixed(1)} L ${tip.x.toFixed(1)} ${Math.max(tip.y, eye).toFixed(1)}`);
+      hook.setAttribute("d", `M ${tip.x.toFixed(1)} ${eye.toFixed(1)} L ${tip.x.toFixed(1)} ${(ey - 1).toFixed(1)} Q ${tip.x.toFixed(1)} ${(ey + 4).toFixed(1)} ${(tip.x - 4).toFixed(1)} ${(ey + 3).toFixed(1)} L ${(tip.x - 5).toFixed(1)} ${(ey - 1).toFixed(1)}`);
+      const lo = (t < 260 ? 0 : t > 1250 ? Math.max(0, .85 - (t - 1250) / 250) : .85).toFixed(2);
+      line.setAttribute("opacity", lo); hook.setAttribute("opacity", lo);
       bob.setAttribute("cx", tip.x.toFixed(1)); bob.setAttribute("cy", Math.min(ey, waterY - 1).toFixed(1));
       bob.setAttribute("opacity", (t < 300 ? 0 : t < 500 ? .95 : Math.max(0, .95 - (t - 500) / 200)).toFixed(2));
       // the bite: ripples where the line meets the water
       if(t > 500 && !ripples.bit){ ripples.bit = true; ripple(hx, false); ripple(hx, false); try { navigator.vibrate && navigator.vibrate(15); } catch(e) {} }
       // the word breaks the surface: splash and a big ripple
-      if(!broke && wr.top - cr.top < waterY - 4 && t > 600){ broke = true; splash(wr.left - cr.left, wr.right - cr.left); ripple(hx, true);
+      if(!broke && wr.top - cr2.top < waterY - 4 && t > 600){ broke = true; splash(wr.left - cr2.left, wr.right - cr2.left); ripple(hx, true);
         try { navigator.vibrate && navigator.vibrate(20); } catch(e) {} }
       // drips off the word while it's still near the water
-      if(broke && t < 1150 && Math.random() < .35){ const x = wr.left - cr.left + 6 + Math.random() * (wr.width - 12);
-        drops.push({x, y: wr.bottom - cr.top - 4, vx: 0, vy: 20, el: mk("circle", {r: 1.4, fill: cyan, filter: "url(#fxGlow)"})}); }
+      if(broke && t < 1150 && Math.random() < .35){ const x = wr.left - cr2.left + 6 + Math.random() * (wr.width - 12);
+        drops.push({x, y: wr.bottom - cr2.top - 4, vx: 0, vy: 20, el: mk("circle", {r: 1.4, fill: cyan, filter: "url(#fxGlow)"})}); }
       ripples = ripples.filter(r => { r.r += 70 * dt; r.a -= .9 * dt; r.el.setAttribute("rx", r.r.toFixed(1)); r.el.setAttribute("ry", (r.r / 4.5).toFixed(1));
         r.el.setAttribute("opacity", Math.max(0, r.a).toFixed(2)); if(r.a <= 0){ r.el.remove(); return false; } return true; });
       ripples.bit = ripples.bit || t > 500;
