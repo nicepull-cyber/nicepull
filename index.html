@@ -1062,7 +1062,7 @@ $("nextBtn").onclick = () => { idx++; nextPrompt(); };
 
 
 // ---------- game-feel effects (Dec 4, 2026) ----------
-// The reveal spins up the scoring ladder and lands on your tier; Ur a Beast gets a burst and a shake.
+// The reveal lands on your tier with a neon ring; Ur a Beast gets sparks and a shake.
 // x2/x3 prompts show the base points, then the multiplier slams in and the total rolls up.
 // Tap the card to skip. Nothing animates for players whose phone is set to reduce motion.
 const FX = (() => {
@@ -1109,10 +1109,8 @@ const FX = (() => {
     rest.concat([plus]).forEach(el => { el.classList.remove("fxshow"); el.classList.add("fxwait"); });
     const tap = document.createElement("span"); tap.className = "fxtap"; tap.textContent = "tap to skip"; card.appendChild(tap);
     skip = () => { if(my !== token) return; token++; stop(); final(); };
-    const ladder = t < 0 ? [] : TIERS.map((x, i) => i).filter(i => !TIERS[i].retired && i <= t);
-    let at = 0;
+    let at = 0;   // lands straight on the tier (Austin, Dec 4: no spin up the ladder)
     const show = (tt, cls) => { badge.textContent = tt.name; badge.style.background = tt.color; badge.style.setProperty("--tc", tt.color); badge.className = "badge " + cls; };
-    ladder.slice(0, -1).forEach((i, k) => { later(() => { if(my === token) show(TIERS[i], "spin"); }, at); at += 110 + k * 25; });
     later(() => {
       if(my !== token) return;
       if(t < 0){ show(tier, "bum"); }
