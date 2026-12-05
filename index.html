@@ -1390,10 +1390,13 @@ const FX = (() => {
     const cr = card.getBoundingClientRect(), br = badge.getBoundingClientRect();
     const waterY = br.bottom - cr.top + 36, cyan = "#12c4dc";
     const glow = mk("defs", {}); glow.innerHTML = `<filter id="fxGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-    const water2 = mk("path", {class: "water", stroke: cyan, "stroke-width": 1, opacity: 0, filter: "url(#fxGlow)"});
-    const water = mk("path", {class: "water", stroke: cyan, "stroke-width": 2, opacity: 0, filter: "url(#fxGlow)"});
     const rod = mk("path", {class: "rod", stroke: color, "stroke-width": 3.6, opacity: 0, filter: "url(#fxGlow)"});
     const line = mk("path", {class: "fline", opacity: 0});
+    // opaque water: "PULL" (and the line below the surface) can't be seen until it's pulled out (Austin)
+    glow.innerHTML += `<linearGradient id="fxDeep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3140"/><stop offset=".25" stop-color="#071621"/><stop offset="1" stop-color="#05080f"/></linearGradient>`;
+    const deep = mk("path", {fill: "url(#fxDeep)", opacity: 0});
+    const water2 = mk("path", {class: "water", stroke: cyan, "stroke-width": 1, opacity: 0, filter: "url(#fxGlow)"});
+    const water = mk("path", {class: "water", stroke: cyan, "stroke-width": 2, opacity: 0, filter: "url(#fxGlow)"});
     const bob = mk("circle", {r: 4.5, fill: "#ff3b5c", opacity: 0, filter: "url(#fxGlow)"});
     card.appendChild(svg);
     const base = {x: W - 2, y: -4};
@@ -1408,7 +1411,10 @@ const FX = (() => {
       const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now;
       // waterline: fades in, ripples along, fades out after the landing
       const wa = t < 250 ? t / 250 : t > 1250 ? Math.max(0, 1 - (t - 1250) / 300) : 1;
-      water.setAttribute("d", wave(t / 140, 2.2, .045)); water.setAttribute("opacity", (.9 * wa).toFixed(2));
+      const surf = wave(t / 140, 2.2, .045);
+      water.setAttribute("d", surf); water.setAttribute("opacity", (.9 * wa).toFixed(2));
+      deep.setAttribute("d", `${surf} L ${W + 10} ${H + 10} L -10 ${H + 10} Z`);
+      deep.setAttribute("opacity", (t < 250 ? 1 : wa).toFixed(2));
       water2.setAttribute("d", wave(-t / 190 + 1.7, 1.6, .06)); water2.setAttribute("opacity", (.35 * wa).toFixed(2));
       // the hook point follows the top of the word
       const wr = word.getBoundingClientRect(), hx = wr.left - cr.left + wr.width / 2, hy = wr.top - cr.top + 2;
