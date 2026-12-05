@@ -504,7 +504,7 @@
   @keyframes trace{to{stroke-dashoffset:0}}
   @keyframes traceFade{to{opacity:0}}
   /* Ur a Beast: every letter sputters on its own, then a power surge */
-  /* Ur a Beast: something behind the screen hits it twice, cracks the glass, then blasts through it toward you */
+  /* Ur a Beast: the sign bursts through a paper banner (like a team running out of the tunnel) */
   .badge.ign-beast{animation:punch .55s .5s cubic-bezier(.2,1.5,.35,1) both,surge 1s .62s ease-out both}
   @keyframes punch{0%{opacity:0;transform:skewX(-10deg) scale(.3);filter:blur(5px) brightness(.4)}
     12%{opacity:1}55%{transform:skewX(-10deg) scale(1.32);filter:blur(0) brightness(2)}100%{opacity:1;transform:skewX(-10deg) scale(1);filter:none}}
@@ -1153,10 +1153,87 @@ const FX = (() => {
   //   Box Score Guy  the whole sign flickers on
   //   Nice Pull      "NICE" lights up, then a fishing line reels "PULL" up into the sign
   //   Deep Cut       the tube traces around the sign's edge, then the letters flicker on
-  //   Ur a Beast     it hits the screen from behind twice, cracking the glass, then blasts through it: shards fly at you, surge, sparks, shake, buzz, frame lit
+  //   Ur a Beast     runs through a paper banner like a team out of the tunnel: two hits bulge it, then it rips open and the sign punches through; surge, sparks, shake, buzz, frame lit
   //   a miss         the sign sputters and dies
   const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-1", 420], 3: ["ign-fish", 1380], 4: ["ign-trace", 780], 5: ["ign-beast", 1150] };
   const letters = (name, rand) => [...name].map((c, i) => `<span style="--i:${rand ? Math.floor(Math.random() * name.length) : i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
+  // Ur a Beast: a canvas banner is stretched across the card, like the one a team runs through out of the tunnel.
+  // Two hits from behind bulge it, then the sign tears through: the banner rips into jagged flaps that peel back
+  // and scraps of canvas fly, while the sign punches forward.
+  function rip(card, color, my){
+    const NS = "http://www.w3.org/2000/svg", W = card.clientWidth, H = card.clientHeight;
+    const b = $("rvBadge"), cx = b.offsetLeft + b.offsetWidth / 2, cy = b.offsetTop + b.offsetHeight / 2;
+    const bx = 10, bw = W - 20, by = Math.max(6, cy - 78), bh = 156;
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "beastfx"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = `<defs>
+      <filter id="fxCanvas" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gr"/>
+        <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gr"/></feMerge></filter>
+      <radialGradient id="fxBulge"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#3a2a18" stop-opacity=".22"/><stop offset="1" stop-color="#3a2a18" stop-opacity="0"/></radialGradient>
+      <clipPath id="fxBanner"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3"/></clipPath></defs>`;
+    const mk = (tag, a, parent) => { const el = document.createElementNS(NS, tag); for(const k in a) el.setAttribute(k, a[k]); (parent || svg).appendChild(el); return el; };
+    const CANVAS = "#e8dfcb", BACK = "#b9ad93";
+    // the whole banner: canvas with a painted stripe in the tier color, plus a bulge highlight that swells on each hit
+    const whole = mk("g", {filter: "url(#fxCanvas)"});
+    mk("rect", {x: bx, y: by, width: bw, height: bh, rx: 3, fill: CANVAS}, whole);
+    mk("rect", {x: bx, y: by + 18, width: bw, height: 7, fill: color, opacity: .85}, whole);
+    mk("rect", {x: bx, y: by + bh - 25, width: bw, height: 7, fill: color, opacity: .85}, whole);
+    const bulge = mk("ellipse", {cx, cy, rx: 0, ry: 0, fill: "url(#fxBulge)", opacity: 0, "clip-path": "url(#fxBanner)"});
+    // strain wrinkles that stretch out from the bulge on each hit
+    const wr = mk("g", {stroke: "rgba(70,50,30,.45)", "stroke-width": 1, fill: "none", "clip-path": "url(#fxBanner)", opacity: 0});
+    const wrinkles = Array.from({length: 10}, (_, i) => { const a = (i / 10) * Math.PI * 2 + Math.random() * .3; return {a, el: mk("path", {}, wr)}; });
+    card.appendChild(svg);
+    // tear lines: jagged rays out from the impact point; flaps are the wedges between them, clipped to the banner
+    const N = 9, R = Math.hypot(bw, bh), rays = [];
+    for(let i = 0; i < N; i++){
+      const a = (i / N) * Math.PI * 2 + (Math.random() - .5) * .4, pts = [[cx, cy]];
+      for(let k = 1; k <= 6; k++){ const r = R * k / 6, j = (Math.random() - .5) * (k < 6 ? 16 : 0);
+        pts.push([cx + Math.cos(a) * r - Math.sin(a) * j, cy + Math.sin(a) * r * .75 + Math.cos(a) * j]); }
+      rays.push(pts);
+    }
+    let flaps = [], scraps = [];
+    const tear = () => {
+      whole.remove(); bulge.remove(); wr.remove();
+      for(let i = 0; i < N; i++){
+        const r0 = rays[i], r1 = rays[(i + 1) % N], poly = r0.concat(r1.slice(1).reverse());
+        const mx = (r0[6][0] + r1[6][0]) / 2, my2 = (r0[6][1] + r1[6][1]) / 2;          // the flap folds back around its outer edge
+        const g = mk("g", {"clip-path": "url(#fxBanner)"});
+        const el = mk("polygon", {points: poly.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), fill: CANVAS, stroke: "rgba(80,60,40,.35)", "stroke-width": .8, filter: "url(#fxCanvas)"}, g);
+        flaps.push({g, el, px: mx, py: my2, k: 0, sp: 1.5 + Math.random() * .7, rot: (Math.random() - .5) * 30});
+      }
+      for(let k = 0; k < 14; k++){
+        const a = Math.random() * Math.PI * 2, s = 3 + Math.random() * 7, el = mk("polygon", {points: `0,0 ${s},${s * .3} ${s * .7},${s} ${-s * .2},${s * .6}`, fill: k % 4 ? CANVAS : color});
+        scraps.push({el, x: cx, y: cy, vx: Math.cos(a) * (120 + Math.random() * 200), vy: Math.sin(a) * (90 + Math.random() * 140) - 80, r: 0, vr: (Math.random() - .5) * 900, a: 1});
+      }
+    };
+    const t0 = performance.now(); let last = t0, stage = 0;
+    const jolt = big => { card.classList.remove("fxjolt", "fxshake"); void card.offsetWidth; card.classList.add("fxjolt");
+      try { navigator.vibrate && navigator.vibrate(big ? 30 : 18); } catch(e) {} };
+    const frame = now => {
+      if(my !== token || !svg.isConnected){ svg.remove(); return; }
+      const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now;
+      if(stage === 0 && t > 90){ stage = 1; jolt(false); }
+      if(stage === 1 && t > 310){ stage = 2; jolt(true); }
+      if(stage === 2 && t > 520){ stage = 3; tear(); }
+      if(stage < 3){
+        // each hit pushes a bulge out of the canvas that springs back a little
+        const hit = (t0h, size) => t < t0h ? 0 : size * Math.exp(-(t - t0h) / 140) * (1 + .25 * Math.sin((t - t0h) / 30));
+        const s = Math.max(hit(90, 44), hit(310, 66)) + (t > 310 ? 24 : t > 90 ? 12 : 0);
+        bulge.setAttribute("rx", (s * 1.7).toFixed(1)); bulge.setAttribute("ry", s.toFixed(1)); bulge.setAttribute("opacity", Math.min(1, s / 40).toFixed(2));
+        wr.setAttribute("opacity", Math.min(.9, s / 50).toFixed(2));
+        wrinkles.forEach(w => { const r0 = s * .9, r1 = s * 1.9 + 20; w.el.setAttribute("d",
+          `M ${(cx + Math.cos(w.a) * r0 * 1.7).toFixed(1)} ${(cy + Math.sin(w.a) * r0).toFixed(1)} Q ${(cx + Math.cos(w.a + .12) * (r0 + r1) * .85).toFixed(1)} ${(cy + Math.sin(w.a + .12) * (r0 + r1) * .5).toFixed(1)} ${(cx + Math.cos(w.a) * r1 * 1.7).toFixed(1)} ${(cy + Math.sin(w.a) * r1).toFixed(1)}`); });
+      }
+      flaps.forEach(f => { f.k = Math.min(1, f.k + f.sp * dt); const e = 1 - Math.pow(1 - f.k, 2.4), s = 1 - e * .9;
+        f.el.setAttribute("transform", `translate(${f.px.toFixed(1)} ${f.py.toFixed(1)}) rotate(${(f.rot * e).toFixed(1)}) scale(${s.toFixed(3)}) translate(${(-f.px).toFixed(1)} ${(-f.py).toFixed(1)})`);
+        f.el.setAttribute("fill", e > .35 ? BACK : CANVAS); f.g.setAttribute("opacity", (1 - Math.max(0, e - .75) * 4).toFixed(2)); });
+      scraps = scraps.filter(p => { p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.a -= .9 * dt;
+        p.el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.r.toFixed(0)})`); p.el.setAttribute("opacity", Math.max(0, p.a).toFixed(2));
+        if(p.a <= 0){ p.el.remove(); return false; } return true; });
+      if(t < 1800 || scraps.length) requestAnimationFrame(frame); else svg.remove();
+    };
+    requestAnimationFrame(frame);
+  }
   // Ur a Beast: the sign is behind the screen. Two hits crack the glass (a spider web that grows), then it blasts through:
   // the glass breaks into shards that fly out toward you while the sign punches forward, and the cracked edges fade.
   function smash(card, color, my){
@@ -1347,7 +1424,7 @@ const FX = (() => {
     badge.className = "badge " + ign;
     if(ign === "ign-letters") badge.innerHTML = letters(tier.name, false);
     if(ign === "ign-chalkw") chalkWrite(badge, tier.name, my);
-    if(ign === "ign-beast") smash(card, tier.color, my);
+    if(ign === "ign-beast") rip(card, tier.color, my);
     if(ign === "ign-fish"){
       const sp = tier.name.lastIndexOf(" "), w1 = tier.name.slice(0, sp), w2 = tier.name.slice(sp + 1);
       badge.innerHTML = `<span class="w1">${letters(w1)}</span>&nbsp;<span class="w2">${esc(w2)}</span>`;
