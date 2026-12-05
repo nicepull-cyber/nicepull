@@ -458,13 +458,27 @@
 <style id="fx">
   /* Game-feel effects (Dec 4, 2026): tier spin on the reveal, x2/x3 slam, rolling numbers, results count-up.
      All skippable by tapping, off for prefers-reduced-motion, plain CSS/JS. */
-  .badge.spin{animation:none;transform:skewX(-10deg) scale(.92);opacity:.85;transition:color .06s,border-color .06s,box-shadow .06s}
-  .badge.land{animation:fxLand .42s cubic-bezier(.2,1.6,.4,1)}
-  @keyframes fxLand{0%{transform:skewX(-10deg) scale(1.45);filter:brightness(2.2)}100%{transform:skewX(-10deg) scale(1);filter:none}}
-  .reveal{position:relative;overflow:hidden}
-  .fxring{position:absolute;left:50%;top:var(--y,90px);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;
-    border:3px solid var(--tc);box-shadow:0 0 24px var(--tc),inset 0 0 18px var(--tc);pointer-events:none;animation:fxRing .7s ease-out forwards}
-  @keyframes fxRing{from{transform:scale(.3);opacity:1}to{transform:scale(9);opacity:0}}
+  /* neon ignition: the badge is a tube switching on; tier decides how big (see FX.reveal) */
+  .badge.ign-chalk,.badge.ign-1,.badge.ign-2,.badge.ign-3,.badge.ign-beast,.badge.ign-dead{animation-fill-mode:both}
+  .badge.ign-chalk{animation:ignChalk .38s steps(1,end) both}
+  .badge.ign-1{animation:ign1 .42s steps(1,end) both}
+  .badge.ign-2{animation:ign2 .56s steps(1,end) both,bloom .7s .38s ease-out}
+  .badge.ign-3{animation:ign3 .68s steps(1,end) both,bloom .8s .5s ease-out}
+  .badge.ign-beast{animation:ignBeast .9s steps(1,end) both,surge 1s .5s ease-out}
+  .badge.ign-dead{animation:ignDead .62s steps(1,end) both}
+  .badge.dull{filter:saturate(.55) brightness(.8)}
+  .badge.dead{filter:grayscale(1) brightness(.6);text-shadow:none!important;box-shadow:none!important}
+  @keyframes ignChalk{0%{filter:brightness(.15) saturate(0)}40%{filter:brightness(.6) saturate(.4)}55%{filter:brightness(.2) saturate(0)}100%{filter:saturate(.55) brightness(.8)}}
+  @keyframes ign1{0%{filter:brightness(.12) saturate(0)}25%{filter:none}35%{filter:brightness(.15) saturate(0)}55%{filter:none}62%{filter:brightness(.3)}100%{filter:none}}
+  @keyframes ign2{0%{filter:brightness(.1) saturate(0)}18%{filter:none}26%{filter:brightness(.15) saturate(0)}40%{filter:none}46%{filter:brightness(.25)}58%,100%{filter:none}}
+  @keyframes ign3{0%{filter:brightness(.1) saturate(0)}12%{filter:brightness(1.3)}18%{filter:brightness(.12) saturate(0)}30%{filter:none}36%{filter:brightness(.2)}48%{filter:brightness(1.2)}54%{filter:brightness(.3)}66%,100%{filter:none}}
+  @keyframes ignBeast{0%{filter:brightness(.1) saturate(0)}8%{filter:brightness(1.6)}13%{filter:brightness(.1) saturate(0)}22%{filter:brightness(1.4)}27%{filter:brightness(.15) saturate(0)}38%{filter:brightness(1.8)}43%{filter:brightness(.3)}55%,100%{filter:none}}
+  @keyframes ignDead{0%{filter:brightness(.15) saturate(0)}20%{filter:brightness(.8)}28%{filter:brightness(.15) saturate(0)}45%{filter:brightness(.6)}52%{filter:brightness(.1) saturate(0)}70%{filter:brightness(.4) grayscale(.5)}100%{filter:grayscale(1) brightness(.6)}}
+  @keyframes bloom{0%{box-shadow:0 0 16px -2px var(--tc),0 0 44px -10px var(--tc)}35%{box-shadow:0 0 30px 4px var(--tc),0 0 90px 10px var(--tc);text-shadow:0 0 12px #fff,0 0 30px var(--tc)}100%{box-shadow:0 0 16px -2px var(--tc),0 0 44px -10px var(--tc)}}
+  @keyframes surge{0%{box-shadow:0 0 16px -2px var(--tc)}30%{box-shadow:0 0 40px 10px var(--tc),0 0 140px 30px var(--tc);text-shadow:0 0 14px #fff,0 0 40px #fff,0 0 60px var(--tc);transform:skewX(-10deg) scale(1.08)}100%{box-shadow:0 0 16px -2px var(--tc),0 0 44px -10px var(--tc);transform:skewX(-10deg) scale(1)}}
+  .reveal.lit-soft{box-shadow:0 0 28px -10px var(--tc);transition:box-shadow .3s}
+  .reveal.lit{border-color:var(--tc)!important;box-shadow:0 0 0 1px var(--tc),0 0 34px -6px var(--tc),inset 0 0 40px -24px var(--tc);transition:box-shadow .25s,border-color .25s}
+  .you.youlit{text-shadow:0 0 8px var(--tc),0 0 22px var(--tc);transition:text-shadow .3s}
   .fxspark{position:absolute;left:50%;top:var(--y,90px);width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--tc);
     box-shadow:0 0 10px var(--tc),0 0 18px var(--tc);pointer-events:none;animation:fxSpark .9s cubic-bezier(.1,.7,.3,1) forwards}
   @keyframes fxSpark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
@@ -483,7 +497,7 @@
   .gridx{display:flex;justify-content:center;gap:10px;margin:-2px 0 4px}
   .gridx span{width:30px;text-align:center;font:900 10px 'Orbitron',sans-serif;color:#ffc93a;letter-spacing:.04em}
   .fxtap{position:absolute;right:26px;top:12px;font-size:11px;color:var(--dim);opacity:.7;pointer-events:none}
-  @media (prefers-reduced-motion:reduce){.badge.land,.badge.bum,.fxshake,.slam,.score-pill.bump{animation:none}.fxring,.fxspark{display:none}}
+  @media (prefers-reduced-motion:reduce){.badge[class*=ign-],.fxshake,.slam,.score-pill.bump{animation:none!important}.fxspark{display:none}}
 </style>
 
 </head>
@@ -1062,7 +1076,7 @@ $("nextBtn").onclick = () => { idx++; nextPrompt(); };
 
 
 // ---------- game-feel effects (Dec 4, 2026) ----------
-// The reveal lands on your tier with a neon ring; Ur a Beast gets sparks and a shake.
+// The reveal is a neon sign switching on; the deeper the pull, the bigger the switch-on (see IGN below).
 // x2/x3 prompts show the base points, then the multiplier slams in and the total rolls up.
 // Tap the card to skip. Nothing animates for players whose phone is set to reduce motion.
 const FX = (() => {
@@ -1081,60 +1095,63 @@ const FX = (() => {
     };
     requestAnimationFrame(step);
   }
-  function burst(card, color, big){
-    const y = ($("rvBadge").offsetTop + $("rvBadge").offsetHeight / 2) + "px";
-    const ring = document.createElement("i"); ring.className = "fxring"; ring.style.setProperty("--tc", color); ring.style.setProperty("--y", y);
-    card.appendChild(ring); later(() => ring.remove(), 800);
-    if(!big) return;
-    for(let k = 0; k < 18; k++){
-      const s = document.createElement("i"), a = (k / 18) * Math.PI * 2, d = 90 + Math.random() * 90;
+  // electric sparks off the tube (Ur a Beast only)
+  function sparks(card, color){
+    const b = $("rvBadge"), y = (b.offsetTop + b.offsetHeight / 2) + "px";
+    for(let k = 0; k < 16; k++){
+      const s = document.createElement("i"), a = (k / 16) * Math.PI * 2 + Math.random() * .3, d = 70 + Math.random() * 110;
       s.className = "fxspark"; s.style.setProperty("--tc", k % 3 ? color : "#fff"); s.style.setProperty("--y", y);
-      s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d * .7 + "px");
+      s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d * .6 + "px");
       card.appendChild(s); later(() => s.remove(), 1000);
     }
   }
+  // Every reveal is a neon sign switching on, and the deeper the pull the bigger the switch-on (Austin, Dec 4):
+  //   Chalk          a dull, half-hearted sputter that settles dim
+  //   Box Score Guy  the tube flickers on
+  //   Nice Pull      flickers on, then a bright bloom
+  //   Deep Cut       + the card's frame and the player's name light up in the tier color
+  //   Ur a Beast     a power surge: hard flickers, over-bright bloom, frame lit, sparks, shake, buzz
+  //   a miss         the tube sputters and dies
+  const IGN = { 0: ["ign-chalk", 380, ""], 1: ["ign-1", 420, ""], 3: ["ign-2", 560, "lit-soft"], 4: ["ign-3", 680, "lit"], 5: ["ign-beast", 900, "lit"] };
   // tier = landed tier object, t = its index (-1 for a miss), pts = points scored, base = tier points, m = multiplier
   function reveal(tier, t, pts, base, m){
     stop(); const my = ++token;
-    const badge = $("rvBadge"), card = badge.closest(".reveal"), plus = $("rvPts");
+    const badge = $("rvBadge"), card = badge.closest(".reveal"), plus = $("rvPts"), you = $("rvYou");
     const rest = ["rvYou", "rvRead", "rvPulse", "rvDeeper"].map(id => $(id));
+    const [ign, wait, lit] = t < 0 ? ["ign-dead", 620, ""] : (IGN[t] || IGN[1]);
+    card.classList.remove("lit", "lit-soft", "fxshake"); you.classList.remove("youlit");
+    card.style.setProperty("--tc", tier.color);
+    badge.textContent = tier.name; badge.style.background = tier.color; badge.style.setProperty("--tc", tier.color);
     const final = () => {
-      badge.classList.remove("spin", "bum"); badge.textContent = tier.name;
-      badge.style.background = tier.color; badge.style.setProperty("--tc", tier.color);
+      badge.className = "badge" + (t === 0 ? " dull" : t < 0 ? " dead" : "");
       plus.innerHTML = "+" + pts + (m > 1 && base ? ` <span class="slam">×${m}</span><span class="math">${base} × ${m}</span>` : "");
       rest.concat([plus]).forEach(el => el.classList.remove("fxwait", "fxshow"));
-      card.classList.remove("fxshake"); const tap = card.querySelector(".fxtap"); if(tap) tap.remove();
+      card.classList.remove("fxshake"); if(lit) card.classList.add(lit); if(t >= 4) you.classList.add("youlit");
+      const tap = card.querySelector(".fxtap"); if(tap) tap.remove();
     };
     if(reduced()){ final(); return; }
     rest.concat([plus]).forEach(el => { el.classList.remove("fxshow"); el.classList.add("fxwait"); });
     const tap = document.createElement("span"); tap.className = "fxtap"; tap.textContent = "tap to skip"; card.appendChild(tap);
     skip = () => { if(my !== token) return; token++; stop(); final(); };
-    let at = 0;   // lands straight on the tier (Austin, Dec 4: no spin up the ladder)
-    const show = (tt, cls) => { badge.textContent = tt.name; badge.style.background = tt.color; badge.style.setProperty("--tc", tt.color); badge.className = "badge " + cls; };
+    badge.className = "badge " + ign;
+    if(t === TIERS.length - 1){
+      later(() => { if(my !== token) return; sparks(card, tier.color); card.classList.add("fxshake"); try { navigator.vibrate && navigator.vibrate([20, 30, 20, 30, 90]); } catch(e) {} }, 520);
+    } else if(t >= 3){ later(() => { try { navigator.vibrate && navigator.vibrate(25); } catch(e) {} }, 300); }
+    if(lit) later(() => { if(my === token){ card.classList.add(lit); if(t >= 4) you.classList.add("youlit"); } }, Math.round(wait * .7));
     later(() => {
       if(my !== token) return;
-      if(t < 0){ show(tier, "bum"); }
-      else {
-        show(tier, "land");
-        burst(card, tier.color, t === TIERS.length - 1);
-        if(t === TIERS.length - 1){ card.classList.remove("fxshake"); void card.offsetWidth; card.classList.add("fxshake"); try { navigator.vibrate && navigator.vibrate([35, 40, 90]); } catch(e) {} }
-        else if(t >= 3){ try { navigator.vibrate && navigator.vibrate(25); } catch(e) {} }
-      }
-      later(() => {
-        if(my !== token) return;
-        rest.concat([plus]).forEach(el => { el.classList.remove("fxwait"); el.classList.add("fxshow"); });
-        if(m > 1 && base){
-          plus.innerHTML = "+" + base;
-          later(() => {
-            if(my !== token) return;
-            plus.innerHTML = "+" + base + ` <span class="slam">×${m}</span>`;
-            try { navigator.vibrate && navigator.vibrate(30); } catch(e) {}
-            later(() => roll(plus, base, pts, 520, v => "+" + v + ` <span class="slam" style="animation:none">×${m}</span><span class="math">${base} × ${m}</span>`, my), 330);
-          }, 260);
-        } else roll(plus, 0, pts, 380, v => "+" + v, my);
-        later(() => { if(my === token){ const tp = card.querySelector(".fxtap"); if(tp) tp.remove(); skip = null; } }, 1300);
-      }, t < 0 ? 380 : 300);
-    }, at);
+      rest.concat([plus]).forEach(el => { el.classList.remove("fxwait"); el.classList.add("fxshow"); });
+      if(m > 1 && base){
+        plus.innerHTML = "+" + base;
+        later(() => {
+          if(my !== token) return;
+          plus.innerHTML = "+" + base + ` <span class="slam">×${m}</span>`;
+          try { navigator.vibrate && navigator.vibrate(30); } catch(e) {}
+          later(() => roll(plus, base, pts, 520, v => "+" + v + ` <span class="slam" style="animation:none">×${m}</span><span class="math">${base} × ${m}</span>`, my), 330);
+        }, 260);
+      } else roll(plus, 0, pts, 380, v => "+" + v, my);
+      later(() => { if(my === token){ const tp = card.querySelector(".fxtap"); if(tp) tp.remove(); skip = null; } }, 1300);
+    }, wait);
   }
   function pill(el, from, to){
     stop(); const my = ++token;
