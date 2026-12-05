@@ -455,6 +455,37 @@
   #start #playBtn{margin-top:22px}
   #start #inviteCard .card{margin-top:16px}
 </style>
+<style id="fx">
+  /* Game-feel effects (Dec 4, 2026): tier spin on the reveal, x2/x3 slam, rolling numbers, results count-up.
+     All skippable by tapping, off for prefers-reduced-motion, plain CSS/JS. */
+  .badge.spin{animation:none;transform:skewX(-10deg) scale(.92);opacity:.85;transition:color .06s,border-color .06s,box-shadow .06s}
+  .badge.land{animation:fxLand .42s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes fxLand{0%{transform:skewX(-10deg) scale(1.45);filter:brightness(2.2)}100%{transform:skewX(-10deg) scale(1);filter:none}}
+  .reveal{position:relative;overflow:hidden}
+  .fxring{position:absolute;left:50%;top:var(--y,90px);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;
+    border:3px solid var(--tc);box-shadow:0 0 24px var(--tc),inset 0 0 18px var(--tc);pointer-events:none;animation:fxRing .7s ease-out forwards}
+  @keyframes fxRing{from{transform:scale(.3);opacity:1}to{transform:scale(9);opacity:0}}
+  .fxspark{position:absolute;left:50%;top:var(--y,90px);width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--tc);
+    box-shadow:0 0 10px var(--tc),0 0 18px var(--tc);pointer-events:none;animation:fxSpark .9s cubic-bezier(.1,.7,.3,1) forwards}
+  @keyframes fxSpark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+  .fxshake{animation:fxShake .5s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes fxShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+  .badge.bum{animation:fxGlitch .45s steps(2) 2}
+  @keyframes fxGlitch{0%{transform:skewX(-10deg) translateX(-4px);filter:hue-rotate(40deg)}50%{transform:skewX(-10deg) translateX(4px);opacity:.6}100%{transform:skewX(-10deg)}}
+  .fxwait{opacity:0;transform:translateY(6px)}
+  .fxshow{opacity:1;transform:none;transition:opacity .25s,transform .25s}
+  .slam{display:inline-block;margin-left:8px;padding:0 8px;border-radius:4px;background:#ffc93a;color:#05070d;text-shadow:none;
+    box-shadow:0 0 22px rgba(255,201,58,.85);font-style:italic;animation:fxSlam .38s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes fxSlam{0%{transform:scale(3.2) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-4deg)}}
+  .plus .math{font-size:15px;color:var(--dim);text-shadow:none;margin-left:8px;font-family:inherit}
+  .score-pill.bump{animation:fxBump .45s ease-out}
+  @keyframes fxBump{40%{transform:scale(1.18);box-shadow:0 0 18px var(--pink)}}
+  .gridx{display:flex;justify-content:center;gap:10px;margin:-2px 0 4px}
+  .gridx span{width:30px;text-align:center;font:900 10px 'Orbitron',sans-serif;color:#ffc93a;letter-spacing:.04em}
+  .fxtap{position:absolute;right:26px;top:12px;font-size:11px;color:var(--dim);opacity:.7;pointer-events:none}
+  @media (prefers-reduced-motion:reduce){.badge.land,.badge.bum,.fxshake,.slam,.score-pill.bump{animation:none}.fxring,.fxspark{display:none}}
+</style>
+
 </head>
 <body>
 <div class="sky" aria-hidden="true"><div class="rain"></div><div class="floor"></div></div>
@@ -940,7 +971,7 @@ function nextPrompt(){
   const p = cur();
   locked = false;
   $("qnum").textContent = `${gameLabel} · ${idx+1} of ${round.length}`;
-  $("running").textContent = `${results.reduce((s,r)=>s+r.pts,0)} pts`;
+  { const now = results.reduce((s,r)=>s+r.pts,0); if(idx === 0) fxShown = 0; FX.pill($("running"), fxShown, now); fxShown = now; }
   $("prompt").textContent = p.q;
   const m = multAt(round, idx);
   $("chip").innerHTML = chipHTML(p);
@@ -1024,9 +1055,105 @@ function submit(raw){
   const nm = multAt(round, idx + 1);
   $("nextBtn").textContent = idx === round.length-1 ? "See results" : nm === 2 ? "Next: ×2 double points" : nm === 3 ? "Final: ×3 triple points" : "Next prompt";
   show("reveal");
+  FX.reveal(tier, r.t, pts, tier.pts, m);
   setTimeout(()=>$("nextBtn").focus(), 50);
 }
 $("nextBtn").onclick = () => { idx++; nextPrompt(); };
+
+
+// ---------- game-feel effects (Dec 4, 2026) ----------
+// The reveal spins up the scoring ladder and lands on your tier; Ur a Beast gets a burst and a shake.
+// x2/x3 prompts show the base points, then the multiplier slams in and the total rolls up.
+// Tap the card to skip. Nothing animates for players whose phone is set to reduce motion.
+const FX = (() => {
+  const reduced = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) { return false; } };
+  let token = 0, timers = [], skip = null;
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const stop = () => { timers.forEach(clearTimeout); timers = []; skip = null; };
+  function roll(el, from, to, ms, fmt, my){
+    if(reduced() || from === to || ms <= 0){ el.innerHTML = fmt(to); return; }
+    const t0 = performance.now();
+    const step = now => {
+      if(my !== token) return;
+      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      el.innerHTML = fmt(Math.round(from + (to - from) * e));
+      if(k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  function burst(card, color, big){
+    const y = ($("rvBadge").offsetTop + $("rvBadge").offsetHeight / 2) + "px";
+    const ring = document.createElement("i"); ring.className = "fxring"; ring.style.setProperty("--tc", color); ring.style.setProperty("--y", y);
+    card.appendChild(ring); later(() => ring.remove(), 800);
+    if(!big) return;
+    for(let k = 0; k < 18; k++){
+      const s = document.createElement("i"), a = (k / 18) * Math.PI * 2, d = 90 + Math.random() * 90;
+      s.className = "fxspark"; s.style.setProperty("--tc", k % 3 ? color : "#fff"); s.style.setProperty("--y", y);
+      s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d * .7 + "px");
+      card.appendChild(s); later(() => s.remove(), 1000);
+    }
+  }
+  // tier = landed tier object, t = its index (-1 for a miss), pts = points scored, base = tier points, m = multiplier
+  function reveal(tier, t, pts, base, m){
+    stop(); const my = ++token;
+    const badge = $("rvBadge"), card = badge.closest(".reveal"), plus = $("rvPts");
+    const rest = ["rvYou", "rvRead", "rvPulse", "rvDeeper"].map(id => $(id));
+    const final = () => {
+      badge.classList.remove("spin", "bum"); badge.textContent = tier.name;
+      badge.style.background = tier.color; badge.style.setProperty("--tc", tier.color);
+      plus.innerHTML = "+" + pts + (m > 1 && base ? ` <span class="slam">×${m}</span><span class="math">${base} × ${m}</span>` : "");
+      rest.concat([plus]).forEach(el => el.classList.remove("fxwait", "fxshow"));
+      card.classList.remove("fxshake"); const tap = card.querySelector(".fxtap"); if(tap) tap.remove();
+    };
+    if(reduced()){ final(); return; }
+    rest.concat([plus]).forEach(el => { el.classList.remove("fxshow"); el.classList.add("fxwait"); });
+    const tap = document.createElement("span"); tap.className = "fxtap"; tap.textContent = "tap to skip"; card.appendChild(tap);
+    skip = () => { if(my !== token) return; token++; stop(); final(); };
+    const ladder = t < 0 ? [] : TIERS.map((x, i) => i).filter(i => !TIERS[i].retired && i <= t);
+    let at = 0;
+    const show = (tt, cls) => { badge.textContent = tt.name; badge.style.background = tt.color; badge.style.setProperty("--tc", tt.color); badge.className = "badge " + cls; };
+    ladder.slice(0, -1).forEach((i, k) => { later(() => { if(my === token) show(TIERS[i], "spin"); }, at); at += 110 + k * 25; });
+    later(() => {
+      if(my !== token) return;
+      if(t < 0){ show(tier, "bum"); }
+      else {
+        show(tier, "land");
+        burst(card, tier.color, t === TIERS.length - 1);
+        if(t === TIERS.length - 1){ card.classList.remove("fxshake"); void card.offsetWidth; card.classList.add("fxshake"); try { navigator.vibrate && navigator.vibrate([35, 40, 90]); } catch(e) {} }
+        else if(t >= 3){ try { navigator.vibrate && navigator.vibrate(25); } catch(e) {} }
+      }
+      later(() => {
+        if(my !== token) return;
+        rest.concat([plus]).forEach(el => { el.classList.remove("fxwait"); el.classList.add("fxshow"); });
+        if(m > 1 && base){
+          plus.innerHTML = "+" + base;
+          later(() => {
+            if(my !== token) return;
+            plus.innerHTML = "+" + base + ` <span class="slam">×${m}</span>`;
+            try { navigator.vibrate && navigator.vibrate(30); } catch(e) {}
+            later(() => roll(plus, base, pts, 520, v => "+" + v + ` <span class="slam" style="animation:none">×${m}</span><span class="math">${base} × ${m}</span>`, my), 330);
+          }, 260);
+        } else roll(plus, 0, pts, 380, v => "+" + v, my);
+        later(() => { if(my === token){ const tp = card.querySelector(".fxtap"); if(tp) tp.remove(); skip = null; } }, 1300);
+      }, t < 0 ? 380 : 300);
+    }, at);
+  }
+  function pill(el, from, to){
+    stop(); const my = ++token;
+    if(reduced() || from === to){ el.textContent = `${to} pts`; return; }
+    el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+    roll(el, from, to, 600, v => `${v} pts`, my);
+  }
+  function total(el, to){
+    const my = ++token;
+    if(reduced()){ el.textContent = String(to); return; }
+    el.textContent = "0";
+    later(() => roll(el, 0, to, 1100, v => String(v), my), 150);
+  }
+  document.addEventListener("click", e => { if(skip && e.target.closest && e.target.closest("#reveal .reveal")) skip(); });
+  return { reveal, pill, total, stop };
+})();
+let fxShown = 0;   // points shown on the running pill
 
 // ---------- sign-in nudge on the results screen (signed-out players only) ----------
 const NUDGE_KEY = "np-nudge-later";
@@ -1046,9 +1173,12 @@ window.renderSignNudge = renderSignNudge; window.nudgeLater = nudgeLater;
 
 function showResults(){
   const total = results.reduce((s,r)=>s+r.pts,0);
-  $("total").textContent = `${total}`;
+  FX.total($("total"), total);
   const grid = results.map(r=>r.tier.emoji).join("");
   $("grid").innerHTML = results.map((r,k) => `<i class="bulb${r.t < 0 ? " off" : ""}" style="--tc:${r.tier.color};animation-delay:${.15 + k*.12}s" title="${esc(r.tier.name)}"></i>`).join("");
+  // label the x2/x3 bulbs under the row
+  let gx = $("gridx"); if(!gx){ gx = document.createElement("div"); gx.id = "gridx"; gx.className = "gridx"; $("grid").after(gx); }
+  gx.innerHTML = results.some(r => r.m > 1) ? results.map(r => `<span>${r.m > 1 ? "×" + r.m : ""}</span>`).join("") : "";
   $("breakdown").innerHTML = `<div class="label" style="margin-bottom:6px">Your pulls</div>` + results.map(r=>
     `<div class="rowres"><div><b>${SPORT[r.s].split(" ")[0]} ${esc(r.q)}${r.m > 1 ? ` <span class="schip multchip">×${r.m}</span>` : ""}</b><small>${r.timeout?"Time's up":esc(r.name)}${r.misses?` · ${r.misses} miss${r.misses>1?"es":""}`:""}</small><small class="pl" data-k="${results.indexOf(r)}"></small></div><div class="r" style="color:${r.tier.color}">${r.tier.name}<br>${r.pts}</div></div>` +
     (promptFor(results.indexOf(r), r) ? `<button class="rvbtn" data-rv="${results.indexOf(r)}">See every answer ▾</button><div class="rv hide" id="rv${results.indexOf(r)}"></div>` : "")).join("");
