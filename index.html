@@ -351,8 +351,8 @@
   .bulb{width:30px;height:30px;border-radius:50%;border:2px solid var(--tc);
     background:radial-gradient(circle at 40% 38%,#fff 0 12%,var(--tc) 30%,rgba(0,0,0,.55) 78%);
     box-shadow:0 0 10px var(--tc),0 0 26px -4px var(--tc),inset 0 0 8px rgba(0,0,0,.6);
-    opacity:0;animation:bulbOn .5s steps(1,end) forwards,buzz 5s 1.2s infinite}
-  .bulb.off{--tc:#2b3342;border-color:#2b3342;background:radial-gradient(circle at 40% 38%,#3a4252 0 12%,#161b24 40%,#05070b 80%);box-shadow:inset 0 0 8px rgba(0,0,0,.8);animation:bulbOn .5s steps(1,end) forwards}
+    opacity:0;animation:bulbOn 0.525s steps(1,end) forwards,buzz 5.25s 1.26s infinite}
+  .bulb.off{--tc:#2b3342;border-color:#2b3342;background:radial-gradient(circle at 40% 38%,#3a4252 0 12%,#161b24 40%,#05070b 80%);box-shadow:inset 0 0 8px rgba(0,0,0,.8);animation:bulbOn 0.525s steps(1,end) forwards}
   @keyframes bulbOn{0%{opacity:0}30%{opacity:1}45%{opacity:.25}60%,100%{opacity:1}}
   @keyframes buzz{0%,96%,100%{filter:none}97%{filter:brightness(.55)}98%{filter:none}99%{filter:brightness(.7)}}
   @media (prefers-reduced-motion:reduce){.bulb{animation:none;opacity:1}}
@@ -461,20 +461,20 @@
   /* neon ignition: the badge is a tube switching on; tier decides how big (see FX.reveal) */
   .badge{position:relative}
   /* Chalk: a flat, dull fade-on */
-  .badge.ign-chalk{animation:ignChalk .3s ease-out both}
+  .badge.ign-chalk{animation:ignChalk 0.315s ease-out both}
   @keyframes ignChalk{from{opacity:0;filter:saturate(.3) brightness(.6)}to{opacity:1;filter:saturate(.55) brightness(.8)}}
   .badge.dull{filter:saturate(.55) brightness(.8)}
   /* Box Score Guy: the whole sign flickers on */
-  .badge.ign-1{animation:ign1 .42s steps(1,end) both}
+  .badge.ign-1{animation:ign1 0.441s steps(1,end) both}
   @keyframes ign1{0%{filter:brightness(.12) saturate(0)}25%{filter:none}35%{filter:brightness(.15) saturate(0)}55%{filter:none}62%{filter:brightness(.3)}100%{filter:none}}
   /* Nice Pull: letters light up one by one */
-  .badge.ign-letters span{display:inline-block;animation:letterOn .32s steps(1,end) both;animation-delay:calc(var(--i) * 60ms)}
+  .badge.ign-letters span{display:inline-block;animation:letterOn 0.336s steps(1,end) both;animation-delay:calc(var(--i) * 63ms)}
   @keyframes letterOn{0%{opacity:.08;text-shadow:none}40%{opacity:1}55%{opacity:.25}70%,100%{opacity:1}}
   /* Nice Pull: "NICE" lights up, then a fishing line reels "PULL" up from below into the sign (Austin's idea) */
-  .badge.ign-fish{animation:ign1 .3s steps(1,end) both}
-  .badge.ign-fish .w1 span{display:inline-block;animation:letterOn .3s steps(1,end) both;animation-delay:calc(var(--i) * 50ms)}
+  .badge.ign-fish{animation:ign1 0.315s steps(1,end) both}
+  .badge.ign-fish .w1 span{display:inline-block;animation:letterOn 0.315s steps(1,end) both;animation-delay:calc(var(--i) * 52ms)}
   /* PULL waits under the water, gets hooked, fights twice, then is reeled up and slams into the sign */
-  .badge.ign-fish .w2{display:inline-block;position:relative;animation:reel .72s .5s cubic-bezier(.5,0,.25,1.12) both,pullOn .34s 1.18s steps(1,end) both}
+  .badge.ign-fish .w2{display:inline-block;position:relative;animation:reel 0.756s 0.525s cubic-bezier(.5,0,.25,1.12) both,pullOn 0.357s 1.239s steps(1,end) both}
   @keyframes reel{0%{transform:translateY(92px) rotate(10deg);filter:blur(1.6px) brightness(.6)}
     10%{transform:translateY(100px) rotate(-9deg);filter:blur(1.6px) brightness(.6)}20%{transform:translateY(86px) rotate(9deg)}
     30%{transform:translateY(94px) rotate(-6deg);filter:blur(1.2px) brightness(.7)}60%{filter:blur(0) brightness(1)}
@@ -486,7 +486,9 @@
   .fishfx .fline{fill:none;stroke:#fff;stroke-width:1.3;opacity:.85;filter:drop-shadow(0 0 3px #fff)}
   /* Deep Cut: dark until the sonar makes contact */
   .badge.ign-sonar{opacity:0;animation:none;position:relative;z-index:3}
-  .badge.ign-sonar.contact{animation:sonarOn .4s steps(1,end) both}
+  .badge.ign-sonar.echoing{opacity:1;color:#3dff9e!important;border-color:#3dff9e!important;text-shadow:0 0 8px #3dff9e,0 0 18px #3dff9e!important;
+    box-shadow:0 0 14px -2px #3dff9e,inset 0 0 14px -4px #3dff9e!important;background:rgba(1,20,14,.75)!important}
+  .badge.ign-sonar.contact{animation:sonarOn 0.42s steps(1,end) both}
   @keyframes sonarOn{0%{opacity:1;filter:brightness(1.8)}25%{opacity:.3}45%,100%{opacity:1;filter:none}}
   /* Box Score Guy: split-flap stat board, like a real stadium board: upright type, cream on black, no neon (Austin) */
   .badge.ign-flap,.badge.flapped{transform:none!important;font-style:normal!important;font-family:'Inter','Helvetica Neue',Arial,sans-serif!important;
@@ -498,7 +500,7 @@
   .badge .flap.gap{width:.42em;background:none;box-shadow:none}
   .badge .flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.9)}
   .badge .flap b{display:block;font-weight:inherit;color:#f2efe4;transform-origin:50% 50%}
-  .badge .flap.flip b{animation:flapIn .08s ease-out}
+  .badge .flap.flip b{animation:flapIn 0.084s ease-out}
   @keyframes flapIn{from{transform:rotateX(80deg);filter:brightness(.6)}to{transform:none}}
   /* Chalk: written on the sign in chalk (the neon stays off; it's the boring answer) */
   .badge.ign-chalkw{color:transparent!important;text-shadow:none!important;border-color:rgba(230,235,242,.3)!important;
@@ -506,56 +508,56 @@
     box-shadow:inset 0 0 18px rgba(0,0,0,.7),0 0 0 3px rgba(120,96,70,.55)!important;animation:none}
   .badge .chalkw{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   .badge .chalkw .cw{fill:transparent;stroke:#eef1f5;stroke-width:1.4;stroke-dasharray:420;stroke-dashoffset:420;
-    animation:chalkDraw .78s .06s linear forwards,chalkFill .3s .8s ease-out forwards}
-  .badge .chalkw .under{fill:none;stroke:rgba(238,241,245,.85);stroke-width:2;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;animation:chalkDraw .18s .84s linear forwards}
+    animation:chalkDraw 0.819s 0.063s linear forwards,chalkFill 0.315s 0.84s ease-out forwards}
+  .badge .chalkw .under{fill:none;stroke:rgba(238,241,245,.85);stroke-width:2;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;animation:chalkDraw 0.189s 0.882s linear forwards}
   .badge .chalkw .stick{fill:#f4f6f9;filter:drop-shadow(0 0 2px rgba(255,255,255,.6))}
   @keyframes chalkDraw{to{stroke-dashoffset:0}}
   @keyframes chalkFill{to{fill:rgba(238,241,245,.82);stroke-width:.6}}
   /* Deep Cut: the tube traces the edge, then the letters flicker on */
-  .badge.ign-trace{animation:traceBox .78s steps(1,end) both}
+  .badge.ign-trace{animation:traceBox 0.819s steps(1,end) both}
   @keyframes traceBox{0%,58%{border-color:transparent;box-shadow:none;color:transparent;text-shadow:none}64%{border-color:var(--tc);color:var(--tc)}70%{color:transparent;text-shadow:none}78%,100%{border-color:var(--tc);color:var(--tc)}}
   .badge .trace{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);overflow:visible;pointer-events:none}
   .badge .trace rect{fill:none;stroke:var(--tc);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-dasharray:100;stroke-dashoffset:100;
-    filter:drop-shadow(0 0 4px var(--tc)) drop-shadow(0 0 10px var(--tc));animation:trace .5s linear forwards,traceFade .25s .55s forwards}
+    filter:drop-shadow(0 0 4px var(--tc)) drop-shadow(0 0 10px var(--tc));animation:trace 0.525s linear forwards,traceFade 0.263s 0.578s forwards}
   @keyframes trace{to{stroke-dashoffset:0}}
   @keyframes traceFade{to{opacity:0}}
   /* Ur a Beast: every letter sputters on its own, then a power surge */
   /* Ur a Beast: slams down onto the card like a giant rubber stamp, tilted, with a stamp's double rule */
   .badge.ign-beast,.badge.stamped{outline:2px solid var(--tc);outline-offset:5px}   /* the double rule of a rubber stamp */
   .badge.stamped{transform:skewX(-10deg) rotate(-6deg)}
-  .badge.ign-beast{animation:stampDown .42s cubic-bezier(.55,0,1,.45) both,stampSquash .26s .42s ease-out both,stampGlow 1s .42s ease-out both}
+  .badge.ign-beast{animation:stampDown 0.441s cubic-bezier(.55,0,1,.45) both,stampSquash 0.273s 0.441s ease-out both,stampGlow 1.05s 0.441s ease-out both}
   @keyframes stampDown{0%{opacity:0;transform:skewX(-10deg) rotate(-16deg) scale(3.4);filter:blur(7px) brightness(.5)}
     25%{opacity:.6}100%{opacity:1;transform:skewX(-10deg) rotate(-6deg) scale(1);filter:none}}
   @keyframes stampSquash{0%{transform:skewX(-10deg) rotate(-6deg) scale(1.08,.86)}55%{transform:skewX(-10deg) rotate(-6deg) scale(.97,1.04)}100%{transform:skewX(-10deg) rotate(-6deg) scale(1)}}
   @keyframes stampGlow{0%{box-shadow:0 0 40px 10px var(--tc),0 0 120px 24px var(--tc);text-shadow:0 0 14px #fff,0 0 40px var(--tc)}100%{box-shadow:0 0 16px -2px var(--tc),0 0 44px -10px var(--tc)}}
   .beastfx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
   .beastfx .claw{fill:none;stroke-linecap:round}
-  .reveal.fxjolt{animation:fxJolt .13s linear}
+  .reveal.fxjolt{animation:fxJolt 0.137s linear}
   @keyframes fxJolt{30%{transform:translate(-6px,3px)}65%{transform:translate(5px,-2px)}100%{transform:none}}
   @keyframes beastLetter{0%{opacity:.05;transform:translateY(-2px)}20%{opacity:1}30%{opacity:.1}45%{opacity:1;transform:none}55%{opacity:.3}65%,100%{opacity:1}}
   /* a miss: sputters and dies */
-  .badge.ign-dead{animation:ignDead .62s steps(1,end) both}
+  .badge.ign-dead{animation:ignDead 0.651s steps(1,end) both}
   .badge.dead{filter:grayscale(1) brightness(.6);text-shadow:none!important;box-shadow:none!important}
   @keyframes ignDead{0%{filter:brightness(.15) saturate(0)}20%{filter:brightness(.8)}28%{filter:brightness(.15) saturate(0)}45%{filter:brightness(.6)}52%{filter:brightness(.1) saturate(0)}70%{filter:brightness(.4) grayscale(.5)}100%{filter:grayscale(1) brightness(.6)}}
   @keyframes bloom{0%{box-shadow:0 0 16px -2px var(--tc),0 0 44px -10px var(--tc)}35%{box-shadow:0 0 30px 4px var(--tc),0 0 90px 10px var(--tc);text-shadow:0 0 12px #fff,0 0 30px var(--tc)}100%{box-shadow:0 0 16px -2px var(--tc),0 0 44px -10px var(--tc)}}
   @keyframes surge{0%{box-shadow:0 0 16px -2px var(--tc)}30%{box-shadow:0 0 40px 10px var(--tc),0 0 140px 30px var(--tc);text-shadow:0 0 14px #fff,0 0 40px #fff,0 0 60px var(--tc);transform:skewX(-10deg) scale(1.08)}100%{box-shadow:0 0 16px -2px var(--tc),0 0 44px -10px var(--tc);transform:skewX(-10deg) scale(1)}}
-  .reveal.lit-soft{box-shadow:0 0 28px -10px var(--tc);transition:box-shadow .3s}
-  .reveal.lit{border-color:var(--tc)!important;box-shadow:0 0 0 1px var(--tc),0 0 34px -6px var(--tc),inset 0 0 40px -24px var(--tc);transition:box-shadow .25s,border-color .25s}
-  .you.youlit{text-shadow:0 0 8px var(--tc),0 0 22px var(--tc);transition:text-shadow .3s}
+  .reveal.lit-soft{box-shadow:0 0 28px -10px var(--tc);transition:box-shadow 0.315s}
+  .reveal.lit{border-color:var(--tc)!important;box-shadow:0 0 0 1px var(--tc),0 0 34px -6px var(--tc),inset 0 0 40px -24px var(--tc);transition:box-shadow 0.263s,border-color 0.263s}
+  .you.youlit{text-shadow:0 0 8px var(--tc),0 0 22px var(--tc);transition:text-shadow 0.315s}
   .fxspark{position:absolute;left:50%;top:var(--y,90px);width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--tc);
-    box-shadow:0 0 10px var(--tc),0 0 18px var(--tc);pointer-events:none;animation:fxSpark .9s cubic-bezier(.1,.7,.3,1) forwards}
+    box-shadow:0 0 10px var(--tc),0 0 18px var(--tc);pointer-events:none;animation:fxSpark 0.945s cubic-bezier(.1,.7,.3,1) forwards}
   @keyframes fxSpark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
-  .fxshake{animation:fxShake .5s cubic-bezier(.36,.07,.19,.97)}
+  .fxshake{animation:fxShake 0.525s cubic-bezier(.36,.07,.19,.97)}
   @keyframes fxShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
-  .badge.bum{animation:fxGlitch .45s steps(2) 2}
+  .badge.bum{animation:fxGlitch 0.473s steps(2) 2}
   @keyframes fxGlitch{0%{transform:skewX(-10deg) translateX(-4px);filter:hue-rotate(40deg)}50%{transform:skewX(-10deg) translateX(4px);opacity:.6}100%{transform:skewX(-10deg)}}
   .fxwait{opacity:0;transform:translateY(6px)}
-  .fxshow{opacity:1;transform:none;transition:opacity .25s,transform .25s}
+  .fxshow{opacity:1;transform:none;transition:opacity 0.263s,transform 0.263s}
   .slam{display:inline-block;margin-left:8px;padding:0 8px;border-radius:4px;background:#ffc93a;color:#05070d;text-shadow:none;
-    box-shadow:0 0 22px rgba(255,201,58,.85);font-style:italic;animation:fxSlam .38s cubic-bezier(.2,1.8,.4,1)}
+    box-shadow:0 0 22px rgba(255,201,58,.85);font-style:italic;animation:fxSlam 0.399s cubic-bezier(.2,1.8,.4,1)}
   @keyframes fxSlam{0%{transform:scale(3.2) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-4deg)}}
   .plus .math{font-size:15px;color:var(--dim);text-shadow:none;margin-left:8px;font-family:inherit}
-  .score-pill.bump{animation:fxBump .45s ease-out}
+  .score-pill.bump{animation:fxBump 0.473s ease-out}
   @keyframes fxBump{40%{transform:scale(1.18);box-shadow:0 0 18px var(--pink)}}
   .gridx{display:flex;justify-content:center;gap:10px;margin:-2px 0 4px}
   .gridx span{width:30px;text-align:center;font:900 10px 'Orbitron',sans-serif;color:#ffc93a;letter-spacing:.04em}
@@ -1142,12 +1144,14 @@ $("nextBtn").onclick = () => { idx++; nextPrompt(); };
 // The reveal is a neon sign switching on; the deeper the pull, the bigger the switch-on (see IGN below).
 // x2/x3 prompts show the base points, then the multiplier slams in and the total rolls up.
 // Tap the card to skip. Nothing animates for players whose phone is set to reduce motion.
+const FXS = 1.05;   // global slow-down for every reveal effect (Austin, Dec 5: all animations 5% slower)
 const FX = (() => {
   const reduced = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) { return false; } };
   let token = 0, timers = [], skip = null;
-  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const later = (fn, ms) => { const t = setTimeout(fn, ms * FXS); timers.push(t); return t; };
   const stop = () => { timers.forEach(clearTimeout); timers = []; skip = null; };
   function roll(el, from, to, ms, fmt, my){
+    ms *= FXS;
     if(reduced() || from === to || ms <= 0){ el.innerHTML = fmt(to); return; }
     const t0 = performance.now();
     const step = now => {
@@ -1175,7 +1179,7 @@ const FX = (() => {
   //   Deep Cut       sonar: the card turns into a deep-water sonar screen; the first ping finds a faint echo, the second makes contact and the sign lights up
   //   Ur a Beast     slams down like a giant rubber stamp: its shadow grows, it hits with an ink splatter and impact burst, shake, buzz, frame lit
   //   a miss         the sign sputters and dies
-  const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-flap", 900], 3: ["ign-fish", 1380], 4: ["ign-sonar", 1450], 5: ["ign-beast", 900] };
+  const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-flap", 900], 3: ["ign-fish", 1380], 4: ["ign-sonar", 1700], 5: ["ign-beast", 900] };
   const letters = (name, rand) => [...name].map((c, i) => `<span style="--i:${rand ? Math.floor(Math.random() * name.length) : i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
   // Ur a Beast: a giant rubber stamp. Its shadow grows on the card as it comes down, then it hits:
   // an impact burst of lines, ink splatter flung from under it, the card shakes, the phone buzzes.
@@ -1201,7 +1205,7 @@ const FX = (() => {
     };
     const frame = now => {
       if(my !== token || !svg.isConnected){ svg.remove(); return; }
-      const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now;
+      const t = (now - t0) / FXS, dt = Math.min(.05, (now - last) / 1000 / FXS); last = now;
       if(!hit){ const k = Math.min(1, t / 420); shadow.setAttribute("opacity", (k * k * .9).toFixed(2));
         shadow.setAttribute("rx", (bw * (1.6 - k * .95)).toFixed(1)); shadow.setAttribute("ry", (bh * (1.6 - k * .95)).toFixed(1)); }
       if(!hit && t >= 420) impact();
@@ -1214,145 +1218,6 @@ const FX = (() => {
         p.el.setAttribute("cx", p.x.toFixed(1)); p.el.setAttribute("cy", p.y.toFixed(1));
         p.el.setAttribute("opacity", (ti < 700 ? .95 : Math.max(0, .95 - (ti - 700) / 600)).toFixed(2)); });
       if(t < 1900) requestAnimationFrame(frame); else svg.remove();
-    };
-    requestAnimationFrame(frame);
-  }
-  // Ur a Beast: a canvas banner is stretched across the card, like the one a team runs through out of the tunnel.
-  // Two hits from behind bulge it, then the sign tears through: the banner rips into jagged flaps that peel back
-  // and scraps of canvas fly, while the sign punches forward.
-  function rip(card, color, my){
-    const NS = "http://www.w3.org/2000/svg", W = card.clientWidth, H = card.clientHeight;
-    const b = $("rvBadge"), cx = b.offsetLeft + b.offsetWidth / 2, cy = b.offsetTop + b.offsetHeight / 2;
-    const bx = 10, bw = W - 20, by = Math.max(6, cy - 78), bh = 156;
-    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "beastfx"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.innerHTML = `<defs>
-      <filter id="fxCanvas" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
-        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gr"/>
-        <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gr"/></feMerge></filter>
-      <radialGradient id="fxBulge"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#3a2a18" stop-opacity=".22"/><stop offset="1" stop-color="#3a2a18" stop-opacity="0"/></radialGradient>
-      <clipPath id="fxBanner"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3"/></clipPath></defs>`;
-    const mk = (tag, a, parent) => { const el = document.createElementNS(NS, tag); for(const k in a) el.setAttribute(k, a[k]); (parent || svg).appendChild(el); return el; };
-    const CANVAS = "#e8dfcb", BACK = "#b9ad93";
-    // the whole banner: canvas with a painted stripe in the tier color, plus a bulge highlight that swells on each hit
-    const whole = mk("g", {filter: "url(#fxCanvas)"});
-    mk("rect", {x: bx, y: by, width: bw, height: bh, rx: 3, fill: CANVAS}, whole);
-    mk("rect", {x: bx, y: by + 18, width: bw, height: 7, fill: color, opacity: .85}, whole);
-    mk("rect", {x: bx, y: by + bh - 25, width: bw, height: 7, fill: color, opacity: .85}, whole);
-    const bulge = mk("ellipse", {cx, cy, rx: 0, ry: 0, fill: "url(#fxBulge)", opacity: 0, "clip-path": "url(#fxBanner)"});
-    // strain wrinkles that stretch out from the bulge on each hit
-    const wr = mk("g", {stroke: "rgba(70,50,30,.45)", "stroke-width": 1, fill: "none", "clip-path": "url(#fxBanner)", opacity: 0});
-    const wrinkles = Array.from({length: 10}, (_, i) => { const a = (i / 10) * Math.PI * 2 + Math.random() * .3; return {a, el: mk("path", {}, wr)}; });
-    card.appendChild(svg);
-    // tear lines: jagged rays out from the impact point; flaps are the wedges between them, clipped to the banner
-    const N = 9, R = Math.hypot(bw, bh), rays = [];
-    for(let i = 0; i < N; i++){
-      const a = (i / N) * Math.PI * 2 + (Math.random() - .5) * .4, pts = [[cx, cy]];
-      for(let k = 1; k <= 6; k++){ const r = R * k / 6, j = (Math.random() - .5) * (k < 6 ? 16 : 0);
-        pts.push([cx + Math.cos(a) * r - Math.sin(a) * j, cy + Math.sin(a) * r * .75 + Math.cos(a) * j]); }
-      rays.push(pts);
-    }
-    let flaps = [], scraps = [];
-    const tear = () => {
-      whole.remove(); bulge.remove(); wr.remove();
-      for(let i = 0; i < N; i++){
-        const r0 = rays[i], r1 = rays[(i + 1) % N], poly = r0.concat(r1.slice(1).reverse());
-        const mx = (r0[6][0] + r1[6][0]) / 2, my2 = (r0[6][1] + r1[6][1]) / 2;          // the flap folds back around its outer edge
-        const g = mk("g", {"clip-path": "url(#fxBanner)"});
-        const el = mk("polygon", {points: poly.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), fill: CANVAS, stroke: "rgba(80,60,40,.35)", "stroke-width": .8, filter: "url(#fxCanvas)"}, g);
-        flaps.push({g, el, px: mx, py: my2, k: 0, sp: 1.5 + Math.random() * .7, rot: (Math.random() - .5) * 30});
-      }
-      for(let k = 0; k < 14; k++){
-        const a = Math.random() * Math.PI * 2, s = 3 + Math.random() * 7, el = mk("polygon", {points: `0,0 ${s},${s * .3} ${s * .7},${s} ${-s * .2},${s * .6}`, fill: k % 4 ? CANVAS : color});
-        scraps.push({el, x: cx, y: cy, vx: Math.cos(a) * (120 + Math.random() * 200), vy: Math.sin(a) * (90 + Math.random() * 140) - 80, r: 0, vr: (Math.random() - .5) * 900, a: 1});
-      }
-    };
-    const t0 = performance.now(); let last = t0, stage = 0;
-    const jolt = big => { card.classList.remove("fxjolt", "fxshake"); void card.offsetWidth; card.classList.add("fxjolt");
-      try { navigator.vibrate && navigator.vibrate(big ? 30 : 18); } catch(e) {} };
-    const frame = now => {
-      if(my !== token || !svg.isConnected){ svg.remove(); return; }
-      const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now;
-      if(stage === 0 && t > 90){ stage = 1; jolt(false); }
-      if(stage === 1 && t > 310){ stage = 2; jolt(true); }
-      if(stage === 2 && t > 520){ stage = 3; tear(); }
-      if(stage < 3){
-        // each hit pushes a bulge out of the canvas that springs back a little
-        const hit = (t0h, size) => t < t0h ? 0 : size * Math.exp(-(t - t0h) / 140) * (1 + .25 * Math.sin((t - t0h) / 30));
-        const s = Math.max(hit(90, 44), hit(310, 66)) + (t > 310 ? 24 : t > 90 ? 12 : 0);
-        bulge.setAttribute("rx", (s * 1.7).toFixed(1)); bulge.setAttribute("ry", s.toFixed(1)); bulge.setAttribute("opacity", Math.min(1, s / 40).toFixed(2));
-        wr.setAttribute("opacity", Math.min(.9, s / 50).toFixed(2));
-        wrinkles.forEach(w => { const r0 = s * .9, r1 = s * 1.9 + 20; w.el.setAttribute("d",
-          `M ${(cx + Math.cos(w.a) * r0 * 1.7).toFixed(1)} ${(cy + Math.sin(w.a) * r0).toFixed(1)} Q ${(cx + Math.cos(w.a + .12) * (r0 + r1) * .85).toFixed(1)} ${(cy + Math.sin(w.a + .12) * (r0 + r1) * .5).toFixed(1)} ${(cx + Math.cos(w.a) * r1 * 1.7).toFixed(1)} ${(cy + Math.sin(w.a) * r1).toFixed(1)}`); });
-      }
-      flaps.forEach(f => { f.k = Math.min(1, f.k + f.sp * dt); const e = 1 - Math.pow(1 - f.k, 2.4), s = 1 - e * .9;
-        f.el.setAttribute("transform", `translate(${f.px.toFixed(1)} ${f.py.toFixed(1)}) rotate(${(f.rot * e).toFixed(1)}) scale(${s.toFixed(3)}) translate(${(-f.px).toFixed(1)} ${(-f.py).toFixed(1)})`);
-        f.el.setAttribute("fill", e > .35 ? BACK : CANVAS); f.g.setAttribute("opacity", (1 - Math.max(0, e - .75) * 4).toFixed(2)); });
-      scraps = scraps.filter(p => { p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.a -= .9 * dt;
-        p.el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.r.toFixed(0)})`); p.el.setAttribute("opacity", Math.max(0, p.a).toFixed(2));
-        if(p.a <= 0){ p.el.remove(); return false; } return true; });
-      if(t < 1800 || scraps.length) requestAnimationFrame(frame); else svg.remove();
-    };
-    requestAnimationFrame(frame);
-  }
-  // Ur a Beast: the sign is behind the screen. Two hits crack the glass (a spider web that grows), then it blasts through:
-  // the glass breaks into shards that fly out toward you while the sign punches forward, and the cracked edges fade.
-  function smash(card, color, my){
-    const NS = "http://www.w3.org/2000/svg", W = card.clientWidth, H = card.clientHeight;
-    const b = $("rvBadge"), cx = b.offsetLeft + b.offsetWidth / 2, cy = b.offsetTop + b.offsetHeight / 2;
-    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "beastfx"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.innerHTML = `<defs><filter id="fxGlass" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
-    const mk = (tag, a, parent) => { const el = document.createElementNS(NS, tag); for(const k in a) el.setAttribute(k, a[k]); (parent || svg).appendChild(el); return el; };
-    const crackG = mk("g", {filter: "url(#fxGlass)"});
-    // a jagged spider web: rays out from the impact, rings joining them
-    const N = 11, rays = [];
-    for(let i = 0; i < N; i++){
-      const a = (i / N) * Math.PI * 2 + (Math.random() - .5) * .35, pts = [];
-      for(let r = 0; r <= 1.0001; r += .125) pts.push([Math.cos(a + (Math.random() - .5) * .18) * r, Math.sin(a + (Math.random() - .5) * .18) * r]);
-      rays.push({a, pts, len: 150 + Math.random() * 90, el: mk("polyline", {fill: "none", stroke: "#fff", "stroke-width": 1.4, "stroke-linejoin": "round", opacity: .9}, crackG)});
-    }
-    const rings = [.25, .55].map(f => ({f, el: mk("polygon", {fill: "none", stroke: "#fff", "stroke-width": .9, opacity: .4, "stroke-dasharray": "14 9"}, crackG)}));
-    const flash = mk("circle", {cx, cy, r: 0, fill: "#fff", opacity: 0});
-    card.appendChild(svg);
-    const drawCracks = reach => {
-      rays.forEach(r => r.el.setAttribute("points", r.pts.map(([x, y]) => `${(cx + x * r.len * reach).toFixed(1)},${(cy + y * r.len * reach * .7).toFixed(1)}`).join(" ")));
-      rings.forEach(g => g.el.setAttribute("points", rays.map(r => { const p = r.pts[Math.round(g.f * 8)];
-        return `${(cx + p[0] * r.len * reach).toFixed(1)},${(cy + p[1] * r.len * reach * .7).toFixed(1)}`; }).join(" ")));
-    };
-    // glass shards: wedges between neighboring rays, flung out toward the viewer when it breaks through
-    let shards = [];
-    const breakGlass = () => {
-      for(let i = 0; i < N; i++){
-        const r0 = rays[i], r1 = rays[(i + 1) % N];
-        for(const [f0, f1] of [[0, .45], [.45, .85]]){
-          const p = (r, f) => { const q = r.pts[Math.round(f * 8)]; return [q[0] * r.len, q[1] * r.len * .7]; };
-          const poly = [p(r0, f0), p(r0, f1), p(r1, f1), p(r1, f0)], mx = poly.reduce((s, q) => s + q[0], 0) / 4, my2 = poly.reduce((s, q) => s + q[1], 0) / 4;
-          const el = mk("polygon", {points: poly.map(([x, y]) => `${(x - mx).toFixed(1)},${(y - my2).toFixed(1)}`).join(" "),
-            fill: "rgba(190,225,255,.13)", stroke: Math.random() < .3 ? color : "#fff", "stroke-width": 1, filter: "url(#fxGlass)"});
-          const sp = 1.8 + Math.random() * 1.6;
-          shards.push({el, x: cx + mx, y: cy + my2, vx: mx * sp, vy: my2 * sp - 40, rot: 0, vr: (Math.random() - .5) * 720, s: 1, a: 1});
-        }
-      }
-    };
-    const t0 = performance.now(); let last = t0, stage = 0;
-    const jolt = big => { card.classList.remove("fxjolt", "fxshake"); void card.offsetWidth; card.classList.add("fxjolt");
-      try { navigator.vibrate && navigator.vibrate(big ? 30 : 18); } catch(e) {} };
-    const frame = now => {
-      if(my !== token || !svg.isConnected){ svg.remove(); return; }
-      const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now;
-      if(stage === 0 && t > 70){ stage = 1; jolt(false); }
-      if(stage === 1 && t > 290){ stage = 2; jolt(true); }
-      if(stage === 2 && t > 500){ stage = 3; breakGlass(); }
-      // first hit: a small web; second hit: it spreads; after the break the web shrinks back to cracked edges and fades
-      const reach = t < 70 ? 0 : t < 290 ? .35 * Math.min(1, (t - 70) / 60) : t < 500 ? .35 + .5 * Math.min(1, (t - 290) / 70) : .85;
-      drawCracks(reach);
-      crackG.setAttribute("opacity", (t < 500 ? 1 : Math.max(0, .55 - (t - 500) / 1100)).toFixed(2));
-      const fl = t > 70 && t < 160 ? 1 - (t - 70) / 90 : t > 290 && t < 380 ? 1 - (t - 290) / 90 : t > 500 && t < 640 ? 1 - (t - 500) / 140 : 0;
-      flash.setAttribute("r", (t > 500 ? 70 : 26).toString()); flash.setAttribute("opacity", (fl * (t > 500 ? .55 : .35)).toFixed(2));
-      shards = shards.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.rot += p.vr * dt; p.s += 1.6 * dt; p.a -= 1.25 * dt;
-        p.el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.rot.toFixed(0)}) scale(${p.s.toFixed(2)})`);
-        p.el.setAttribute("opacity", Math.max(0, p.a).toFixed(2)); if(p.a <= 0){ p.el.remove(); return false; } return true; });
-      if(t < 2000 || shards.length) requestAnimationFrame(frame); else svg.remove();
     };
     requestAnimationFrame(frame);
   }
@@ -1373,31 +1238,51 @@ const FX = (() => {
         <g class="sweep"><path d="M ${ox} ${oy} L ${ox + RR} ${oy} A ${RR} ${RR} 0 0 0 ${ox + RR * Math.cos(-.55)} ${oy + RR * Math.sin(-.55)} Z" fill="url(#fxSweep)"/>
           <line x1="${ox}" y1="${oy}" x2="${ox + RR}" y2="${oy}" stroke="${G}" stroke-width="1.6" filter="url(#fxPhos)"/></g>
         <circle class="ping" cx="${ox}" cy="${oy}" r="0" fill="none" stroke="${G}" stroke-width="2" filter="url(#fxPhos)"/>
+        <circle class="echo" cx="${ox}" cy="${oy}" r="0" fill="none" stroke="${G}" stroke-width="3" filter="url(#fxPhos)" opacity="0"/>
         <g class="blips"></g>
         <text class="readout" x="14" y="${H - 14}" font-size="10" font-family="Orbitron,monospace" fill="${G}" fill-opacity=".8" letter-spacing="1.5">DEPTH 800 FT · SCANNING</text></g>`;
     card.appendChild(svg);
-    const scr = svg.querySelector(".scr"), sweep = svg.querySelector(".sweep"), ping = svg.querySelector(".ping"), blips = svg.querySelector(".blips"), ro = svg.querySelector(".readout");
+    const scr = svg.querySelector(".scr"), sweep = svg.querySelector(".sweep"), ping = svg.querySelector(".ping"), echo = svg.querySelector(".echo"),
+      blips = svg.querySelector(".blips"), ro = svg.querySelector(".readout");
+    // the sign sits above the screen; it's painted in by the contact ping (a growing circle centered on the sonar)
+    const bl = b.offsetLeft, bt = b.offsetTop, far = Math.max(...[[bl, bt], [bl + b.offsetWidth, bt], [bl, bt + b.offsetHeight], [bl + b.offsetWidth, bt + b.offsetHeight]].map(([x, y]) => Math.hypot(x - ox, y - oy)));
+    const near = Math.hypot(bx - ox, bt + b.offsetHeight - oy) - 6;
     const target = Math.atan2(by - oy, bx - ox) * 180 / Math.PI;            // where the sign is, seen from the sonar
-    const REV = 850, a0 = target - 70, t0 = performance.now();   /* one slow revolution per ~0.85 s (Austin: the sweep was too fast) */ let pass = 0, last = -1e9;
-    const blip = (x, y, big) => { const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", big ? 7 : 2.2);
-      c.setAttribute("fill", G); c.setAttribute("filter", "url(#fxPhos)"); c.dataset.t = performance.now(); c.dataset.big = big ? 1 : 0; blips.appendChild(c); };
-    for(let k = 0; k < 7; k++) setTimeout(() => { if(svg.isConnected) blip(20 + Math.random() * (W - 40), 30 + Math.random() * (H - 60), false); }, 60 + k * 120);
+    const REV = 850, a0 = target - 40, t0 = performance.now(); let pass = 0, ct = -1, locked = false, recolored = false;
+    const blip = (x, y, big, at) => { const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", big ? 6 : 2.2);
+      c.setAttribute("fill", G); c.setAttribute("filter", "url(#fxPhos)"); c.dataset.t = at; c.dataset.big = big ? 1 : 0; blips.appendChild(c); };
+    const noise = Array.from({length: 7}, (_, k) => ({at: 60 + k * 120, x: 20 + Math.random() * (W - 40), y: 30 + Math.random() * (H - 60), done: false}));
+    b.classList.add("echoing"); b.style.clipPath = b.style.webkitClipPath = "circle(0px at 50% 50%)";   // nothing there until the ping reaches it
     const frame = now => {
-      if(my !== token || !svg.isConnected){ svg.remove(); return; }
-      const t = now - t0, a = a0 + 360 * t / REV;
+      if(my !== token || !svg.isConnected){ svg.remove(); b.classList.remove("echoing", "echoed"); b.style.clipPath = b.style.webkitClipPath = ""; return; }
+      const t = (now - t0) / FXS, a = a0 + 360 * t / REV;
+      noise.forEach(n => { if(!n.done && t >= n.at){ n.done = true; blip(n.x, n.y, false, t); } });
       sweep.setAttribute("transform", `rotate(${(a % 360).toFixed(1)} ${ox} ${oy})`);
-      // two pings, one per revolution
-      const pk = (t % REV) / 520; ping.setAttribute("r", (Math.min(1, pk) * RR * .9).toFixed(1)); ping.setAttribute("stroke-opacity", Math.max(0, 1 - pk).toFixed(2));
-      // the sweep crosses the sign: a faint echo the first time, contact the second
+      // the regular ping once per turn, until contact
+      const pk = (t % REV) / 520; ping.setAttribute("r", (Math.min(1, pk) * RR * .9).toFixed(1));
+      ping.setAttribute("stroke-opacity", (ct < 0 ? Math.max(0, 1 - pk) : 0).toFixed(2));
+      // the sweep crosses the sign: a faint echo the first time; the second time it fires a contact ping at it
       const crossed = Math.floor((a - target) / 360) + 1;
       if(crossed > pass){ pass = crossed;
-        if(pass === 1) blip(bx, by, false);
-        if(pass === 2){ blip(bx, by, true); ro.textContent = "CONTACT · DEEP CUT"; b.classList.add("contact"); try { navigator.vibrate && navigator.vibrate([12, 40, 12]); } catch(e) {} last = t; } }
-      blips.querySelectorAll("circle").forEach(c => { const age = now - +c.dataset.t, big = c.dataset.big === "1";
-        c.setAttribute("opacity", Math.max(0, 1 - age / (big ? 900 : 500)).toFixed(2)); if(big) c.setAttribute("r", (7 + age / 18).toFixed(1)); });
-      // after contact, the sonar screen fades away and leaves the lit sign
-      scr.setAttribute("opacity", (pass >= 2 ? Math.max(0, 1 - (t - last - 180) / 320) : 1).toFixed(2));
-      if(pass < 2 || t - last < 600) requestAnimationFrame(frame); else svg.remove();
+        if(pass === 1) blip(bx, by, false, t);
+        if(pass === 2){ ct = t; ro.textContent = "PING..."; } }
+      if(ct >= 0){
+        // the contact ping travels out from the sonar; where it passes over the sign, the sign shows up in sonar green
+        const r = (t - ct) * .32;                                        // px per ms
+        echo.setAttribute("r", r.toFixed(1)); echo.setAttribute("opacity", Math.max(0, 1 - r / (far + 80)).toFixed(2));
+        const clip = `circle(${Math.max(0, r).toFixed(1)}px at ${(ox - bl).toFixed(1)}px ${(oy - bt).toFixed(1)}px)`;
+        b.style.clipPath = clip; b.style.webkitClipPath = clip;
+        if(r > near && !locked){ locked = true; blip(bx, by, true, t); ro.textContent = "CONTACT · DEEP CUT";
+          try { navigator.vibrate && navigator.vibrate([12, 40, 12]); } catch(e) {} }
+        // once the ping has passed the whole sign, it locks on, then turns into the real sign as the sonar screen fades
+        if(r > far && !recolored && t - ct > (far / .32) + 260){ recolored = true; b.style.clipPath = b.style.webkitClipPath = "";
+          b.classList.remove("echoing"); b.classList.add("contact"); }
+      }
+      blips.querySelectorAll("circle").forEach(c => { const age = t - +c.dataset.t, big = c.dataset.big === "1";
+        c.setAttribute("opacity", Math.max(0, 1 - age / (big ? 900 : 500)).toFixed(2)); if(big) c.setAttribute("r", (6 + age / 20).toFixed(1)); });
+      const fadeFrom = ct < 0 ? 1e9 : ct + far / .32 + 260;
+      scr.setAttribute("opacity", Math.max(0, Math.min(1, 1 - (t - fadeFrom) / 340)).toFixed(2));
+      if(t < fadeFrom + 420) requestAnimationFrame(frame); else svg.remove();
     };
     requestAnimationFrame(frame);
   }
@@ -1408,12 +1293,12 @@ const FX = (() => {
     const word = name.toUpperCase(), POOL = "ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789";
     badge.innerHTML = [...word].map(c => c === " " ? `<span class="flap gap"></span>` : `<span class="flap"><b>${esc(POOL[Math.floor(Math.random() * POOL.length)])}</b></span>`).join("");
     const tiles = [...badge.querySelectorAll(".flap")], t0 = performance.now(); let last = 0;
-    const stopAt = tiles.map((el, i) => 140 + i * 52);
+    const stopAt = tiles.map((el, i) => 140 + i * 52);   // in effect-time (scaled by FXS)
     const done = tiles.map(el => el.classList.contains("gap"));
     const flip = (el, ch) => { const b = el.firstChild; b.textContent = ch; el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); };
     const frame = now => {
       if(my !== token || !badge.isConnected) return;
-      const t = now - t0, tick = t - last > 55;
+      const t = (now - t0) / FXS, tick = t - last > 55;
       tiles.forEach((el, i) => {
         if(done[i]) return;
         if(t >= stopAt[i]){ done[i] = true; flip(el, word[i]); el.classList.add("set"); }
@@ -1448,7 +1333,7 @@ const FX = (() => {
       dust.push({x, y, vx: (Math.random() - .5) * (up ? 70 : 24), vy: up ? -(20 + Math.random() * 50) : 10 + Math.random() * 30, a: .9, el: c}); } };
     const frame = now => {
       if(my !== token || !svg.isConnected){ svg.remove(); return; }
-      const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now;
+      const t = (now - t0) / FXS, dt = Math.min(.05, (now - last) / 1000 / FXS); last = now;
       const k = Math.max(0, Math.min(1, (t - 60) / 760));            // writing progress
       const u = Math.max(0, Math.min(1, (t - 840) / 170));           // underline progress
       let sx = bb.x + bb.width * k, sy = bb.y + bb.height * (.62 + Math.sin(k * 26) * .22);
@@ -1495,7 +1380,7 @@ const FX = (() => {
     const ease = k => k < 0 ? 0 : k > 1 ? 1 : 1 - Math.pow(1 - k, 3);
     const frame = now => {
       if(my !== token || !svg.isConnected){ svg.remove(); return; }
-      const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now;
+      const t = (now - t0) / FXS, dt = Math.min(.05, (now - last) / 1000 / FXS); last = now;
       // waterline: fades in, ripples along, fades out after the landing
       const wa = t < 250 ? t / 250 : t > 1250 ? Math.max(0, 1 - (t - 1250) / 300) : 1;
       const surf = wave(t / 140, 2.2, .045);
@@ -1560,6 +1445,7 @@ const FX = (() => {
       card.classList.remove("fxshake"); if(lit){ card.classList.add(lit); you.classList.add("youlit"); }
       const tap = card.querySelector(".fxtap"); if(tap) tap.remove();
       card.querySelectorAll(".fishfx, .chalkw, .beastfx").forEach(x => x.remove()); card.classList.remove("fxjolt");
+      badge.style.clipPath = badge.style.webkitClipPath = "";
     };
     if(reduced()){ final(); return; }
     rest.concat([plus]).forEach(el => { el.classList.remove("fxshow"); el.classList.add("fxwait"); });
@@ -1633,7 +1519,7 @@ function showResults(){
   const total = results.reduce((s,r)=>s+r.pts,0);
   FX.total($("total"), total);
   const grid = results.map(r=>r.tier.emoji).join("");
-  $("grid").innerHTML = results.map((r,k) => `<i class="bulb${r.t < 0 ? " off" : ""}" style="--tc:${r.tier.color};animation-delay:${.15 + k*.12}s" title="${esc(r.tier.name)}"></i>`).join("");
+  $("grid").innerHTML = results.map((r,k) => `<i class="bulb${r.t < 0 ? " off" : ""}" style="--tc:${r.tier.color};animation-delay:${((.15 + k*.12) * FXS).toFixed(3)}s" title="${esc(r.tier.name)}"></i>`).join("");
   // label the x2/x3 bulbs under the row
   let gx = $("gridx"); if(!gx){ gx = document.createElement("div"); gx.id = "gridx"; gx.className = "gridx"; $("grid").after(gx); }
   gx.innerHTML = results.some(r => r.m > 1) ? results.map(r => `<span>${r.m > 1 ? "×" + r.m : ""}</span>`).join("") : "";
