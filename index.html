@@ -484,6 +484,17 @@
   .fishfx .water{fill:none;stroke-linecap:round}
   .fishfx .rod{fill:none;stroke-linecap:round}
   .fishfx .fline{fill:none;stroke:#fff;stroke-width:1.3;opacity:.85;filter:drop-shadow(0 0 3px #fff)}
+  /* Chalk: written on the sign in chalk (the neon stays off; it's the boring answer) */
+  .badge.ign-chalkw{color:transparent!important;text-shadow:none!important;border-color:rgba(230,235,242,.3)!important;
+    background:radial-gradient(ellipse at 30% 40%,rgba(255,255,255,.07),transparent 60%),radial-gradient(ellipse at 75% 70%,rgba(255,255,255,.05),transparent 55%),#18211d!important;
+    box-shadow:inset 0 0 18px rgba(0,0,0,.7),0 0 0 3px rgba(120,96,70,.55)!important;animation:none}
+  .badge .chalkw{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .badge .chalkw .cw{fill:transparent;stroke:#eef1f5;stroke-width:1.4;stroke-dasharray:420;stroke-dashoffset:420;
+    animation:chalkDraw .78s .06s linear forwards,chalkFill .3s .8s ease-out forwards}
+  .badge .chalkw .under{fill:none;stroke:rgba(238,241,245,.85);stroke-width:2;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;animation:chalkDraw .18s .84s linear forwards}
+  .badge .chalkw .stick{fill:#f4f6f9;filter:drop-shadow(0 0 2px rgba(255,255,255,.6))}
+  @keyframes chalkDraw{to{stroke-dashoffset:0}}
+  @keyframes chalkFill{to{fill:rgba(238,241,245,.82);stroke-width:.6}}
   /* Deep Cut: the tube traces the edge, then the letters flicker on */
   .badge.ign-trace{animation:traceBox .78s steps(1,end) both}
   @keyframes traceBox{0%,58%{border-color:transparent;box-shadow:none;color:transparent;text-shadow:none}64%{border-color:var(--tc);color:var(--tc)}70%{color:transparent;text-shadow:none}78%,100%{border-color:var(--tc);color:var(--tc)}}
@@ -523,7 +534,7 @@
   .gridx{display:flex;justify-content:center;gap:10px;margin:-2px 0 4px}
   .gridx span{width:30px;text-align:center;font:900 10px 'Orbitron',sans-serif;color:#ffc93a;letter-spacing:.04em}
   .fxtap{position:absolute;right:26px;top:12px;font-size:11px;color:var(--dim);opacity:.7;pointer-events:none}
-  @media (prefers-reduced-motion:reduce){.fishfx{display:none}.badge[class*=ign-],.badge[class*=ign-] span,.badge .trace rect,.fxshake,.slam,.score-pill.bump{animation:none!important}.fxspark,.badge .trace{display:none}}
+  @media (prefers-reduced-motion:reduce){.fishfx,.badge .chalkw{display:none}.badge[class*=ign-],.badge[class*=ign-] span,.badge .trace rect,.fxshake,.slam,.score-pill.bump{animation:none!important}.fxspark,.badge .trace{display:none}}
 </style>
 
 </head>
@@ -1132,14 +1143,54 @@ const FX = (() => {
     }
   }
   // Every reveal is a neon sign switching on, and each tier switches on a different way (Austin, Dec 4):
-  //   Chalk          just fades on, flat and dull (no show)
+  //   Chalk          a stick of chalk scrawls the word on the sign, dust falling off it (the boring answer, written on the board)
   //   Box Score Guy  the whole sign flickers on
   //   Nice Pull      "NICE" lights up, then a fishing line reels "PULL" up into the sign
   //   Deep Cut       the tube traces around the sign's edge, then the letters flicker on
   //   Ur a Beast     every letter sputters on its own, then a power surge: flash, sparks, shake, buzz, frame lit
   //   a miss         the sign sputters and dies
-  const IGN = { 0: ["ign-chalk", 260], 1: ["ign-1", 420], 3: ["ign-fish", 1380], 4: ["ign-trace", 780], 5: ["ign-beast", 1000] };
+  const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-1", 420], 3: ["ign-fish", 1380], 4: ["ign-trace", 780], 5: ["ign-beast", 1000] };
   const letters = (name, rand) => [...name].map((c, i) => `<span style="--i:${rand ? Math.floor(Math.random() * name.length) : i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
+  // Chalk: the word gets scrawled on the sign in chalk, stroke by stroke, a chalk stick dragging across with dust falling off it
+  function chalkWrite(badge, name, my){
+    const NS = "http://www.w3.org/2000/svg", r = badge.getBoundingClientRect(), W = badge.clientWidth, H = badge.clientHeight;
+    const cs = getComputedStyle(badge), word = name.toUpperCase();
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "chalkw"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = `<defs><filter id="fxChalk" x="-10%" y="-30%" width="120%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/><feComposite in="d" in2="n" operator="arithmetic" k1="0" k2="1" k3="-.35" k4="0"/></filter></defs>
+      <text class="cw" x="${W / 2}" y="${H / 2}" text-anchor="middle" dominant-baseline="central" filter="url(#fxChalk)"
+        style="font:${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily};letter-spacing:${cs.letterSpacing}">${esc(word)}</text>
+      <path class="under" d="" filter="url(#fxChalk)"/>
+      <rect class="stick" width="20" height="7" rx="2.5"/>`;
+    badge.appendChild(svg);
+    const txt = svg.querySelector(".cw"), stick = svg.querySelector(".stick");
+    let bb; try { bb = txt.getBBox(); } catch(e) { bb = {x: W * .2, y: H * .3, width: W * .6, height: H * .4}; }
+    const dust = [], t0 = performance.now(); let last = t0, done = false;
+    // a lazy double underline once the word is written
+    const ux0 = bb.x + 2, ux1 = bb.x + bb.width - 2, uy = bb.y + bb.height + 3;
+    svg.querySelector(".under").setAttribute("d", `M ${ux0} ${uy} Q ${(ux0 + ux1) / 2} ${uy + 3} ${ux1} ${uy - 1} M ${ux0 + 8} ${uy + 4} L ${ux1 - 14} ${uy + 4.5}`);
+    const puff = (x, y, n, up) => { for(let k = 0; k < n; k++){ const c = document.createElementNS(NS, "circle");
+      c.setAttribute("r", (.7 + Math.random() * 1.5).toFixed(1)); c.setAttribute("fill", "#e9edf2"); svg.appendChild(c);
+      dust.push({x, y, vx: (Math.random() - .5) * (up ? 70 : 24), vy: up ? -(20 + Math.random() * 50) : 10 + Math.random() * 30, a: .9, el: c}); } };
+    const frame = now => {
+      if(my !== token || !svg.isConnected){ svg.remove(); return; }
+      const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now;
+      const k = Math.max(0, Math.min(1, (t - 60) / 760));            // writing progress
+      const u = Math.max(0, Math.min(1, (t - 840) / 170));           // underline progress
+      let sx = bb.x + bb.width * k, sy = bb.y + bb.height * (.62 + Math.sin(k * 26) * .22);
+      if(t >= 820){ sx = u < .5 ? ux0 + (ux1 - ux0) * u * 2 : ux1 - 14 - (ux1 - 22 - ux0) * (u - .5) * 2; sy = uy + (u < .5 ? 1 : 4); }
+      if(t < 1020){ stick.setAttribute("x", (sx - 3).toFixed(1)); stick.setAttribute("y", (sy - 3).toFixed(1));
+        stick.setAttribute("transform", `rotate(-28 ${sx.toFixed(1)} ${sy.toFixed(1)})`); stick.setAttribute("opacity", Math.min(1, t / 80).toFixed(2));
+        if(t > 60 && Math.random() < .8) puff(sx, sy + 2, 1 + (Math.random() < .3), false); }
+      else if(!done){ done = true; puff(sx, sy, 12, true);
+        stick.style.transition = "transform .4s ease-in, opacity .4s"; stick.setAttribute("transform", `translate(14 ${H}) rotate(70 ${sx} ${sy})`); stick.setAttribute("opacity", "0"); }
+      for(let i = dust.length - 1; i >= 0; i--){ const p = dust[i]; p.vy += 140 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a -= .9 * dt;
+        p.el.setAttribute("cx", p.x.toFixed(1)); p.el.setAttribute("cy", p.y.toFixed(1)); p.el.setAttribute("opacity", Math.max(0, p.a).toFixed(2));
+        if(p.a <= 0){ p.el.remove(); dust.splice(i, 1); } }
+      if(t < 1500 || dust.length) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
   // Nice Pull: a neon rod and line hook "PULL" out of a glowing waterline and land it in the sign (Austin's idea).
   // Drawn in one SVG over the card; the line follows the word every frame, the rod bends with the fight,
   // and the word throws a splash and drips when it breaks the surface.
@@ -1219,7 +1270,7 @@ const FX = (() => {
       rest.concat([plus]).forEach(el => el.classList.remove("fxwait", "fxshow"));
       card.classList.remove("fxshake"); if(lit){ card.classList.add(lit); you.classList.add("youlit"); }
       const tap = card.querySelector(".fxtap"); if(tap) tap.remove();
-      card.querySelectorAll(".fishfx").forEach(x => x.remove());
+      card.querySelectorAll(".fishfx, .chalkw").forEach(x => x.remove());
     };
     if(reduced()){ final(); return; }
     rest.concat([plus]).forEach(el => { el.classList.remove("fxshow"); el.classList.add("fxwait"); });
@@ -1227,6 +1278,7 @@ const FX = (() => {
     skip = () => { if(my !== token) return; token++; stop(); final(); };
     badge.className = "badge " + ign;
     if(ign === "ign-letters" || ign === "ign-beast") badge.innerHTML = letters(tier.name, ign === "ign-beast");
+    if(ign === "ign-chalkw") chalkWrite(badge, tier.name, my);
     if(ign === "ign-fish"){
       const sp = tier.name.lastIndexOf(" "), w1 = tier.name.slice(0, sp), w2 = tier.name.slice(sp + 1);
       badge.innerHTML = `<span class="w1">${letters(w1)}</span>&nbsp;<span class="w2">${esc(w2)}</span>`;
