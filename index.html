@@ -484,6 +484,17 @@
   .fishfx .water{fill:none;stroke-linecap:round}
   .fishfx .rod{fill:none;stroke-linecap:round}
   .fishfx .fline{fill:none;stroke:#fff;stroke-width:1.3;opacity:.85;filter:drop-shadow(0 0 3px #fff)}
+  /* Box Score Guy: split-flap stat board */
+  .badge.ign-flap{padding:10px 12px;font-size:19px;letter-spacing:0;animation:ign1 .3s steps(1,end) both}
+  .badge.ign-flap .flap{display:inline-block;position:relative;width:.86em;height:1.3em;line-height:1.3em;margin:0 1.5px;text-align:center;
+    background:linear-gradient(#141b26 0 49%,#0b1018 51%);border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 1px 0 rgba(0,0,0,.6);
+    perspective:120px;vertical-align:middle}
+  .badge.ign-flap .flap.gap{width:.45em;background:none;box-shadow:none}
+  .badge.ign-flap .flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.85)}
+  .badge.ign-flap .flap b{display:block;font-weight:inherit;color:#8b93a7;text-shadow:none;transform-origin:50% 50%}
+  .badge.ign-flap .flap.set b{color:var(--tc);text-shadow:0 0 8px var(--tc)}
+  .badge.ign-flap .flap.flip b{animation:flapIn .08s ease-out}
+  @keyframes flapIn{from{transform:rotateX(80deg);filter:brightness(1.6)}to{transform:none}}
   /* Chalk: written on the sign in chalk (the neon stays off; it's the boring answer) */
   .badge.ign-chalkw{color:transparent!important;text-shadow:none!important;border-color:rgba(230,235,242,.3)!important;
     background:radial-gradient(ellipse at 30% 40%,rgba(255,255,255,.07),transparent 60%),radial-gradient(ellipse at 75% 70%,rgba(255,255,255,.05),transparent 55%),#18211d!important;
@@ -544,7 +555,7 @@
   .gridx{display:flex;justify-content:center;gap:10px;margin:-2px 0 4px}
   .gridx span{width:30px;text-align:center;font:900 10px 'Orbitron',sans-serif;color:#ffc93a;letter-spacing:.04em}
   .fxtap{position:absolute;right:26px;top:12px;font-size:11px;color:var(--dim);opacity:.7;pointer-events:none}
-  @media (prefers-reduced-motion:reduce){.fishfx,.badge .chalkw,.beastfx{display:none}.reveal.fxjolt{animation:none}.badge[class*=ign-],.badge[class*=ign-] span,.badge .trace rect,.fxshake,.slam,.score-pill.bump{animation:none!important}.fxspark,.badge .trace{display:none}}
+  @media (prefers-reduced-motion:reduce){.fishfx,.badge .chalkw,.beastfx{display:none}.badge.ign-flap .flap b{animation:none!important}.reveal.fxjolt{animation:none}.badge[class*=ign-],.badge[class*=ign-] span,.badge .trace rect,.fxshake,.slam,.score-pill.bump{animation:none!important}.fxspark,.badge .trace{display:none}}
 </style>
 
 </head>
@@ -1154,12 +1165,12 @@ const FX = (() => {
   }
   // Every reveal is a neon sign switching on, and each tier switches on a different way (Austin, Dec 4):
   //   Chalk          a stick of chalk scrawls the word on the sign, dust falling off it (the boring answer, written on the board)
-  //   Box Score Guy  the whole sign flickers on
+  //   Box Score Guy  an old stadium split-flap board: every tile clatters through letters and snaps into place, left to right
   //   Nice Pull      "NICE" lights up, then a fishing line reels "PULL" up into the sign
   //   Deep Cut       the tube traces around the sign's edge, then the letters flicker on
   //   Ur a Beast     slams down like a giant rubber stamp: its shadow grows, it hits with an ink splatter and impact burst, shake, buzz, frame lit
   //   a miss         the sign sputters and dies
-  const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-1", 420], 3: ["ign-fish", 1380], 4: ["ign-trace", 780], 5: ["ign-beast", 900] };
+  const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-flap", 900], 3: ["ign-fish", 1380], 4: ["ign-trace", 780], 5: ["ign-beast", 900] };
   const letters = (name, rand) => [...name].map((c, i) => `<span style="--i:${rand ? Math.floor(Math.random() * name.length) : i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
   // Ur a Beast: a giant rubber stamp. Its shadow grows on the card as it comes down, then it hits:
   // an impact burst of lines, ink splatter flung from under it, the card shakes, the phone buzzes.
@@ -1340,6 +1351,29 @@ const FX = (() => {
     };
     requestAnimationFrame(frame);
   }
+  // Box Score Guy: the sign is a split-flap stat board. Every tile flips through random letters and numbers,
+  // then they lock in one by one, left to right, with a little flip each time.
+  function splitFlap(badge, name, my){
+    const word = name.toUpperCase(), POOL = "ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789";
+    badge.innerHTML = [...word].map(c => c === " " ? `<span class="flap gap"></span>` : `<span class="flap"><b>${esc(POOL[Math.floor(Math.random() * POOL.length)])}</b></span>`).join("");
+    const tiles = [...badge.querySelectorAll(".flap")], t0 = performance.now(); let last = 0;
+    const stopAt = tiles.map((el, i) => 140 + i * 52);
+    const done = tiles.map(el => el.classList.contains("gap"));
+    const flip = (el, ch) => { const b = el.firstChild; b.textContent = ch; el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); };
+    const frame = now => {
+      if(my !== token || !badge.isConnected) return;
+      const t = now - t0, tick = t - last > 55;
+      tiles.forEach((el, i) => {
+        if(done[i]) return;
+        if(t >= stopAt[i]){ done[i] = true; flip(el, word[i]); el.classList.add("set"); }
+        else if(tick) flip(el, POOL[Math.floor(Math.random() * POOL.length)]);
+      });
+      if(tick) last = t;
+      if(done.every(Boolean)){ try { navigator.vibrate && navigator.vibrate(12); } catch(e) {} return; }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
   // Chalk: the word gets scrawled on the sign in chalk, stroke by stroke, a chalk stick dragging across with dust falling off it
   function chalkWrite(badge, name, my){
     const NS = "http://www.w3.org/2000/svg", r = badge.getBoundingClientRect(), W = badge.clientWidth, H = badge.clientHeight;
@@ -1482,6 +1516,7 @@ const FX = (() => {
     badge.className = "badge " + ign;
     if(ign === "ign-letters") badge.innerHTML = letters(tier.name, false);
     if(ign === "ign-chalkw") chalkWrite(badge, tier.name, my);
+    if(ign === "ign-flap") splitFlap(badge, tier.name, my);
     if(ign === "ign-beast") stamp(card, tier.color, my);
     if(ign === "ign-fish"){
       const sp = tier.name.lastIndexOf(" "), w1 = tier.name.slice(0, sp), w2 = tier.name.slice(sp + 1);
