@@ -1147,7 +1147,7 @@ $("nextBtn").onclick = () => { idx++; nextPrompt(); };
 const FXB = 1.05;   // global slow-down for every reveal effect (Austin, Dec 5: all animations 5% slower)
 // Each tier's reveal scene runs about one second longer (Austin, Dec 5): scene length + 1 s, as a stretch factor.
 // -1 miss 0.65 s, Chalk 1.2 s, Box Score 0.95 s, Nice Pull 1.45 s, Deep Cut 1.8 s, Ur a Beast 0.95 s (before the extra second).
-const FXK = { "-1": 2.55, 0: 1.83, 1: 2.06, 3: 1.69, 4: 1.56, 5: 2.06 };
+const FXK = { "-1": 2.55, 0: 1.83, 1: 2.06, 3: 1.69, 4: 1.56, 5: 1 };   // Ur a Beast stays at the old speed (Austin: the stamp needs its punch)
 let FXS = FXB;   // current stretch for JS timelines; CSS reads the same factor from --fxk
 const fxk = k => { FXS = FXB * k; try { document.documentElement.style.setProperty("--fxk", String(k)); } catch(e) {} };
 const FX = (() => {
