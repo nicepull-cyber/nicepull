@@ -504,8 +504,14 @@
   @keyframes trace{to{stroke-dashoffset:0}}
   @keyframes traceFade{to{opacity:0}}
   /* Ur a Beast: every letter sputters on its own, then a power surge */
-  .badge.ign-beast{animation:surge 1s .55s ease-out both}
-  .badge.ign-beast span{display:inline-block;animation:beastLetter .5s steps(1,end) both;animation-delay:calc(var(--i) * 35ms)}
+  /* Ur a Beast: three neon claw marks rip across the card, then the sign erupts through them */
+  .badge.ign-beast{animation:beastBox .5s steps(1,end) both,surge 1s .55s ease-out both}
+  @keyframes beastBox{0%{opacity:0}100%{opacity:1}}
+  .badge.ign-beast span{display:inline-block;animation:beastLetter .5s steps(1,end) both;animation-delay:calc(.48s + var(--i) * 35ms)}
+  .beastfx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+  .beastfx .claw{fill:none;stroke-linecap:round}
+  .reveal.fxjolt{animation:fxJolt .13s linear}
+  @keyframes fxJolt{30%{transform:translate(-6px,3px)}65%{transform:translate(5px,-2px)}100%{transform:none}}
   @keyframes beastLetter{0%{opacity:.05;transform:translateY(-2px)}20%{opacity:1}30%{opacity:.1}45%{opacity:1;transform:none}55%{opacity:.3}65%,100%{opacity:1}}
   /* a miss: sputters and dies */
   .badge.ign-dead{animation:ignDead .62s steps(1,end) both}
@@ -534,7 +540,7 @@
   .gridx{display:flex;justify-content:center;gap:10px;margin:-2px 0 4px}
   .gridx span{width:30px;text-align:center;font:900 10px 'Orbitron',sans-serif;color:#ffc93a;letter-spacing:.04em}
   .fxtap{position:absolute;right:26px;top:12px;font-size:11px;color:var(--dim);opacity:.7;pointer-events:none}
-  @media (prefers-reduced-motion:reduce){.fishfx,.badge .chalkw{display:none}.badge[class*=ign-],.badge[class*=ign-] span,.badge .trace rect,.fxshake,.slam,.score-pill.bump{animation:none!important}.fxspark,.badge .trace{display:none}}
+  @media (prefers-reduced-motion:reduce){.fishfx,.badge .chalkw,.beastfx{display:none}.reveal.fxjolt{animation:none}.badge[class*=ign-],.badge[class*=ign-] span,.badge .trace rect,.fxshake,.slam,.score-pill.bump{animation:none!important}.fxspark,.badge .trace{display:none}}
 </style>
 
 </head>
@@ -1147,10 +1153,50 @@ const FX = (() => {
   //   Box Score Guy  the whole sign flickers on
   //   Nice Pull      "NICE" lights up, then a fishing line reels "PULL" up into the sign
   //   Deep Cut       the tube traces around the sign's edge, then the letters flicker on
-  //   Ur a Beast     every letter sputters on its own, then a power surge: flash, sparks, shake, buzz, frame lit
+  //   Ur a Beast     three neon claw marks rip across the card, then the sign erupts through them: letters sputter, power surge, sparks, shake, buzz, frame lit
   //   a miss         the sign sputters and dies
-  const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-1", 420], 3: ["ign-fish", 1380], 4: ["ign-trace", 780], 5: ["ign-beast", 1000] };
+  const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-1", 420], 3: ["ign-fish", 1380], 4: ["ign-trace", 780], 5: ["ign-beast", 1150] };
   const letters = (name, rand) => [...name].map((c, i) => `<span style="--i:${rand ? Math.floor(Math.random() * name.length) : i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
+  // Ur a Beast: three claw marks tear across the card one after another (white-hot core, tier-color glow),
+  // each one jolting the card, then they cool to faint glowing scars while the sign erupts through them
+  function claws(card, color, my){
+    const NS = "http://www.w3.org/2000/svg", W = card.clientWidth, H = card.clientHeight;
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "beastfx"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const b = $("rvBadge"), by = b.offsetTop + b.offsetHeight / 2;
+    svg.innerHTML = `<defs><filter id="fxClawGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+    const marks = [0, 1, 2].map(i => {
+      const dx = (i - 1) * 30, x0 = W * .74 + dx, y0 = by - 78 + i * 6, x1 = W * .26 + dx, y1 = by + 70 + i * 4;
+      const d = `M ${x0} ${y0} Q ${(x0 + x1) / 2 + 22} ${(y0 + y1) / 2 - 8} ${x1} ${y1}`;
+      const g = document.createElementNS(NS, "g"); g.setAttribute("filter", "url(#fxClawGlow)");
+      const glow = document.createElementNS(NS, "path"), core = document.createElementNS(NS, "path");
+      glow.setAttribute("d", d); glow.setAttribute("class", "claw"); glow.setAttribute("stroke", color); glow.setAttribute("stroke-width", 9);
+      core.setAttribute("d", d); core.setAttribute("class", "claw"); core.setAttribute("stroke", "#fff"); core.setAttribute("stroke-width", 3);
+      g.appendChild(glow); g.appendChild(core); svg.appendChild(g);
+      const len = glow.getTotalLength ? 0 : 0;
+      return {g, glow, core};
+    });
+    card.appendChild(svg);
+    marks.forEach(m => { const L = m.glow.getTotalLength(); [m.glow, m.core].forEach(p => { p.style.strokeDasharray = L; p.style.strokeDashoffset = L; }); m.L = L; });
+    const t0 = performance.now(), hit = [false, false, false];
+    const frame = now => {
+      if(my !== token || !svg.isConnected){ svg.remove(); return; }
+      const t = now - t0;
+      marks.forEach((m, i) => {
+        const start = 60 + i * 95, k = Math.max(0, Math.min(1, (t - start) / 110));
+        const off = m.L * (1 - k * k);
+        m.glow.style.strokeDashoffset = off; m.core.style.strokeDashoffset = off;
+        if(k > 0 && !hit[i]){ hit[i] = true; card.classList.remove("fxjolt"); void card.offsetWidth; card.classList.add("fxjolt");
+          try { navigator.vibrate && navigator.vibrate(18); } catch(e) {} }
+        // cool down from white-hot slashes to faint scars
+        const cool = Math.max(0, Math.min(1, (t - 520) / 700));
+        m.core.setAttribute("stroke-width", (3 - cool * 1.8).toFixed(2)); m.glow.setAttribute("stroke-width", (9 - cool * 5).toFixed(2));
+        m.g.setAttribute("opacity", (1 - cool * .72 - Math.max(0, (t - 1700) / 600)).toFixed(2));
+      });
+      if(t < 2300) requestAnimationFrame(frame); else svg.remove();
+    };
+    requestAnimationFrame(frame);
+  }
   // Chalk: the word gets scrawled on the sign in chalk, stroke by stroke, a chalk stick dragging across with dust falling off it
   function chalkWrite(badge, name, my){
     const NS = "http://www.w3.org/2000/svg", r = badge.getBoundingClientRect(), W = badge.clientWidth, H = badge.clientHeight;
@@ -1270,7 +1316,7 @@ const FX = (() => {
       rest.concat([plus]).forEach(el => el.classList.remove("fxwait", "fxshow"));
       card.classList.remove("fxshake"); if(lit){ card.classList.add(lit); you.classList.add("youlit"); }
       const tap = card.querySelector(".fxtap"); if(tap) tap.remove();
-      card.querySelectorAll(".fishfx, .chalkw").forEach(x => x.remove());
+      card.querySelectorAll(".fishfx, .chalkw, .beastfx").forEach(x => x.remove()); card.classList.remove("fxjolt");
     };
     if(reduced()){ final(); return; }
     rest.concat([plus]).forEach(el => { el.classList.remove("fxshow"); el.classList.add("fxwait"); });
@@ -1279,6 +1325,7 @@ const FX = (() => {
     badge.className = "badge " + ign;
     if(ign === "ign-letters" || ign === "ign-beast") badge.innerHTML = letters(tier.name, ign === "ign-beast");
     if(ign === "ign-chalkw") chalkWrite(badge, tier.name, my);
+    if(ign === "ign-beast") claws(card, tier.color, my);
     if(ign === "ign-fish"){
       const sp = tier.name.lastIndexOf(" "), w1 = tier.name.slice(0, sp), w2 = tier.name.slice(sp + 1);
       badge.innerHTML = `<span class="w1">${letters(w1)}</span>&nbsp;<span class="w2">${esc(w2)}</span>`;
@@ -1286,7 +1333,7 @@ const FX = (() => {
     }
     if(ign === "ign-trace") badge.innerHTML = esc(tier.name) + `<svg class="trace" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="100" pathLength="100"/></svg>`;
     if(t === TIERS.length - 1){
-      later(() => { if(my !== token) return; sparks(card, tier.color); card.classList.add("fxshake"); try { navigator.vibrate && navigator.vibrate([20, 30, 20, 30, 90]); } catch(e) {} }, 520);
+      later(() => { if(my !== token) return; sparks(card, tier.color); card.classList.remove("fxjolt"); card.classList.add("fxshake"); try { navigator.vibrate && navigator.vibrate([20, 30, 20, 30, 90]); } catch(e) {} }, 520);
     } else if(t >= 3){ later(() => { try { navigator.vibrate && navigator.vibrate(25); } catch(e) {} }, Math.round(wait * .8)); }
     if(lit) later(() => { if(my === token){ card.classList.add(lit); you.classList.add("youlit"); } }, Math.round(wait * .7));
     later(() => {
