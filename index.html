@@ -484,6 +484,10 @@
   .fishfx .water{fill:none;stroke-linecap:round}
   .fishfx .rod{fill:none;stroke-linecap:round}
   .fishfx .fline{fill:none;stroke:#fff;stroke-width:1.3;opacity:.85;filter:drop-shadow(0 0 3px #fff)}
+  /* Deep Cut: dark until the sonar makes contact */
+  .badge.ign-sonar{opacity:0;animation:none;position:relative;z-index:3}
+  .badge.ign-sonar.contact{animation:sonarOn .4s steps(1,end) both}
+  @keyframes sonarOn{0%{opacity:1;filter:brightness(1.8)}25%{opacity:.3}45%,100%{opacity:1;filter:none}}
   /* Box Score Guy: split-flap stat board, like a real stadium board: upright type, cream on black, no neon (Austin) */
   .badge.ign-flap,.badge.flapped{transform:none!important;font-style:normal!important;font-family:'Inter','Helvetica Neue',Arial,sans-serif!important;
     font-weight:800;font-size:19px;letter-spacing:0;padding:8px 9px;color:#f2efe4!important;text-shadow:none!important;
@@ -1168,10 +1172,10 @@ const FX = (() => {
   //   Chalk          a stick of chalk scrawls the word on the sign, dust falling off it (the boring answer, written on the board)
   //   Box Score Guy  an old stadium split-flap board: every tile clatters through letters and snaps into place, left to right
   //   Nice Pull      "NICE" lights up, then a fishing line reels "PULL" up into the sign
-  //   Deep Cut       the tube traces around the sign's edge, then the letters flicker on
+  //   Deep Cut       sonar: the card turns into a deep-water sonar screen; the first ping finds a faint echo, the second makes contact and the sign lights up
   //   Ur a Beast     slams down like a giant rubber stamp: its shadow grows, it hits with an ink splatter and impact burst, shake, buzz, frame lit
   //   a miss         the sign sputters and dies
-  const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-flap", 900], 3: ["ign-fish", 1380], 4: ["ign-trace", 780], 5: ["ign-beast", 900] };
+  const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-flap", 900], 3: ["ign-fish", 1380], 4: ["ign-sonar", 1150], 5: ["ign-beast", 900] };
   const letters = (name, rand) => [...name].map((c, i) => `<span style="--i:${rand ? Math.floor(Math.random() * name.length) : i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
   // Ur a Beast: a giant rubber stamp. Its shadow grows on the card as it comes down, then it hits:
   // an impact burst of lines, ink splatter flung from under it, the card shakes, the phone buzzes.
@@ -1352,6 +1356,51 @@ const FX = (() => {
     };
     requestAnimationFrame(frame);
   }
+  // Deep Cut: the card goes dark like deep water and becomes a sonar screen. The sweep comes around,
+  // the first ping only finds a faint echo, the second locks on: CONTACT, and the sign lights up where the blip was.
+  function sonar(card, color, my){
+    const NS = "http://www.w3.org/2000/svg", W = card.clientWidth, H = card.clientHeight;
+    const b = $("rvBadge"), bx = b.offsetLeft + b.offsetWidth / 2, by = b.offsetTop + b.offsetHeight / 2;
+    const ox = W / 2, oy = by + 70, RR = Math.hypot(W / 2, Math.max(oy, H - oy)), G = "#3dff9e";
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "beastfx"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.width = W + "px"; svg.style.height = H + "px";
+    const rings = [40, 80, 120, 160, 200].map(r => `<circle cx="${ox}" cy="${oy}" r="${r}" fill="none" stroke="${G}" stroke-opacity=".18" stroke-width="1"/>`).join("");
+    svg.innerHTML = `<defs><radialGradient id="fxDeepSea" cx="${ox}" cy="${oy}" r="${RR}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#03231c"/><stop offset="1" stop-color="#010806"/></radialGradient>
+      <linearGradient id="fxSweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${G}" stop-opacity="0"/><stop offset="1" stop-color="${G}" stop-opacity=".45"/></linearGradient>
+      <filter id="fxPhos" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <g class="scr"><rect width="${W}" height="${H}" fill="url(#fxDeepSea)"/>${rings}
+        <line x1="${ox}" y1="0" x2="${ox}" y2="${H}" stroke="${G}" stroke-opacity=".14"/><line x1="0" y1="${oy}" x2="${W}" y2="${oy}" stroke="${G}" stroke-opacity=".14"/>
+        <g class="sweep"><path d="M ${ox} ${oy} L ${ox + RR} ${oy} A ${RR} ${RR} 0 0 0 ${ox + RR * Math.cos(-.55)} ${oy + RR * Math.sin(-.55)} Z" fill="url(#fxSweep)"/>
+          <line x1="${ox}" y1="${oy}" x2="${ox + RR}" y2="${oy}" stroke="${G}" stroke-width="1.6" filter="url(#fxPhos)"/></g>
+        <circle class="ping" cx="${ox}" cy="${oy}" r="0" fill="none" stroke="${G}" stroke-width="2" filter="url(#fxPhos)"/>
+        <g class="blips"></g>
+        <text class="readout" x="14" y="${H - 14}" font-size="10" font-family="Orbitron,monospace" fill="${G}" fill-opacity=".8" letter-spacing="1.5">DEPTH 800 FT · SCANNING</text></g>`;
+    card.appendChild(svg);
+    const scr = svg.querySelector(".scr"), sweep = svg.querySelector(".sweep"), ping = svg.querySelector(".ping"), blips = svg.querySelector(".blips"), ro = svg.querySelector(".readout");
+    const target = Math.atan2(by - oy, bx - ox) * 180 / Math.PI;            // where the sign is, seen from the sonar
+    const REV = 560, a0 = target - 200, t0 = performance.now(); let pass = 0, last = -1e9;
+    const blip = (x, y, big) => { const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", big ? 7 : 2.2);
+      c.setAttribute("fill", G); c.setAttribute("filter", "url(#fxPhos)"); c.dataset.t = performance.now(); c.dataset.big = big ? 1 : 0; blips.appendChild(c); };
+    for(let k = 0; k < 7; k++) setTimeout(() => { if(svg.isConnected) blip(20 + Math.random() * (W - 40), 30 + Math.random() * (H - 60), false); }, 60 + k * 120);
+    const frame = now => {
+      if(my !== token || !svg.isConnected){ svg.remove(); return; }
+      const t = now - t0, a = a0 + 360 * t / REV;
+      sweep.setAttribute("transform", `rotate(${(a % 360).toFixed(1)} ${ox} ${oy})`);
+      // two pings, one per revolution
+      const pk = (t % REV) / 380; ping.setAttribute("r", (Math.min(1, pk) * RR * .9).toFixed(1)); ping.setAttribute("stroke-opacity", Math.max(0, 1 - pk).toFixed(2));
+      // the sweep crosses the sign: a faint echo the first time, contact the second
+      const crossed = Math.floor((a - target) / 360) + 1;
+      if(crossed > pass){ pass = crossed;
+        if(pass === 1) blip(bx, by, false);
+        if(pass === 2){ blip(bx, by, true); ro.textContent = "CONTACT · DEEP CUT"; b.classList.add("contact"); try { navigator.vibrate && navigator.vibrate([12, 40, 12]); } catch(e) {} last = t; } }
+      blips.querySelectorAll("circle").forEach(c => { const age = now - +c.dataset.t, big = c.dataset.big === "1";
+        c.setAttribute("opacity", Math.max(0, 1 - age / (big ? 900 : 500)).toFixed(2)); if(big) c.setAttribute("r", (7 + age / 18).toFixed(1)); });
+      // after contact, the sonar screen fades away and leaves the lit sign
+      scr.setAttribute("opacity", (pass >= 2 ? Math.max(0, 1 - (t - last - 180) / 320) : 1).toFixed(2));
+      if(pass < 2 || t - last < 600) requestAnimationFrame(frame); else svg.remove();
+    };
+    requestAnimationFrame(frame);
+  }
   // Box Score Guy: the sign is a split-flap stat board. Every tile flips through random letters and numbers,
   // then they lock in one by one, left to right, with a little flip each time.
   const flapHTML = name => [...name.toUpperCase()].map(c => c === " " ? `<span class="flap gap"></span>` : `<span class="flap"><b>${esc(c)}</b></span>`).join("");
@@ -1520,6 +1569,7 @@ const FX = (() => {
     if(ign === "ign-letters") badge.innerHTML = letters(tier.name, false);
     if(ign === "ign-chalkw") chalkWrite(badge, tier.name, my);
     if(ign === "ign-flap") splitFlap(badge, tier.name, my);
+    if(ign === "ign-sonar") sonar(card, tier.color, my);
     if(ign === "ign-beast") stamp(card, tier.color, my);
     if(ign === "ign-fish"){
       const sp = tier.name.lastIndexOf(" "), w1 = tier.name.slice(0, sp), w2 = tier.name.slice(sp + 1);
