@@ -461,20 +461,20 @@
   /* neon ignition: the badge is a tube switching on; tier decides how big (see FX.reveal) */
   .badge{position:relative}
   /* Chalk: a flat, dull fade-on */
-  .badge.ign-chalk{animation:ignChalk 0.315s ease-out both}
+  .badge.ign-chalk{animation:ignChalk calc(0.315s * var(--fxk,1)) ease-out both}
   @keyframes ignChalk{from{opacity:0;filter:saturate(.3) brightness(.6)}to{opacity:1;filter:saturate(.55) brightness(.8)}}
   .badge.dull{filter:saturate(.55) brightness(.8)}
   /* Box Score Guy: the whole sign flickers on */
-  .badge.ign-1{animation:ign1 0.441s steps(1,end) both}
+  .badge.ign-1{animation:ign1 calc(0.441s * var(--fxk,1)) steps(1,end) both}
   @keyframes ign1{0%{filter:brightness(.12) saturate(0)}25%{filter:none}35%{filter:brightness(.15) saturate(0)}55%{filter:none}62%{filter:brightness(.3)}100%{filter:none}}
   /* Nice Pull: letters light up one by one */
-  .badge.ign-letters span{display:inline-block;animation:letterOn 0.336s steps(1,end) both;animation-delay:calc(var(--i) * 63ms)}
+  .badge.ign-letters span{display:inline-block;animation:letterOn calc(0.336s * var(--fxk,1)) steps(1,end) both;animation-delay:calc(var(--i) * calc(0.063s * var(--fxk,1)))}
   @keyframes letterOn{0%{opacity:.08;text-shadow:none}40%{opacity:1}55%{opacity:.25}70%,100%{opacity:1}}
   /* Nice Pull: "NICE" lights up, then a fishing line reels "PULL" up from below into the sign (Austin's idea) */
-  .badge.ign-fish{animation:ign1 0.315s steps(1,end) both}
-  .badge.ign-fish .w1 span{display:inline-block;animation:letterOn 0.315s steps(1,end) both;animation-delay:calc(var(--i) * 52ms)}
+  .badge.ign-fish{animation:ign1 calc(0.315s * var(--fxk,1)) steps(1,end) both}
+  .badge.ign-fish .w1 span{display:inline-block;animation:letterOn calc(0.315s * var(--fxk,1)) steps(1,end) both;animation-delay:calc(var(--i) * calc(0.052s * var(--fxk,1)))}
   /* PULL waits under the water, gets hooked, fights twice, then is reeled up and slams into the sign */
-  .badge.ign-fish .w2{display:inline-block;position:relative;animation:reel 0.756s 0.525s cubic-bezier(.5,0,.25,1.12) both,pullOn 0.357s 1.239s steps(1,end) both}
+  .badge.ign-fish .w2{display:inline-block;position:relative;animation:reel calc(0.756s * var(--fxk,1)) calc(0.525s * var(--fxk,1)) cubic-bezier(.5,0,.25,1.12) both,pullOn calc(0.357s * var(--fxk,1)) calc(1.239s * var(--fxk,1)) steps(1,end) both}
   @keyframes reel{0%{transform:translateY(92px) rotate(10deg);filter:blur(1.6px) brightness(.6)}
     10%{transform:translateY(100px) rotate(-9deg);filter:blur(1.6px) brightness(.6)}20%{transform:translateY(86px) rotate(9deg)}
     30%{transform:translateY(94px) rotate(-6deg);filter:blur(1.2px) brightness(.7)}60%{filter:blur(0) brightness(1)}
@@ -488,7 +488,7 @@
   .badge.ign-sonar{opacity:0;animation:none;position:relative;z-index:3}
   .badge.ign-sonar.echoing{opacity:1;color:#3dff9e!important;border-color:#3dff9e!important;text-shadow:0 0 8px #3dff9e,0 0 18px #3dff9e!important;
     box-shadow:0 0 14px -2px #3dff9e,inset 0 0 14px -4px #3dff9e!important;background:rgba(1,20,14,.75)!important}
-  .badge.ign-sonar.contact{animation:sonarOn 0.42s steps(1,end) both}
+  .badge.ign-sonar.contact{animation:sonarOn calc(0.42s * var(--fxk,1)) steps(1,end) both}
   @keyframes sonarOn{0%{opacity:1;filter:brightness(1.8)}25%{opacity:.3}45%,100%{opacity:1;filter:none}}
   /* Box Score Guy: split-flap stat board, like a real stadium board: upright type, cream on black, no neon (Austin) */
   .badge.ign-flap,.badge.flapped{transform:none!important;font-style:normal!important;font-family:'Inter','Helvetica Neue',Arial,sans-serif!important;
@@ -500,7 +500,7 @@
   .badge .flap.gap{width:.42em;background:none;box-shadow:none}
   .badge .flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.9)}
   .badge .flap b{display:block;font-weight:inherit;color:#f2efe4;transform-origin:50% 50%}
-  .badge .flap.flip b{animation:flapIn 0.084s ease-out}
+  .badge .flap.flip b{animation:flapIn calc(0.084s * var(--fxk,1)) ease-out}
   @keyframes flapIn{from{transform:rotateX(80deg);filter:brightness(.6)}to{transform:none}}
   /* Chalk: written on the sign in chalk (the neon stays off; it's the boring answer) */
   .badge.ign-chalkw{color:transparent!important;text-shadow:none!important;border-color:rgba(230,235,242,.3)!important;
@@ -508,56 +508,56 @@
     box-shadow:inset 0 0 18px rgba(0,0,0,.7),0 0 0 3px rgba(120,96,70,.55)!important;animation:none}
   .badge .chalkw{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   .badge .chalkw .cw{fill:transparent;stroke:#eef1f5;stroke-width:1.4;stroke-dasharray:420;stroke-dashoffset:420;
-    animation:chalkDraw 0.819s 0.063s linear forwards,chalkFill 0.315s 0.84s ease-out forwards}
-  .badge .chalkw .under{fill:none;stroke:rgba(238,241,245,.85);stroke-width:2;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;animation:chalkDraw 0.189s 0.882s linear forwards}
+    animation:chalkDraw calc(0.819s * var(--fxk,1)) calc(0.063s * var(--fxk,1)) linear forwards,chalkFill calc(0.315s * var(--fxk,1)) calc(0.84s * var(--fxk,1)) ease-out forwards}
+  .badge .chalkw .under{fill:none;stroke:rgba(238,241,245,.85);stroke-width:2;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;animation:chalkDraw calc(0.189s * var(--fxk,1)) calc(0.882s * var(--fxk,1)) linear forwards}
   .badge .chalkw .stick{fill:#f4f6f9;filter:drop-shadow(0 0 2px rgba(255,255,255,.6))}
   @keyframes chalkDraw{to{stroke-dashoffset:0}}
   @keyframes chalkFill{to{fill:rgba(238,241,245,.82);stroke-width:.6}}
   /* Deep Cut: the tube traces the edge, then the letters flicker on */
-  .badge.ign-trace{animation:traceBox 0.819s steps(1,end) both}
+  .badge.ign-trace{animation:traceBox calc(0.819s * var(--fxk,1)) steps(1,end) both}
   @keyframes traceBox{0%,58%{border-color:transparent;box-shadow:none;color:transparent;text-shadow:none}64%{border-color:var(--tc);color:var(--tc)}70%{color:transparent;text-shadow:none}78%,100%{border-color:var(--tc);color:var(--tc)}}
   .badge .trace{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);overflow:visible;pointer-events:none}
   .badge .trace rect{fill:none;stroke:var(--tc);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-dasharray:100;stroke-dashoffset:100;
-    filter:drop-shadow(0 0 4px var(--tc)) drop-shadow(0 0 10px var(--tc));animation:trace 0.525s linear forwards,traceFade 0.263s 0.578s forwards}
+    filter:drop-shadow(0 0 4px var(--tc)) drop-shadow(0 0 10px var(--tc));animation:trace calc(0.525s * var(--fxk,1)) linear forwards,traceFade calc(0.263s * var(--fxk,1)) calc(0.578s * var(--fxk,1)) forwards}
   @keyframes trace{to{stroke-dashoffset:0}}
   @keyframes traceFade{to{opacity:0}}
   /* Ur a Beast: every letter sputters on its own, then a power surge */
   /* Ur a Beast: slams down onto the card like a giant rubber stamp, tilted, with a stamp's double rule */
   .badge.ign-beast,.badge.stamped{outline:2px solid var(--tc);outline-offset:5px}   /* the double rule of a rubber stamp */
   .badge.stamped{transform:skewX(-10deg) rotate(-6deg)}
-  .badge.ign-beast{animation:stampDown 0.441s cubic-bezier(.55,0,1,.45) both,stampSquash 0.273s 0.441s ease-out both,stampGlow 1.05s 0.441s ease-out both}
+  .badge.ign-beast{animation:stampDown calc(0.441s * var(--fxk,1)) cubic-bezier(.55,0,1,.45) both,stampSquash calc(0.273s * var(--fxk,1)) calc(0.441s * var(--fxk,1)) ease-out both,stampGlow calc(1.05s * var(--fxk,1)) calc(0.441s * var(--fxk,1)) ease-out both}
   @keyframes stampDown{0%{opacity:0;transform:skewX(-10deg) rotate(-16deg) scale(3.4);filter:blur(7px) brightness(.5)}
     25%{opacity:.6}100%{opacity:1;transform:skewX(-10deg) rotate(-6deg) scale(1);filter:none}}
   @keyframes stampSquash{0%{transform:skewX(-10deg) rotate(-6deg) scale(1.08,.86)}55%{transform:skewX(-10deg) rotate(-6deg) scale(.97,1.04)}100%{transform:skewX(-10deg) rotate(-6deg) scale(1)}}
   @keyframes stampGlow{0%{box-shadow:0 0 40px 10px var(--tc),0 0 120px 24px var(--tc);text-shadow:0 0 14px #fff,0 0 40px var(--tc)}100%{box-shadow:0 0 16px -2px var(--tc),0 0 44px -10px var(--tc)}}
   .beastfx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
   .beastfx .claw{fill:none;stroke-linecap:round}
-  .reveal.fxjolt{animation:fxJolt 0.137s linear}
+  .reveal.fxjolt{animation:fxJolt calc(0.137s * var(--fxk,1)) linear}
   @keyframes fxJolt{30%{transform:translate(-6px,3px)}65%{transform:translate(5px,-2px)}100%{transform:none}}
   @keyframes beastLetter{0%{opacity:.05;transform:translateY(-2px)}20%{opacity:1}30%{opacity:.1}45%{opacity:1;transform:none}55%{opacity:.3}65%,100%{opacity:1}}
   /* a miss: sputters and dies */
-  .badge.ign-dead{animation:ignDead 0.651s steps(1,end) both}
+  .badge.ign-dead{animation:ignDead calc(0.651s * var(--fxk,1)) steps(1,end) both}
   .badge.dead{filter:grayscale(1) brightness(.6);text-shadow:none!important;box-shadow:none!important}
   @keyframes ignDead{0%{filter:brightness(.15) saturate(0)}20%{filter:brightness(.8)}28%{filter:brightness(.15) saturate(0)}45%{filter:brightness(.6)}52%{filter:brightness(.1) saturate(0)}70%{filter:brightness(.4) grayscale(.5)}100%{filter:grayscale(1) brightness(.6)}}
   @keyframes bloom{0%{box-shadow:0 0 16px -2px var(--tc),0 0 44px -10px var(--tc)}35%{box-shadow:0 0 30px 4px var(--tc),0 0 90px 10px var(--tc);text-shadow:0 0 12px #fff,0 0 30px var(--tc)}100%{box-shadow:0 0 16px -2px var(--tc),0 0 44px -10px var(--tc)}}
   @keyframes surge{0%{box-shadow:0 0 16px -2px var(--tc)}30%{box-shadow:0 0 40px 10px var(--tc),0 0 140px 30px var(--tc);text-shadow:0 0 14px #fff,0 0 40px #fff,0 0 60px var(--tc);transform:skewX(-10deg) scale(1.08)}100%{box-shadow:0 0 16px -2px var(--tc),0 0 44px -10px var(--tc);transform:skewX(-10deg) scale(1)}}
-  .reveal.lit-soft{box-shadow:0 0 28px -10px var(--tc);transition:box-shadow 0.315s}
-  .reveal.lit{border-color:var(--tc)!important;box-shadow:0 0 0 1px var(--tc),0 0 34px -6px var(--tc),inset 0 0 40px -24px var(--tc);transition:box-shadow 0.263s,border-color 0.263s}
-  .you.youlit{text-shadow:0 0 8px var(--tc),0 0 22px var(--tc);transition:text-shadow 0.315s}
+  .reveal.lit-soft{box-shadow:0 0 28px -10px var(--tc);transition:box-shadow calc(0.315s * var(--fxk,1))}
+  .reveal.lit{border-color:var(--tc)!important;box-shadow:0 0 0 1px var(--tc),0 0 34px -6px var(--tc),inset 0 0 40px -24px var(--tc);transition:box-shadow calc(0.263s * var(--fxk,1)),border-color calc(0.263s * var(--fxk,1))}
+  .you.youlit{text-shadow:0 0 8px var(--tc),0 0 22px var(--tc);transition:text-shadow calc(0.315s * var(--fxk,1))}
   .fxspark{position:absolute;left:50%;top:var(--y,90px);width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--tc);
-    box-shadow:0 0 10px var(--tc),0 0 18px var(--tc);pointer-events:none;animation:fxSpark 0.945s cubic-bezier(.1,.7,.3,1) forwards}
+    box-shadow:0 0 10px var(--tc),0 0 18px var(--tc);pointer-events:none;animation:fxSpark calc(0.945s * var(--fxk,1)) cubic-bezier(.1,.7,.3,1) forwards}
   @keyframes fxSpark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
-  .fxshake{animation:fxShake 0.525s cubic-bezier(.36,.07,.19,.97)}
+  .fxshake{animation:fxShake calc(0.525s * var(--fxk,1)) cubic-bezier(.36,.07,.19,.97)}
   @keyframes fxShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
-  .badge.bum{animation:fxGlitch 0.473s steps(2) 2}
+  .badge.bum{animation:fxGlitch calc(0.473s * var(--fxk,1)) steps(2) 2}
   @keyframes fxGlitch{0%{transform:skewX(-10deg) translateX(-4px);filter:hue-rotate(40deg)}50%{transform:skewX(-10deg) translateX(4px);opacity:.6}100%{transform:skewX(-10deg)}}
   .fxwait{opacity:0;transform:translateY(6px)}
-  .fxshow{opacity:1;transform:none;transition:opacity 0.263s,transform 0.263s}
+  .fxshow{opacity:1;transform:none;transition:opacity calc(0.263s * var(--fxk,1)),transform calc(0.263s * var(--fxk,1))}
   .slam{display:inline-block;margin-left:8px;padding:0 8px;border-radius:4px;background:#ffc93a;color:#05070d;text-shadow:none;
-    box-shadow:0 0 22px rgba(255,201,58,.85);font-style:italic;animation:fxSlam 0.399s cubic-bezier(.2,1.8,.4,1)}
+    box-shadow:0 0 22px rgba(255,201,58,.85);font-style:italic;animation:fxSlam calc(0.399s * var(--fxk,1)) cubic-bezier(.2,1.8,.4,1)}
   @keyframes fxSlam{0%{transform:scale(3.2) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-4deg)}}
   .plus .math{font-size:15px;color:var(--dim);text-shadow:none;margin-left:8px;font-family:inherit}
-  .score-pill.bump{animation:fxBump 0.473s ease-out}
+  .score-pill.bump{animation:fxBump calc(0.473s * var(--fxk,1)) ease-out}
   @keyframes fxBump{40%{transform:scale(1.18);box-shadow:0 0 18px var(--pink)}}
   .gridx{display:flex;justify-content:center;gap:10px;margin:-2px 0 4px}
   .gridx span{width:30px;text-align:center;font:900 10px 'Orbitron',sans-serif;color:#ffc93a;letter-spacing:.04em}
@@ -1144,7 +1144,12 @@ $("nextBtn").onclick = () => { idx++; nextPrompt(); };
 // The reveal is a neon sign switching on; the deeper the pull, the bigger the switch-on (see IGN below).
 // x2/x3 prompts show the base points, then the multiplier slams in and the total rolls up.
 // Tap the card to skip. Nothing animates for players whose phone is set to reduce motion.
-const FXS = 1.05;   // global slow-down for every reveal effect (Austin, Dec 5: all animations 5% slower)
+const FXB = 1.05;   // global slow-down for every reveal effect (Austin, Dec 5: all animations 5% slower)
+// Each tier's reveal scene runs about one second longer (Austin, Dec 5): scene length + 1 s, as a stretch factor.
+// -1 miss 0.65 s, Chalk 1.2 s, Box Score 0.95 s, Nice Pull 1.45 s, Deep Cut 1.8 s, Ur a Beast 0.95 s (before the extra second).
+const FXK = { "-1": 2.55, 0: 1.83, 1: 2.06, 3: 1.69, 4: 1.56, 5: 2.06 };
+let FXS = FXB;   // current stretch for JS timelines; CSS reads the same factor from --fxk
+const fxk = k => { FXS = FXB * k; try { document.documentElement.style.setProperty("--fxk", String(k)); } catch(e) {} };
 const FX = (() => {
   const reduced = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) { return false; } };
   let token = 0, timers = [], skip = null;
@@ -1428,7 +1433,7 @@ const FX = (() => {
   }
   // tier = landed tier object, t = its index (-1 for a miss), pts = points scored, base = tier points, m = multiplier
   function reveal(tier, t, pts, base, m){
-    stop(); const my = ++token;
+    stop(); const my = ++token; fxk(FXK[t < 0 ? -1 : t] || 1);
     const badge = $("rvBadge"), card = badge.closest(".reveal"), plus = $("rvPts"), you = $("rvYou");
     const rest = ["rvYou", "rvRead", "rvPulse", "rvDeeper"].map(id => $(id));
     let [ign, wait] = t < 0 ? ["ign-dead", 620] : (IGN[t] || IGN[1]);
@@ -1483,13 +1488,13 @@ const FX = (() => {
     }, wait);
   }
   function pill(el, from, to){
-    stop(); const my = ++token;
+    stop(); const my = ++token; fxk(1);
     if(reduced() || from === to){ el.textContent = `${to} pts`; return; }
     el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
     roll(el, from, to, 600, v => `${v} pts`, my);
   }
   function total(el, to){
-    const my = ++token;
+    const my = ++token; fxk(1);
     if(reduced()){ el.textContent = String(to); return; }
     el.textContent = "0";
     later(() => roll(el, 0, to, 1100, v => String(v), my), 150);
@@ -1519,7 +1524,7 @@ function showResults(){
   const total = results.reduce((s,r)=>s+r.pts,0);
   FX.total($("total"), total);
   const grid = results.map(r=>r.tier.emoji).join("");
-  $("grid").innerHTML = results.map((r,k) => `<i class="bulb${r.t < 0 ? " off" : ""}" style="--tc:${r.tier.color};animation-delay:${((.15 + k*.12) * FXS).toFixed(3)}s" title="${esc(r.tier.name)}"></i>`).join("");
+  $("grid").innerHTML = results.map((r,k) => `<i class="bulb${r.t < 0 ? " off" : ""}" style="--tc:${r.tier.color};animation-delay:${((.15 + k*.12) * FXB).toFixed(3)}s" title="${esc(r.tier.name)}"></i>`).join("");
   // label the x2/x3 bulbs under the row
   let gx = $("gridx"); if(!gx){ gx = document.createElement("div"); gx.id = "gridx"; gx.className = "gridx"; $("grid").after(gx); }
   gx.innerHTML = results.some(r => r.m > 1) ? results.map(r => `<span>${r.m > 1 ? "×" + r.m : ""}</span>`).join("") : "";
