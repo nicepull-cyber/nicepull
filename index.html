@@ -525,7 +525,7 @@
   /* Ur a Beast: slams down onto the card like a giant rubber stamp, tilted, with a stamp's double rule */
   .badge.ign-beast,.badge.stamped{outline:2px solid var(--tc);outline-offset:5px}   /* the double rule of a rubber stamp */
   .badge.stamped{transform:skewX(-10deg) rotate(-6deg)}
-  .badge.ign-beast{animation:stampDown calc(0.441s * var(--fxk,1)) cubic-bezier(.55,0,1,.45) both,stampSquash calc(0.273s * var(--fxk,1)) calc(0.441s * var(--fxk,1)) ease-out both,stampGlow calc(1.05s * var(--fxk,1)) calc(0.441s * var(--fxk,1)) ease-out both}
+  .badge.ign-beast{animation:stampDown calc(0.441s * var(--fxk,1)) calc(0.998s * var(--fxk,1)) cubic-bezier(.55,0,1,.45) both,stampSquash calc(0.273s * var(--fxk,1)) calc(1.439s * var(--fxk,1)) ease-out both,stampGlow calc(1.05s * var(--fxk,1)) calc(1.439s * var(--fxk,1)) ease-out both}   /* waits 0.95 s (x1.05) while the shadow grows: STAMP_HOVER */
   @keyframes stampDown{0%{opacity:0;transform:skewX(-10deg) rotate(-16deg) scale(3.4);filter:blur(7px) brightness(.5)}
     25%{opacity:.6}100%{opacity:1;transform:skewX(-10deg) rotate(-6deg) scale(1);filter:none}}
   @keyframes stampSquash{0%{transform:skewX(-10deg) rotate(-6deg) scale(1.08,.86)}55%{transform:skewX(-10deg) rotate(-6deg) scale(.97,1.04)}100%{transform:skewX(-10deg) rotate(-6deg) scale(1)}}
@@ -1184,7 +1184,10 @@ const FX = (() => {
   //   Deep Cut       sonar: the card turns into a deep-water sonar screen; the first ping finds a faint echo, the second makes contact and the sign lights up
   //   Ur a Beast     slams down like a giant rubber stamp: its shadow grows, it hits with an ink splatter and impact burst, shake, buzz, frame lit
   //   a miss         the sign sputters and dies
-  const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-flap", 900], 3: ["ign-fish", 1380], 4: ["ign-sonar", 1700], 5: ["ign-beast", 900] };
+  // Ur a Beast: the stamp hovers out of frame for this long (effect-time ms) while its shadow grows and lines up,
+  // then the same fast 0.42 s drop and slam as before (Austin, Dec 5: keep the slam fast, put the extra second in the shadow).
+  const STAMP_HOVER = 950;
+  const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-flap", 900], 3: ["ign-fish", 1380], 4: ["ign-sonar", 1700], 5: ["ign-beast", 900 + STAMP_HOVER] };
   const letters = (name, rand) => [...name].map((c, i) => `<span style="--i:${rand ? Math.floor(Math.random() * name.length) : i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
   // Ur a Beast: a giant rubber stamp. Its shadow grows on the card as it comes down, then it hits:
   // an impact burst of lines, ink splatter flung from under it, the card shakes, the phone buzzes.
@@ -1193,7 +1196,7 @@ const FX = (() => {
     const b = $("rvBadge"), cx = b.offsetLeft + b.offsetWidth / 2, cy = b.offsetTop + b.offsetHeight / 2, bw = b.offsetWidth, bh = b.offsetHeight;
     const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "beastfx"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.innerHTML = `<defs><filter id="fxInk" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <radialGradient id="fxShadow"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>`;
+      <radialGradient id="fxShadow"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset=".62" stop-color="#000" stop-opacity=".6"/><stop offset=".8" stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs>`;
     const mk = (tag, a) => { const el = document.createElementNS(NS, tag); for(const k in a) el.setAttribute(k, a[k]); svg.appendChild(el); return el; };
     const shadow = mk("ellipse", {cx, cy: cy + 4, rx: bw * 1.6, ry: bh * 1.6, fill: "url(#fxShadow)", opacity: 0});
     svg.style.zIndex = "0"; card.insertBefore(svg, card.firstChild);
@@ -1211,10 +1214,20 @@ const FX = (() => {
     const frame = now => {
       if(my !== token || !svg.isConnected){ svg.remove(); return; }
       const t = (now - t0) / FXS, dt = Math.min(.05, (now - last) / 1000 / FXS); last = now;
-      if(!hit){ const k = Math.min(1, t / 420); shadow.setAttribute("opacity", (k * k * .9).toFixed(2));
+      if(!hit && t < STAMP_HOVER){
+        // hovering high above the card: a big faint shadow drifts in, darkens and lines up over the sign
+        const h = t / STAMP_HOVER, e = h * h * (3 - 2 * h), wob = (1 - e) * Math.sin(t / 95);
+        shadow.setAttribute("opacity", (.25 + e * .35).toFixed(2));
+        shadow.setAttribute("cx", (cx + wob * bw * .12).toFixed(1)); shadow.setAttribute("cy", (cy + 4 + (1 - e) * 10).toFixed(1));
+        shadow.setAttribute("rx", (bw * (2.3 - e * .7)).toFixed(1)); shadow.setAttribute("ry", (bh * (2.3 - e * .7)).toFixed(1));
+      } else if(!hit){
+        // the drop: same speed as before, shadow tightens and goes dark fast
+        const k = Math.min(1, (t - STAMP_HOVER) / 420);
+        shadow.setAttribute("cx", cx); shadow.setAttribute("cy", cy + 4);
+        shadow.setAttribute("opacity", (.6 + k * .4).toFixed(2));
         shadow.setAttribute("rx", (bw * (1.6 - k * .95)).toFixed(1)); shadow.setAttribute("ry", (bh * (1.6 - k * .95)).toFixed(1)); }
-      if(!hit && t >= 420) impact();
-      const ti = t - 420;
+      if(!hit && t >= STAMP_HOVER + 420) impact();
+      const ti = t - STAMP_HOVER - 420;
       lines.forEach(l => { const d = Math.min(1, ti / 260), r0 = 1 + d * .55, r1 = 1.25 + d * .9;
         l.el.setAttribute("x1", (cx + Math.cos(l.a) * l.rx * r0).toFixed(1)); l.el.setAttribute("y1", (cy + Math.sin(l.a) * l.ry * r0).toFixed(1));
         l.el.setAttribute("x2", (cx + Math.cos(l.a) * l.rx * r1).toFixed(1)); l.el.setAttribute("y2", (cy + Math.sin(l.a) * l.ry * r1).toFixed(1));
@@ -1222,7 +1235,7 @@ const FX = (() => {
       drops.forEach(p => { const f = Math.exp(-ti / 90); p.x += p.vx * f * dt; p.y += p.vy * f * dt;
         p.el.setAttribute("cx", p.x.toFixed(1)); p.el.setAttribute("cy", p.y.toFixed(1));
         p.el.setAttribute("opacity", (ti < 700 ? .95 : Math.max(0, .95 - (ti - 700) / 600)).toFixed(2)); });
-      if(t < 1900) requestAnimationFrame(frame); else svg.remove();
+      if(t < 1900 + STAMP_HOVER) requestAnimationFrame(frame); else svg.remove();
     };
     requestAnimationFrame(frame);
   }
@@ -1471,7 +1484,7 @@ const FX = (() => {
     if(t === TIERS.length - 1){
       // the stamp() scene handles the impact (shake, buzz, splatter)
     } else if(t >= 3){ later(() => { try { navigator.vibrate && navigator.vibrate(25); } catch(e) {} }, Math.round(wait * .8)); }
-    if(lit) later(() => { if(my === token){ card.classList.add(lit); you.classList.add("youlit"); } }, Math.round(wait * .7));
+    if(lit) later(() => { if(my === token){ card.classList.add(lit); you.classList.add("youlit"); } }, t === TIERS.length - 1 ? STAMP_HOVER + 430 : Math.round(wait * .7));
     later(() => {
       if(my !== token) return;
       rest.concat([plus]).forEach(el => { el.classList.remove("fxwait"); el.classList.add("fxshow"); });
