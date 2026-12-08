@@ -490,6 +490,11 @@
     box-shadow:0 0 14px -2px #3dff9e,inset 0 0 14px -4px #3dff9e!important;background:rgba(1,20,14,.75)!important}
   .badge.ign-sonar.contact{animation:sonarOn calc(0.42s * var(--fxk,1)) steps(1,end) both}
   @keyframes sonarOn{0%{opacity:1;filter:brightness(1.8)}25%{opacity:.3}45%,100%{opacity:1;filter:none}}
+  /* results: Copy results (bigger, left) and Share side by side (Austin, Dec 7) */
+  .sharerow{display:flex;gap:10px;align-items:stretch;margin-top:18px}
+  .sharerow .btn{margin-top:0}
+  .sharerow #shareBtn{flex:2;font-size:19px;padding:18px 12px}
+  .sharerow #sendBtn{flex:1;padding:18px 8px;white-space:nowrap}
   /* Box Score Guy: split-flap stat board, like a real stadium board: upright type, cream on black, no neon (Austin) */
   .badge.ign-flap,.badge.flapped{transform:none!important;font-style:normal!important;font-family:'Inter','Helvetica Neue',Arial,sans-serif!important;
     font-weight:800;font-size:19px;letter-spacing:0;padding:8px 9px;color:#f2efe4!important;text-shadow:none!important;
@@ -676,7 +681,7 @@
       <div class="streak" id="streak"></div>
     </div>
     <div class="card" id="breakdown"></div>
-    <button class="btn" id="shareBtn">Copy results</button>
+    <div class="sharerow"><button class="btn" id="shareBtn">Copy results</button><button class="btn ghost" id="sendBtn">Share ↗</button></div>
     <textarea id="shareText" rows="5" class="hide" readonly></textarea>
     <div id="signNudge"></div>
     <button class="btn ghost hide" id="yResBtn"></button>
@@ -1556,7 +1561,7 @@ function showResults(){
   renderSignNudge(total, streak);
   $("shareText").value = `Nice Pull · ${gameLabel}\nnicepull.io\n${grid}\n${total} pts` + (streak >= 2 ? `\n🔥 ${streak}-day streak` : "");
   $("shareText").classList.add("hide");
-  $("shareBtn").textContent = "Copy results";
+  $("shareBtn").textContent = "Copy results"; $("sendBtn").textContent = "Share ↗";
   renderCrowd(gameNo, total);
   const y = todayGame() - 1, showY = gameNo === todayGame() && y >= 0;
   $("yResBtn").classList.toggle("hide", !showY); $("yResMsg").classList.add("hide");
@@ -1678,6 +1683,12 @@ $("shareBtn").onclick = async () => {
   const txt = $("shareText").value;
   try{ await navigator.clipboard.writeText(txt); $("shareBtn").textContent = "Copied ✓"; }
   catch(e){ $("shareText").classList.remove("hide"); $("shareText").select(); $("shareBtn").textContent = "Copy the text below"; }
+};
+// Share: the phone's own share sheet (Messages, group chats, socials) with the same text as Copy results
+$("sendBtn").onclick = async () => {
+  const txt = $("shareText").value;
+  if(navigator.share){ try { await navigator.share({ text: txt }); return; } catch(e) { if(e && e.name === "AbortError") return; } }
+  try{ await navigator.clipboard.writeText(txt); $("sendBtn").textContent = "Copied ✓"; } catch(e) { $("shareBtn").click(); }
 };
 $("againBtn").onclick = () => { renderStart(); show("start"); };
 $("statsResBtn").onclick = () => openStats();
