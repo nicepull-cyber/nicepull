@@ -773,6 +773,13 @@ function dist(a,b,cap){
 }
 const allowed = len => len <= 4 ? 0 : len <= 7 ? 1 : len <= 12 ? 2 : 3;
 
+// Players who are Chalk or Box Score Guy on any prompt: names everybody knows.
+let FAMOUS = null;
+function famousElsewhere(k, inPool){
+  if(!FAMOUS){ FAMOUS = new Set(); for(const p of BANK){ if(p.retired) continue; for(const ti of [0,1]) for(const i of p.t[ti]) FAMOUS.add(i); } }
+  const who = BY_NORM.get(k);
+  return !!(who && who.some(i => FAMOUS.has(i)) && !who.some(i => inPool.has(i)));
+}
 // pool: array of name indices; rank(i) = tier (lower = more famous) for tie-breaks
 function matchIn(text, pool, rank){
   const k = norm(text); if(!k) return null;
@@ -788,9 +795,12 @@ function matchIn(text, pool, rank){
     const pick = suf ? ex.filter(i => new RegExp("\\b" + suf + "\\.?$", "i").test(NAMES[i][0])) : [];
     return {i:byRank(pick.length ? pick : ex)[0], how:"exact"};
   }
+  // A typed name that is exactly a well-known player who isn't an answer here is a miss:
+  // never "spell-correct" it into a different player (Michael Jordan is not Michael Bowman).
+  const meantSomeoneElse = famousElsewhere(k, inPool);
   // full-name fuzzy (on the whole player list, only compare names with the same first letter)
   const cap = allowed(k.length);
-  if(cap){
+  if(cap && !meantSomeoneElse){
     let best=[], bd=cap+1;
     const cand = pool.length > 2000 ? pool.filter(i => NORMS[i][0][0] === k[0]) : pool;
     for(const i of cand) for(const s of NORMS[i]){ const d=dist(k,s,cap); if(d<bd){bd=d;best=[i];} else if(d===bd && !best.includes(i)) best.push(i); }
@@ -798,7 +808,7 @@ function matchIn(text, pool, rank){
   }
   // first name is a nickname or short form, last name matches
   const toks = text.trim().split(/\s+/);
-  if(toks.length >= 2){
+  if(toks.length >= 2 && !meantSomeoneElse){
     const fk = norm(toks[0]), lk = lastOf(text);
     if(fk && lk){
       const nh = pool.filter(i => LASTS[i].includes(lk) && FIRSTS[i].some(f => sameFirst(f, fk)));
