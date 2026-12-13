@@ -1660,7 +1660,8 @@ const FX = (() => {
     clean(); el.textContent = "0"; el.classList.remove("wet", "shake"); el.classList.add("under");
     ln.style.transition = "none"; ln.style.height = "0px"; rod.classList.remove("on");
     // where the score sits under the water: centered on the waterline
-    const homeTop = el.offsetTop, under = (wat.offsetTop + wat.offsetHeight / 2) - (homeTop + el.offsetHeight / 2);
+    // the score waits below the card's bottom border; the line drops past the border to hook it
+    const homeTop = el.offsetTop, under = card.clientHeight - homeTop + 12;
     el.style.transform = `translateY(${under}px) scale(.8)`;
     const T = 150;
     const lineTo = y => Math.max(0, homeTop + y - 8 + 4);   // the hook rides the top of the score
