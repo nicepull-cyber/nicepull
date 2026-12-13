@@ -394,6 +394,10 @@
   @keyframes waves{to{transform:translateX(-50%)}}
   .water.splash svg{animation-duration:.9s}
   .rod{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+  /* the streak and crowd lines sit in front of the line and hook, like the bottom of the box */
+  .belowwater{position:relative;z-index:6;background:
+      linear-gradient(var(--pink),var(--pink)) left 7px bottom 7px/16px 1.5px,linear-gradient(var(--pink),var(--pink)) left 7px bottom 7px/1.5px 16px,
+      linear-gradient(var(--cyan),var(--cyan)) right 7px bottom 7px/16px 1.5px,linear-gradient(var(--cyan),var(--cyan)) right 7px bottom 7px/1.5px 16px,#05070d;background-repeat:no-repeat;margin:-6px -18px -18px;padding:6px 18px 18px;border-radius:0 0 14px 14px}
   .rod.on{opacity:1}
   .rod svg{position:absolute;right:-4px;top:0;width:calc(50% + 4px);height:70px;overflow:visible}
   .rod .ln{position:absolute;left:50%;top:8px;width:2px;margin-left:-1px;height:0;background:rgba(235,242,250,.85);box-shadow:0 0 6px var(--cyan);transform-origin:50% 0}
@@ -735,8 +739,8 @@
       <div class="total" id="total"></div>
       <div class="grid" id="grid"></div>
       <div class="water" id="water" aria-hidden="true"><svg viewBox="0 0 400 26" preserveAspectRatio="none"><path d="M0 9 Q25 3 50 9 T100 9 T150 9 T200 9 T250 9 T300 9 T350 9 T400 9 V26 H0Z" fill="#0a3d48"/><path d="M0 9 Q25 3 50 9 T100 9 T150 9 T200 9 T250 9 T300 9 T350 9 T400 9" fill="none" stroke="rgba(120,230,250,.75)" stroke-width="1.5"/></svg><svg viewBox="0 0 400 26" preserveAspectRatio="none"><path d="M0 13 Q20 9 40 13 T80 13 T120 13 T160 13 T200 13 T240 13 T280 13 T320 13 T360 13 T400 13 V26 H0Z" fill="#0d5361"/></svg></div>
-      <div class="crowd" id="crowd"></div>
-      <div class="streak" id="streak"></div>
+      <div class="belowwater"><div class="crowd" id="crowd"></div>
+      <div class="streak" id="streak"></div></div>
     </div>
     <div class="card" id="breakdown"></div>
     <div class="sharerow"><button class="btn" id="shareBtn">Copy results</button><button class="btn ghost" id="sendBtn">Share ↗</button></div>
