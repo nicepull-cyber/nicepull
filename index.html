@@ -371,6 +371,13 @@
   @keyframes bulbOn{0%{opacity:0}30%{opacity:1}45%{opacity:.25}60%,100%{opacity:1}}
   @keyframes buzz{0%,96%,100%{filter:none}97%{filter:brightness(.55)}98%{filter:none}99%{filter:brightness(.7)}}
   @media (prefers-reduced-motion:reduce){.bulb{animation:none;opacity:1}}
+  /* results row (Austin, Dec 12): each question is one fixed-width column, emoji over points over its multiplier, so they always line up */
+  .grid.cols{display:grid;justify-content:center;grid-auto-flow:column;grid-auto-columns:52px;column-gap:6px;font-size:16px;margin:18px 0 8px}
+  .gc{display:grid;grid-template-rows:34px 18px 14px;justify-items:center;align-items:center;text-align:center;opacity:0;animation:bulbOn 0.525s steps(1,end) forwards}
+  .gc .e{font-size:28px;line-height:1;width:52px;text-align:center}
+  .gc .p{font:700 14px 'Orbitron',sans-serif;font-variant-numeric:tabular-nums;color:var(--tc);width:52px;text-align:center}
+  .gc .x{font:900 10px 'Orbitron',sans-serif;color:#ffc93a;letter-spacing:.04em}
+  @media (prefers-reduced-motion:reduce){.gc{animation:none;opacity:1}}
   #sub .rule{display:block;margin-top:6px;color:#c9d4e3}
   #sub .rule::before{content:"Minimum · ";color:var(--cyan);font-weight:700;letter-spacing:.04em}
   #sub .count{display:block;margin-top:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
@@ -1630,10 +1637,9 @@ function showResults(){
   const total = results.reduce((s,r)=>s+r.pts,0);
   FX.total($("total"), total);
   const grid = results.map(r=>r.tier.emoji).join("");
-  $("grid").innerHTML = results.map((r,k) => `<i class="bulb${r.t < 0 ? " off" : ""}" style="--tc:${r.tier.color};animation-delay:${((.15 + k*.12) * FXB).toFixed(3)}s" title="${esc(r.tier.name)}"></i>`).join("");
-  // label the x2/x3 bulbs under the row
-  let gx = $("gridx"); if(!gx){ gx = document.createElement("div"); gx.id = "gridx"; gx.className = "gridx"; $("grid").after(gx); }
-  gx.innerHTML = results.some(r => r.m > 1) ? results.map(r => `<span>${r.m > 1 ? "×" + r.m : ""}</span>`).join("") : "";
+  $("grid").className = "grid cols";
+  $("grid").innerHTML = results.map((r,k) => `<div class="gc" style="--tc:${r.tier.color};animation-delay:${((.15 + k*.12) * FXB).toFixed(3)}s" title="${esc(r.tier.name)}"><span class="e">${r.tier.emoji}</span><span class="p">${r.pts}</span><span class="x">${r.m > 1 ? "×" + r.m : ""}</span></div>`).join("");
+  { const gx = $("gridx"); if(gx) gx.remove(); }
   $("breakdown").innerHTML = `<div class="label" style="margin-bottom:6px">Your pulls</div>` + results.map(r=>
     `<div class="rowres"><div><b>${SPORT[r.s].split(" ")[0]} ${esc(r.q)}${r.m > 1 ? ` <span class="schip multchip">×${r.m}</span>` : ""}</b><small>${r.timeout?"Time's up":esc(r.name)}${r.misses?` · ${r.misses} miss${r.misses>1?"es":""}`:""}</small><small class="pl" data-k="${results.indexOf(r)}"></small></div><div class="r" style="color:${r.tier.color}">${r.tier.name}<br>${r.pts}</div></div>` +
     (promptFor(results.indexOf(r), r) ? `<button class="rvbtn" data-rv="${results.indexOf(r)}">See every answer ▾</button><div class="rv hide" id="rv${results.indexOf(r)}"></div>` : "")).join("");
