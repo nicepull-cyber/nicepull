@@ -86,6 +86,10 @@
   .drum{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(-128px)}
   .drum div{will-change:transform,opacity;position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:17px;white-space:nowrap;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:var(--chalk)}
   .drum div.sel{font-weight:700}
+  .decs{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
+  .decs::-webkit-scrollbar{display:none}
+  .decs button{flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--chalk);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
+  .decs button.on{border-color:var(--accent);color:var(--accent)}
   .drum small{font-size:12px;color:var(--dim);font-weight:400}
   @media (max-width:360px){.drum div{font-size:15px}.drum small{font-size:11px}}
   .reveal{text-align:center;padding:26px 18px}
@@ -645,6 +649,7 @@
     <div class="sub" id="sub"></div>
     <!-- the clock sits right above the answer box so it stays on screen when the phone keyboard opens (Austin, Dec 4) -->
     <div class="clock" id="clock"><div class="timer" id="timer"><i id="bar"></i></div><div class="secs" id="secs">30</div></div>
+    <div class="decs hide" id="decs"></div>
     <div class="tlock hide" id="tlock"><div class="wheel" id="yw" tabindex="0" role="listbox" aria-label="Year"><div class="drum"></div></div><div class="wheel" id="tw" tabindex="0" role="listbox" aria-label="Team"><div class="drum"></div></div></div>
     <div class="inputwrap" id="inputwrap">
       <input id="answer" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Name a guy…" enterkeyhint="go">
@@ -1083,7 +1088,7 @@ function revealPulse(p, r){
 class Wheel{
   constructor(el, items, html){
     this.el = el; this.d = el.firstElementChild; this.items = items; this.html = html; this.n = items.length;
-    this.pos = 0; this.raf = 0; this.q = 0; this.H = 46; this.R = 128; this.step = 20; this.pool = null; this.hist = [];
+    this.pos = 0; this.raf = 0; this.cb = () => {}; this.q = 0; this.H = 46; this.R = 128; this.step = 20; this.pool = null; this.hist = [];
     let y0 = null, p0 = 0, moved = false;
     el.onpointerdown = e => { try { el.setPointerCapture(e.pointerId); } catch(x) {} cancelAnimationFrame(this.raf); y0 = e.clientY; p0 = this.pos; moved = false; this.hist = [[performance.now(), p0]]; };
     el.onpointermove = e => { if(y0 === null) return; if(Math.abs(e.clientY - y0) > 4) moved = true; this.pos = p0 - (e.clientY - y0) / this.H; const t = performance.now(); this.hist.push([t, this.pos]); while(this.hist.length > 2 && t - this.hist[0][0] > 100) this.hist.shift(); this.draw(); };
@@ -1097,8 +1102,9 @@ class Wheel{
   }
   get value(){ return this.items[((Math.round(this.pos) % this.n) + this.n) % this.n]; }
   fling(v){ v = Math.max(-1.2, Math.min(1.2, v * 16)); const f = () => { this.pos += v; v *= .94; this.paint(); if(Math.abs(v) > .02) this.raf = requestAnimationFrame(f); else this.to(Math.round(this.pos)); }; this.raf = requestAnimationFrame(f); }
-  to(t, ms = 260){ cancelAnimationFrame(this.raf); const s0 = this.pos, t0 = performance.now(); const f = n => { const k = Math.min(1, (n - t0) / ms), e = 1 - (1 - k) ** 3; this.pos = s0 + (t - s0) * e; this.paint(); if(k < 1) this.raf = requestAnimationFrame(f); else { this.pos = t; this.paint(); } }; this.raf = requestAnimationFrame(f); }
-  set(v){ const i = this.items.indexOf(v); if(i >= 0){ this.pos = i; this.paint(); } }
+  to(t, ms = 260){ cancelAnimationFrame(this.raf); const s0 = this.pos, t0 = performance.now(); const f = n => { const k = Math.min(1, (n - t0) / ms), e = 1 - (1 - k) ** 3; this.pos = s0 + (t - s0) * e; this.paint(); if(k < 1) this.raf = requestAnimationFrame(f); else { this.pos = t; this.paint(); this.cb(this.value); } }; this.raf = requestAnimationFrame(f); }
+  set(v){ const i = this.items.indexOf(v); if(i >= 0){ this.pos = i; this.paint(); this.cb(this.value); } }
+  spin(v){ const i = this.items.indexOf(v); if(i < 0) return; const c = Math.round(this.pos), cur = ((c % this.n) + this.n) % this.n; let d = i - cur; if(d > this.n / 2) d -= this.n; if(d < -this.n / 2) d += this.n; this.to(c + d, 420); }
   draw(){ if(this.q) return; this.q = requestAnimationFrame(() => { this.q = 0; this.paint(); }); }
   paint(){
     if(!this.pool){ this.pool = []; this.d.innerHTML = ""; for(let k = 0; k < 11; k++){ const d = document.createElement("div"); this.d.appendChild(d); this.pool.push({d, i:null}); } }
@@ -1119,6 +1125,12 @@ function setupWheels(p){
   const w = p.wheel, years = []; for(let y = w.to; y >= w.from; y--) years.push(y);
   const teams = w.teams.map(([c, n]) => c + " " + n);
   YW = new Wheel($("yw"), years, y => `${y}<small>${String(y - 1).slice(2)}–${String(y).slice(2)}</small>`);
+  // decade chips jump the year wheel (the short way round)
+  const decs = []; for(let d = Math.floor(w.to / 10) * 10; d >= Math.floor(w.from / 10) * 10; d -= 10) decs.push(d);
+  $("decs").innerHTML = decs.map(d => `<button data-dec="${d}">'${String(d).slice(2)}s</button>`).join("");
+  const mark = y => $("decs").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.dec === Math.floor(y / 10) * 10));
+  YW.cb = mark; mark(YW.value);
+  $("decs").onclick = e => { const d = +(e.target.closest("button") || {}).dataset?.dec; if(d) YW.spin(Math.max(w.from, Math.min(w.to, d + 9))); };
   TW = new Wheel($("tw"), teams, s => { const t = w.teams.find(([c, n]) => c + " " + n === s); return `${esc(t[0])}<small>${esc(t[1])}</small>`; });
 }
 const teamAnswer = () => YW && TW ? `${YW.value} ${TW.value}` : "";
@@ -1141,7 +1153,7 @@ function nextPrompt(){
   const [scope, rule] = p.sub.split(" | ");
   $("sub").innerHTML = `${esc(scope)}` + (rule ? `<span class="rule">${esc(rule)}</span>` : "") + `<span class="count">${p.t.flat().length} valid answers</span>`;
   const team = p.kind === "team" && p.wheel;
-  $("tlock").classList.toggle("hide", !team); $("inputwrap").classList.toggle("hide", !!team);
+  $("tlock").classList.toggle("hide", !team); $("decs").classList.toggle("hide", !team); $("inputwrap").classList.toggle("hide", !!team);
   $("hint").textContent = team ? "Spin both wheels, then lock it in. Wrong guesses don't end it." : "Wrong guesses don't end it. Keep naming guys until you hit one or the clock runs out. Spelling doesn't have to be perfect.";
   if(team) setupWheels(p); else { YW = TW = null; }
   $("answer").value = ""; misses = [];
