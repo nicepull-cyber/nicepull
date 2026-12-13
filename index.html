@@ -1654,14 +1654,18 @@ const FX = (() => {
     const card = $("resCard"), rod = $("rod"), ln = $("rodLn"), wat = $("water"), cols = [...$("grid").querySelectorAll(".gc")];
     const clean = () => { card.querySelectorAll(".drip,.spray,.crackfx").forEach(d => d.remove()); };
     const done = () => { clean(); rod.classList.remove("on"); ln.style.transition = "none"; ln.style.height = "0px"; wat.classList.remove("splash");
-      el.classList.remove("under", "wet", "shake"); el.style.transform = ""; el.textContent = String(to);
+      el.classList.remove("under", "wet", "shake"); el.style.transform = ""; el.style.clipPath = ""; rod.style.clipPath = ""; el.textContent = String(to);
       cols.forEach(c => { c.classList.remove("go"); c.style.opacity = 1; }); };
     if(reduced()){ done(); return; }
     clean(); el.textContent = "0"; el.classList.remove("wet", "shake"); el.classList.add("under");
     ln.style.transition = "none"; ln.style.height = "0px"; rod.classList.remove("on");
     // where the score sits under the water: centered on the waterline
-    // the score waits below the card's bottom border; the line drops past the border to hook it
-    const homeTop = el.offsetTop, under = card.clientHeight - homeTop + 12;
+    // the score waits under the water; the line drops into the water, disappears, and comes back up hooked to the score.
+    // Everything below the water's surface is clipped, so nothing hangs over the streak and stats underneath.
+    const homeTop = el.offsetTop, surf = wat.offsetTop + 9, under = surf + 6 - homeTop;
+    rod.style.clipPath = `inset(0 0 ${Math.max(0, card.clientHeight - surf)}px 0)`;
+    const sink = y => { const hid = Math.max(0, homeTop + y + el.offsetHeight - surf); el.style.clipPath = hid > 0 ? `inset(0 0 ${hid}px 0)` : ""; };
+    sink(under);
     el.style.transform = `translateY(${under}px) scale(.8)`;
     const T = 150;
     const lineTo = y => Math.max(0, homeTop + y - 8 + 4);   // the hook rides the top of the score
@@ -1676,11 +1680,11 @@ const FX = (() => {
       const t0 = performance.now(), D = 900 * FXS; let lastDrip = 0;
       const step = now => { if(my !== token) return;
         const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3), y = under * (1 - e), sc = .8 + .2 * e;
-        el.style.transform = `translateY(${y}px) scale(${sc})`; ln.style.height = lineTo(y) + "px";
+        el.style.transform = `translateY(${y}px) scale(${sc})`; ln.style.height = lineTo(y) + "px"; sink(y);
         el.textContent = String(Math.round(to * e));
-        if(now - lastDrip > 55 && k < .95){ lastDrip = now; const d = document.createElement("i"); d.className = "drip";
+        if(now - lastDrip > 55 && k < .95 && homeTop + y + el.offsetHeight * .8 < surf - 14){ lastDrip = now; const d = document.createElement("i"); d.className = "drip";
           d.style.left = (el.offsetLeft + el.offsetWidth / 2 + (Math.random() - .5) * 70) + "px"; d.style.top = (homeTop + y + el.offsetHeight * .8) + "px"; card.appendChild(d); setTimeout(() => d.remove(), 600); }
-        if(k < 1) requestAnimationFrame(step); else { el.style.transform = ""; el.textContent = String(to); wat.classList.remove("splash"); } };
+        if(k < 1) requestAnimationFrame(step); else { el.style.transform = ""; el.style.clipPath = ""; el.textContent = String(to); wat.classList.remove("splash"); } };
       requestAnimationFrame(step); }, T + 760);
     // unhook: the line snaps back up, the score shakes the water off
     later(() => { if(my !== token) return;
