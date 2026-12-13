@@ -1193,6 +1193,7 @@ function submit(raw){
   // wrong guess with time left: stay on the prompt and let them keep guessing
   if(raw && r.t < 0){
     misses.push(r.name);
+    logGuess(p, raw, r);
     const why = r.how === "team" ? "They didn't win it that year." : r.how === "trim" ? "Too deep. He's under this prompt's minimum (see the fine print)." : r.how === "other" ? "Real guy, wrong prompt." : "Couldn't find that name.";
     $("missMsg").innerHTML = `<b>${r.how === "team" ? "Nope" : "Not a Guy"}:</b> ${esc(r.name)}. ${why} Keep going.`;
     $("missList").innerHTML = misses.map(m=>`<span class="chip miss">${esc(m)}</span>`).join("");
@@ -1800,6 +1801,18 @@ async function cloudPush(n, rec){
 // Anonymous finished-game log, for everyone (signed in or not): game, score, title and the 7 answers.
 // No account, no IP, no device ID, no cookie. prior_games / days_since_last come from this browser's own saved
 // scores, so returning players can be counted without identifying anyone. See /privacy.
+// Wrong-guess log (Dec 13): one anonymous row per miss so missing answers and spellings get fixed.
+// Fire and forget: a failure never touches play. No account, device or IP; capped per question per page load.
+const guessCount = {};
+function logGuess(p, raw, r){
+  try {
+    if(PREVIEW || !sb() || !p || !p.id) return;
+    const g = String(raw).trim().slice(0, 40); if(!g) return;
+    const k = gameNo + ":" + p.id; guessCount[k] = (guessCount[k] || 0) + 1; if(guessCount[k] > 30) return;
+    const matched = (r && (r.how === "other" || r.how === "trim") && r.name) ? String(r.name).slice(0, 80) : null;
+    sb().from("guesses").insert({ game_no: +gameNo, prompt_id: String(p.id).slice(0, 60), guess: g, matched, how: String((r && r.how) || "miss").slice(0, 20) }).then(() => {}, () => {});
+  } catch(e) {}
+}
 async function logFinish(n, rec){
   try {
     if(!sb() || !rec || !Array.isArray(rec.results) || ![5, 7].includes(rec.results.length)) return;
