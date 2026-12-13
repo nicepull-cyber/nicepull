@@ -77,6 +77,17 @@
   .sugs li:first-child{border-top:0}
   .sugs li.on,.sugs li:hover{background:#1d4231}
   .hint{font-size:12px;color:var(--dim);margin-top:10px;text-align:center}
+  /* team answers: a two-wheel combination lock (Austin, Dec 12) */
+  .tlock{position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px;margin-top:16px;background:linear-gradient(#05070e,#0c1222 50%,#05070e);border:1px solid var(--line);border-radius:16px;padding:6px;overflow:hidden}
+  .tlock::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:46px;margin-top:-23px;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);border-radius:8px;pointer-events:none}
+  .wheel{position:relative;height:230px;perspective:700px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:10px;outline:none}
+  .wheel:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+  .wheel::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(#05070e,rgba(5,7,14,0) 38%,rgba(5,7,14,0) 62%,#05070e)}
+  .drum{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(-128px)}
+  .drum div{will-change:transform,opacity;position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:17px;white-space:nowrap;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:var(--chalk)}
+  .drum div.sel{font-weight:700}
+  .drum small{font-size:12px;color:var(--dim);font-weight:400}
+  @media (max-width:360px){.drum div{font-size:15px}.drum small{font-size:11px}}
   .reveal{text-align:center;padding:26px 18px}
   .badge{display:inline-block;padding:10px 20px;border-radius:999px;font-size:34px;color:#141410;margin:14px 0 6px;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
   @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
@@ -634,13 +645,14 @@
     <div class="sub" id="sub"></div>
     <!-- the clock sits right above the answer box so it stays on screen when the phone keyboard opens (Austin, Dec 4) -->
     <div class="clock" id="clock"><div class="timer" id="timer"><i id="bar"></i></div><div class="secs" id="secs">30</div></div>
-    <div class="inputwrap">
+    <div class="tlock hide" id="tlock"><div class="wheel" id="yw" tabindex="0" role="listbox" aria-label="Year"><div class="drum"></div></div><div class="wheel" id="tw" tabindex="0" role="listbox" aria-label="Team"><div class="drum"></div></div></div>
+    <div class="inputwrap" id="inputwrap">
       <input id="answer" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Name a guy…" enterkeyhint="go">
     </div>
     <div class="missmsg" id="missMsg"></div>
     <div id="missList"></div>
     <button class="btn" id="lockBtn">Lock it in</button>
-    <p class="hint">Wrong guesses don't end it. Keep naming guys until you hit one or the clock runs out. Spelling doesn't have to be perfect.</p>
+    <p class="hint" id="hint">Wrong guesses don't end it. Keep naming guys until you hit one or the clock runs out. Spelling doesn't have to be perfect.</p>
   </section>
 
   <!-- REVEAL -->
@@ -838,6 +850,11 @@ function tagOf(i){ const m = META[i]; if(!m) return ""; const [pos,a,b] = m.spli
 
 function judge(prompt, text){
   const pool = prompt.t.flat();
+  if(prompt.kind === "team"){   // a wheel answer is exact: "2016 Cleveland Cavaliers"
+    const k = norm(text), ti = prompt.t.findIndex(t => t.some(i => NORMS[i].includes(k)));
+    if(ti >= 0){ const i = prompt.t[ti].find(i => NORMS[i].includes(k)); return {i, how:"exact", name:NAMES[i][0], t:ti}; }
+    return {name: text.trim(), t:-1, how:"team"};
+  }
   const tier = new Map(); prompt.t.forEach((t,ti) => t.forEach(i => tier.set(i, ti)));
   const m = matchIn(text, pool, i => tier.get(i));
   if(m) return {...m, name:NAMES[m.i][0], t:tier.get(m.i)};
@@ -938,7 +955,9 @@ const loadScores = () => {
   if(drop){ try { localStorage.setItem(STORE, JSON.stringify(s)); } catch(e) {} }
   return s;
 };
-const saveScore = (n, rec) => { rec.at = rec.at || Date.now(); let isNew = false; try { const s = loadScores(); if(!s[n]) { s[n] = rec; isNew = true; } localStorage.setItem(STORE, JSON.stringify(s)); } catch(e) {} if(isNew) { cloudPush(n, rec); window.NP_FINISH = logFinish(n, rec); } };
+// Branch previews (teams.nicepull.pages.dev?g=18): play any game early, and save nothing anywhere.
+const PREVIEW = /\.nicepull\.pages\.dev$/.test(location.hostname) && location.hostname !== "nicepull.pages.dev";
+const saveScore = (n, rec) => { if(PREVIEW) return; rec.at = rec.at || Date.now(); let isNew = false; try { const s = loadScores(); if(!s[n]) { s[n] = rec; isNew = true; } localStorage.setItem(STORE, JSON.stringify(s)); } catch(e) {} if(isNew) { cloudPush(n, rec); window.NP_FINISH = logFinish(n, rec); } };
 const labelFor = n => n === 0 ? "Bonus game" : `Game #${n}`;
 const shortLabel = n => n === 0 ? "Bonus" : `#${n}`;
 // the members' extra game: launch day's bonus game (0), then yesterday's game every day after
@@ -1009,7 +1028,7 @@ function renderArchive(){
 }
 $("archGrid").onclick = e => { const b = e.target.closest(".tile"); if(b) playGame(+b.dataset.n); };
 $("archBack").onclick = () => { renderStart(); show("start"); };
-$("playBtn").onclick = () => { const t = todayGame(); if(t === null) return; if(!showSaved(t)) playGame(t); };
+$("playBtn").onclick = () => { if(PREVIEW){ const g = +new URLSearchParams(location.search).get("g"); if(g){ playGame(g); return; } } const t = todayGame(); if(t === null) return; if(!showSaved(t)) playGame(t); };
 renderStart();
 $("poolNote").textContent = `${N_GAMES} games · ${BANK.length} prompts · ${NAMES.length.toLocaleString()} players across football, basketball, baseball, golf and the Olympics`;
 
@@ -1060,6 +1079,49 @@ function revealPulse(p, r){
   return pa.top ? `Most named: <b>${esc(pa.top[0])}</b> (${pct(pa.top[1], pa.hits)}% of ${pa.hits} players who got it).` : "";
 }
 
+// ---------- team answers: two 3D wheels, year and franchise, that loop forever (Austin, Dec 12) ----------
+class Wheel{
+  constructor(el, items, html){
+    this.el = el; this.d = el.firstElementChild; this.items = items; this.html = html; this.n = items.length;
+    this.pos = 0; this.raf = 0; this.q = 0; this.H = 46; this.R = 128; this.step = 20; this.pool = null; this.hist = [];
+    let y0 = null, p0 = 0, moved = false;
+    el.onpointerdown = e => { try { el.setPointerCapture(e.pointerId); } catch(x) {} cancelAnimationFrame(this.raf); y0 = e.clientY; p0 = this.pos; moved = false; this.hist = [[performance.now(), p0]]; };
+    el.onpointermove = e => { if(y0 === null) return; if(Math.abs(e.clientY - y0) > 4) moved = true; this.pos = p0 - (e.clientY - y0) / this.H; const t = performance.now(); this.hist.push([t, this.pos]); while(this.hist.length > 2 && t - this.hist[0][0] > 100) this.hist.shift(); this.draw(); };
+    const up = e => { if(y0 === null) return; y0 = null;
+      if(!moved){ const r = el.getBoundingClientRect(); this.to(Math.round(this.pos) + Math.round((e.clientY - r.top - r.height / 2) / this.H)); return; }
+      const h = this.hist, a = h[0], b = h[h.length - 1]; this.fling(b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0); };
+    el.onpointerup = up; el.onpointercancel = up;
+    let wt; el.onwheel = e => { e.preventDefault(); cancelAnimationFrame(this.raf); this.pos += e.deltaY / this.H * .6; this.draw(); clearTimeout(wt); wt = setTimeout(() => this.to(Math.round(this.pos)), 120); };
+    el.onkeydown = e => { if(e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); this.to(Math.round(this.pos) + (e.key === "ArrowDown" ? 1 : -1)); } else if(e.key === "Enter"){ e.preventDefault(); $("lockBtn").click(); } };
+    this.paint();
+  }
+  get value(){ return this.items[((Math.round(this.pos) % this.n) + this.n) % this.n]; }
+  fling(v){ v = Math.max(-1.2, Math.min(1.2, v * 16)); const f = () => { this.pos += v; v *= .94; this.paint(); if(Math.abs(v) > .02) this.raf = requestAnimationFrame(f); else this.to(Math.round(this.pos)); }; this.raf = requestAnimationFrame(f); }
+  to(t, ms = 260){ cancelAnimationFrame(this.raf); const s0 = this.pos, t0 = performance.now(); const f = n => { const k = Math.min(1, (n - t0) / ms), e = 1 - (1 - k) ** 3; this.pos = s0 + (t - s0) * e; this.paint(); if(k < 1) this.raf = requestAnimationFrame(f); else { this.pos = t; this.paint(); } }; this.raf = requestAnimationFrame(f); }
+  set(v){ const i = this.items.indexOf(v); if(i >= 0){ this.pos = i; this.paint(); } }
+  draw(){ if(this.q) return; this.q = requestAnimationFrame(() => { this.q = 0; this.paint(); }); }
+  paint(){
+    if(!this.pool){ this.pool = []; this.d.innerHTML = ""; for(let k = 0; k < 11; k++){ const d = document.createElement("div"); this.d.appendChild(d); this.pool.push({d, i:null}); } }
+    const c = Math.round(this.pos);
+    for(let k = -5; k <= 5; k++){
+      const p = this.pool[k + 5], i = c + k, a = (i - this.pos) * this.step;
+      if(Math.abs(a) >= 88){ p.d.style.visibility = "hidden"; continue; }
+      p.d.style.visibility = "";
+      if(p.i !== i){ p.i = i; p.d.innerHTML = this.html(this.items[((i % this.n) + this.n) % this.n]); }
+      p.d.style.transform = `rotateX(${-a}deg) translateZ(${this.R}px)`;
+      p.d.style.opacity = (.25 + .75 * Math.cos(a * Math.PI / 180) ** 2).toFixed(2);
+      p.d.classList.toggle("sel", k === 0);
+    }
+  }
+}
+let YW = null, TW = null;
+function setupWheels(p){
+  const w = p.wheel, years = []; for(let y = w.to; y >= w.from; y--) years.push(y);
+  const teams = w.teams.map(([c, n]) => c + " " + n);
+  YW = new Wheel($("yw"), years, y => `${y}<small>${String(y - 1).slice(2)}–${String(y).slice(2)}</small>`);
+  TW = new Wheel($("tw"), teams, s => { const t = w.teams.find(([c, n]) => c + " " + n === s); return `${esc(t[0])}<small>${esc(t[1])}</small>`; });
+}
+const teamAnswer = () => YW && TW ? `${YW.value} ${TW.value}` : "";
 function nextPrompt(){
   if(idx >= round.length) return showResults();
   const p = cur();
@@ -1078,10 +1140,14 @@ function nextPrompt(){
   // fine print: what counts on line 1, any minimum on line 2, then the answer count
   const [scope, rule] = p.sub.split(" | ");
   $("sub").innerHTML = `${esc(scope)}` + (rule ? `<span class="rule">${esc(rule)}</span>` : "") + `<span class="count">${p.t.flat().length} valid answers</span>`;
+  const team = p.kind === "team" && p.wheel;
+  $("tlock").classList.toggle("hide", !team); $("inputwrap").classList.toggle("hide", !!team);
+  $("hint").textContent = team ? "Spin both wheels, then lock it in. Wrong guesses don't end it." : "Wrong guesses don't end it. Keep naming guys until you hit one or the clock runs out. Spelling doesn't have to be perfect.";
+  if(team) setupWheels(p); else { YW = TW = null; }
   $("answer").value = ""; misses = [];
   $("missMsg").innerHTML = ""; $("missList").innerHTML = "";
   show("play");
-  setTimeout(()=>$("answer").focus(), 50);
+  if(!team) setTimeout(()=>$("answer").focus(), 50);
   endsAt = Date.now() + TIME*1000;
   clearInterval(timerId);
   timerId = setInterval(tick, 100); tick();
@@ -1098,7 +1164,7 @@ $("answer").addEventListener("keydown", e => {
 });
 // when the keyboard opens, keep the clock in view above the answer box
 $("answer").addEventListener("focus", () => setTimeout(() => { try { $("clock").scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch(e) {} }, 350));
-$("lockBtn").onclick = () => { if($("answer").value.trim()) submit($("answer").value); else $("answer").focus(); };
+$("lockBtn").onclick = () => { if(YW && TW && cur() && cur().kind === "team"){ submit(teamAnswer()); return; } if($("answer").value.trim()) submit($("answer").value); else $("answer").focus(); };
 
 let misses = [];
 function submit(raw){
@@ -1108,12 +1174,12 @@ function submit(raw){
   // wrong guess with time left: stay on the prompt and let them keep guessing
   if(raw && r.t < 0){
     misses.push(r.name);
-    const why = r.how === "trim" ? "Too deep. He's under this prompt's minimum (see the fine print)." : r.how === "other" ? "Real guy, wrong prompt." : "Couldn't find that name.";
-    $("missMsg").innerHTML = `<b>Not a Guy:</b> ${esc(r.name)}. ${why} Keep going.`;
+    const why = r.how === "team" ? "They didn't win it that year." : r.how === "trim" ? "Too deep. He's under this prompt's minimum (see the fine print)." : r.how === "other" ? "Real guy, wrong prompt." : "Couldn't find that name.";
+    $("missMsg").innerHTML = `<b>${r.how === "team" ? "Nope" : "Not a Guy"}:</b> ${esc(r.name)}. ${why} Keep going.`;
     $("missList").innerHTML = misses.map(m=>`<span class="chip miss">${esc(m)}</span>`).join("");
     $("answer").value = "";
     $("answer").classList.remove("shake"); void $("answer").offsetWidth; $("answer").classList.add("shake");
-    $("answer").focus();
+    if(!(p.kind === "team")) $("answer").focus();
     return;
   }
   locked = true;
@@ -1617,7 +1683,7 @@ function renderReveal(k){
   let shown = 0;
   const section = (ti, label, color, ids, cap) => {
     const open = q || st.open.has(ti), full = q || st.all.has(ti) || ids.length <= cap;
-    html += `<button class="rvt" style="color:${color}" data-rvt="${k}:${ti}">${label}<small>${ids.length.toLocaleString()} guy${ids.length > 1 ? "s" : ""} ${open ? "▴" : "▾"}</small></button>`;
+    html += `<button class="rvt" style="color:${color}" data-rvt="${k}:${ti}">${label}<small>${ids.length.toLocaleString()} ${p.kind === "team" ? "team" : "guy"}${ids.length > 1 ? "s" : ""} ${open ? "▴" : "▾"}</small></button>`;
     if(!open) return;
     html += `<div class="rows">` + (full ? ids : ids.slice(0, cap)).map(i => rvRow(k, i, ti < 9 ? ti : -1, color, sent)).join("") +
       (full ? "" : `<button class="rvmore" data-rvall="${k}:${ti}">Show all ${ids.length.toLocaleString()}</button>`) + `</div>`;
