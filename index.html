@@ -377,13 +377,15 @@
   .gc .e{font-size:28px;line-height:1;width:52px;text-align:center}
   .gc .p{font:700 14px 'Orbitron',sans-serif;font-variant-numeric:tabular-nums;color:var(--tc);width:52px;text-align:center}
   .gc .x{font:900 10px 'Orbitron',sans-serif;color:#ffc93a;letter-spacing:.04em}
-  .gc.go{animation:gcWhip var(--d,.3s) cubic-bezier(.2,.9,.25,1.2) forwards}
+  .gc.go{animation:gcWhip var(--d,.3s) cubic-bezier(.25,.8,.3,1) forwards}
+  #resCard.jolt{animation:jolt .22s ease-out}
+  @keyframes jolt{0%,100%{translate:0}25%{translate:3px -2px}55%{translate:-3px 1px}80%{translate:1px 0}}
   /* a whip: the wave speeds up and gets bigger toward the tip, and the last one cracks */
-  @keyframes gcWhip{0%{opacity:0;transform:translateY(calc(var(--a,1) * 16px)) scaleY(.35) rotate(calc(var(--a,1) * -6deg))}55%{opacity:1;transform:translateY(calc(var(--a,1) * -7px)) scale(calc(1 + var(--a,1) * .08)) rotate(calc(var(--a,1) * 3deg))}100%{opacity:1;transform:none}}
+  @keyframes gcWhip{0%{opacity:0;transform:translateY(calc(var(--a,1) * 34px)) scaleY(.2) rotate(calc(var(--a,1) * -16deg))}35%{opacity:1;transform:translateY(calc(var(--a,1) * -18px)) scale(calc(1 + var(--a,1) * .2)) rotate(calc(var(--a,1) * 9deg))}65%{transform:translateY(calc(var(--a,1) * 6px)) scale(.96) rotate(calc(var(--a,1) * -4deg))}85%{transform:translateY(calc(var(--a,1) * -2px)) rotate(calc(var(--a,1) * 1.5deg))}100%{opacity:1;transform:none}}
   .gc.crack .e{animation:crack .32s ease-out}
   @keyframes crack{0%{filter:brightness(2.4) drop-shadow(0 0 10px #fff)}100%{filter:none}}
   .crackfx{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff,0 0 20px var(--cyan);pointer-events:none;z-index:4;animation:crackfx .3s ease-out forwards}
-  @keyframes crackfx{0%{transform:scale(.4);opacity:1}100%{transform:scale(5);opacity:0}}
+  @keyframes crackfx{0%{transform:scale(.4);opacity:1}100%{transform:scale(8);opacity:0}}
   /* water under the emoji row; the total gets reeled up out of it (Austin, Dec 12) */
   #resCard{position:relative;overflow:hidden}
   .water{position:relative;height:26px;margin:2px -18px 6px;overflow:hidden;z-index:2;pointer-events:none}
@@ -1660,17 +1662,7 @@ const FX = (() => {
     // where the score sits under the water: centered on the waterline
     const homeTop = el.offsetTop, under = (wat.offsetTop + wat.offsetHeight / 2) - (homeTop + el.offsetHeight / 2);
     el.style.transform = `translateY(${under}px) scale(.8)`;
-    // the whip
-    let t = 60;
-    cols.forEach((c, k) => {
-      const f = n > 1 ? k / (n - 1) : 1, gap = Math.round(95 * Math.pow(.62, k)), dur = (.3 - .14 * f).toFixed(3);
-      c.style.setProperty("--a", (0.5 + f).toFixed(2)); c.style.setProperty("--d", dur + "s");
-      later(() => { if(my !== token) return; c.classList.add("go");
-        if(k === n - 1) later(() => { if(my !== token) return; c.classList.add("crack");
-          const fx = document.createElement("i"); fx.className = "crackfx"; fx.style.left = (c.offsetLeft + c.offsetWidth / 2) + "px"; fx.style.top = (c.offsetTop + 17) + "px"; card.appendChild(fx); later(() => fx.remove(), 400); }, +dur * 550); }, t);
-      t += gap;
-    });
-    const T = t + 380;
+    const T = 150;
     const lineTo = y => Math.max(0, homeTop + y - 8 + 4);   // the hook rides the top of the score
     // drop the line into the water
     later(() => { if(my !== token) return; rod.classList.add("on");
@@ -1698,6 +1690,18 @@ const FX = (() => {
         s2.className = "spray"; s2.style.left = (cx + Math.cos(a) * el.offsetWidth * .35) + "px"; s2.style.top = (cy + Math.sin(a) * 18) + "px";
         s2.style.setProperty("--dx", Math.cos(a) * d + "px"); s2.style.setProperty("--dy", (Math.sin(a) * d * .5 + 18) + "px"); card.appendChild(s2); setTimeout(() => s2.remove(), 550); } }, T + 760 + 900 * FXS + 60);
     later(() => { if(my !== token) return; rod.classList.remove("on"); el.classList.remove("shake"); }, T + 760 + 900 * FXS + 520);
+    // then the row lashes in like a whip, left to right
+    const W0 = T + 760 + 900 * FXS + 300;
+    // the whip
+    let t = W0;
+    cols.forEach((c, k) => {
+      const f = n > 1 ? k / (n - 1) : 1, gap = Math.round(120 * Math.pow(.6, k)), dur = (.5 - .22 * f).toFixed(3);
+      c.style.setProperty("--a", (0.6 + 0.9 * f).toFixed(2)); c.style.setProperty("--d", dur + "s");
+      later(() => { if(my !== token) return; c.classList.add("go");
+        if(k === n - 1) later(() => { if(my !== token) return; c.classList.add("crack");
+          const fx = document.createElement("i"); fx.className = "crackfx"; fx.style.left = (c.offsetLeft + c.offsetWidth / 2) + "px"; fx.style.top = (c.offsetTop + 17) + "px"; card.appendChild(fx); card.classList.remove("jolt"); void card.offsetWidth; card.classList.add("jolt"); later(() => fx.remove(), 400); }, +dur * 350); }, t);
+      t += gap;
+    });
     skip = () => { token++; stop(); done(); };
   }
   document.addEventListener("click", e => { if(skip && e.target.closest && e.target.closest("#reveal .reveal, #resCard")) skip(); });
