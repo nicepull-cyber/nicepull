@@ -373,11 +373,26 @@
   @media (prefers-reduced-motion:reduce){.bulb{animation:none;opacity:1}}
   /* results row (Austin, Dec 12): each question is one fixed-width column, emoji over points over its multiplier, so they always line up */
   .grid.cols{display:grid;justify-content:center;grid-auto-flow:column;grid-auto-columns:52px;column-gap:6px;font-size:16px;margin:18px 0 8px}
-  .gc{display:grid;grid-template-rows:34px 18px 14px;justify-items:center;align-items:center;text-align:center;opacity:0;animation:bulbOn 0.525s steps(1,end) forwards}
+  .gc{display:grid;grid-template-rows:34px 18px 14px;justify-items:center;align-items:center;text-align:center;opacity:0;animation:gcIn .42s cubic-bezier(.3,1.5,.5,1) forwards}
+  @keyframes gcIn{0%{opacity:0;transform:translateY(14px) scale(.55)}100%{opacity:1;transform:none}}
+  /* the total gets reeled up out of the water once the columns are in (Austin, Dec 12) */
+  #resCard{position:relative;overflow:hidden}
+  .rod{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3}
+  .rod.on{opacity:1}
+  .rod svg{position:absolute;right:-4px;top:0;width:calc(50% + 4px);height:70px;overflow:visible}
+  .rod .ln{position:absolute;left:50%;top:8px;width:2px;margin-left:-1px;height:0;background:rgba(235,242,250,.85);box-shadow:0 0 6px var(--cyan)}
+  .rod .hk{position:absolute;left:-6px;bottom:-11px;width:12px;height:13px;border:2px solid #e9eef5;border-top:0;border-right-color:transparent;border-radius:0 0 9px 9px}
+  #total.sunk{opacity:0;filter:blur(2.5px);transform:translateY(30px) scale(.8)}
+  #total.sunk.seen{opacity:.35;transition:opacity .25s}
+  #total.reel{transition:transform .75s cubic-bezier(.2,.8,.3,1),opacity .5s,filter .5s}
+  #total.bite{animation:bite .26s ease-in-out}
+  @keyframes bite{0%,100%{translate:0 0}30%{translate:-3px 4px}65%{translate:3px 6px}}
+  #total.landed{animation:landed .5s ease-out}
+  @keyframes landed{0%{transform:scale(1.12)}100%{transform:none}}
   .gc .e{font-size:28px;line-height:1;width:52px;text-align:center}
   .gc .p{font:700 14px 'Orbitron',sans-serif;font-variant-numeric:tabular-nums;color:var(--tc);width:52px;text-align:center}
   .gc .x{font:900 10px 'Orbitron',sans-serif;color:#ffc93a;letter-spacing:.04em}
-  @media (prefers-reduced-motion:reduce){.gc{animation:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){.gc{animation:none;opacity:1}.rod{display:none}#total.sunk{opacity:1;filter:none;transform:none}}
   #sub .rule{display:block;margin-top:6px;color:#c9d4e3}
   #sub .rule::before{content:"Minimum · ";color:var(--cyan);font-weight:700;letter-spacing:.04em}
   #sub .count{display:block;margin-top:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
@@ -698,7 +713,8 @@
   <!-- RESULTS -->
   <section id="results" class="hide">
     <h1 class="logo" style="font-size:24px;margin-top:6px"><b>Nice</b><br><span>Pull</span></h1>
-    <div class="card" style="margin-top:16px">
+    <div class="card" id="resCard" style="margin-top:16px">
+      <div class="rod" id="rod" aria-hidden="true"><svg viewBox="0 0 100 70" preserveAspectRatio="none"><path d="M100 66 Q60 30 2 8" fill="none" stroke="#9fb0c6" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="2" cy="8" r="2.5" fill="#e9eef5"/></svg><i class="ln" id="rodLn"><b class="hk"></b></i></div>
       <div class="total" id="total"></div>
       <div class="grid" id="grid"></div>
       <div class="crowd" id="crowd"></div>
@@ -1612,8 +1628,32 @@ const FX = (() => {
     el.textContent = "0";
     later(() => roll(el, 0, to, 1100, v => String(v), my), 150);
   }
-  document.addEventListener("click", e => { if(skip && e.target.closest && e.target.closest("#reveal .reveal")) skip(); });
-  return { reveal, pill, total, stop };
+  // results: the columns pop in left to right, then a line drops from the rod, hooks the sunken total and reels it up
+  function reel(el, to, n){
+    const my = ++token; fxk(1); stop();
+    const rod = $("rod"), ln = $("rodLn");
+    const done = () => { rod.classList.remove("on"); ln.style.transition = "none"; ln.style.height = "0px"; el.classList.remove("sunk", "seen", "reel", "bite"); el.textContent = String(to); };
+    if(reduced()){ done(); return; }
+    el.classList.remove("landed", "reel", "bite"); el.classList.add("sunk"); el.textContent = String(to);
+    ln.style.transition = "none"; ln.style.height = "0px"; rod.classList.remove("on");
+    const T = (200 + n * 300 + 350);
+    const top = () => el.offsetTop - 8;            // line top sits at the rod tip, 8px down the card
+    later(() => { if(my !== token) return;
+      rod.classList.add("on"); el.textContent = "0";
+      ln.style.transition = "height .5s cubic-bezier(.3,.7,.4,1)"; ln.style.height = (top() + 30 + 6) + "px"; }, T);
+    later(() => { if(my !== token) return; el.classList.add("seen"); }, T + 420);
+    later(() => { if(my !== token) return; el.classList.add("bite"); }, T + 560);
+    later(() => { if(my !== token) return;
+      el.classList.remove("bite", "seen"); el.classList.add("reel"); el.classList.remove("sunk");
+      ln.style.transition = "height .75s cubic-bezier(.2,.8,.3,1)"; ln.style.height = (top() + 4) + "px";
+      roll(el, 0, to, 850, v => String(v), my); }, T + 860);
+    later(() => { if(my !== token) return;
+      ln.style.transition = "height .3s ease-in"; ln.style.height = "0px"; el.classList.remove("reel"); el.classList.add("landed"); }, T + 1760);
+    later(() => { if(my !== token) return; rod.classList.remove("on"); }, T + 2060);
+    skip = () => { token++; stop(); done(); $("grid").querySelectorAll(".gc").forEach(c => { c.style.animation = "none"; c.style.opacity = 1; }); };
+  }
+  document.addEventListener("click", e => { if(skip && e.target.closest && e.target.closest("#reveal .reveal, #resCard")) skip(); });
+  return { reveal, pill, total, reel, stop };
 })();
 let fxShown = 0;   // points shown on the running pill
 
@@ -1635,10 +1675,10 @@ window.renderSignNudge = renderSignNudge; window.nudgeLater = nudgeLater;
 
 function showResults(){
   const total = results.reduce((s,r)=>s+r.pts,0);
-  FX.total($("total"), total);
+  FX.reel($("total"), total, results.length);
   const grid = results.map(r=>r.tier.emoji).join("");
   $("grid").className = "grid cols";
-  $("grid").innerHTML = results.map((r,k) => `<div class="gc" style="--tc:${r.tier.color};animation-delay:${((.15 + k*.12) * FXB).toFixed(3)}s" title="${esc(r.tier.name)}"><span class="e">${r.tier.emoji}</span><span class="p">${r.pts}</span><span class="x">${r.m > 1 ? "×" + r.m : ""}</span></div>`).join("");
+  $("grid").innerHTML = results.map((r,k) => `<div class="gc" style="--tc:${r.tier.color};animation-delay:${((.2 + k*.3) * FXB).toFixed(3)}s" title="${esc(r.tier.name)}"><span class="e">${r.tier.emoji}</span><span class="p">${r.pts}</span><span class="x">${r.m > 1 ? "×" + r.m : ""}</span></div>`).join("");
   { const gx = $("gridx"); if(gx) gx.remove(); }
   $("breakdown").innerHTML = `<div class="label" style="margin-bottom:6px">Your pulls</div>` + results.map(r=>
     `<div class="rowres"><div><b>${SPORT[r.s].split(" ")[0]} ${esc(r.q)}${r.m > 1 ? ` <span class="schip multchip">×${r.m}</span>` : ""}</b><small>${r.timeout?"Time's up":esc(r.name)}${r.misses?` · ${r.misses} miss${r.misses>1?"es":""}`:""}</small><small class="pl" data-k="${results.indexOf(r)}"></small></div><div class="r" style="color:${r.tier.color}">${r.tier.name}<br>${r.pts}</div></div>` +
