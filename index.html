@@ -373,26 +373,41 @@
   @media (prefers-reduced-motion:reduce){.bulb{animation:none;opacity:1}}
   /* results row (Austin, Dec 12): each question is one fixed-width column, emoji over points over its multiplier, so they always line up */
   .grid.cols{display:grid;justify-content:center;grid-auto-flow:column;grid-auto-columns:52px;column-gap:6px;font-size:16px;margin:18px 0 8px}
-  .gc{display:grid;grid-template-rows:34px 18px 14px;justify-items:center;align-items:center;text-align:center;opacity:0;animation:gcIn .42s cubic-bezier(.3,1.5,.5,1) forwards}
-  @keyframes gcIn{0%{opacity:0;transform:translateY(14px) scale(.55)}100%{opacity:1;transform:none}}
-  /* the total gets reeled up out of the water once the columns are in (Austin, Dec 12) */
-  #resCard{position:relative;overflow:hidden}
-  .rod{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3}
-  .rod.on{opacity:1}
-  .rod svg{position:absolute;right:-4px;top:0;width:calc(50% + 4px);height:70px;overflow:visible}
-  .rod .ln{position:absolute;left:50%;top:8px;width:2px;margin-left:-1px;height:0;background:rgba(235,242,250,.85);box-shadow:0 0 6px var(--cyan)}
-  .rod .hk{position:absolute;left:-6px;bottom:-11px;width:12px;height:13px;border:2px solid #e9eef5;border-top:0;border-right-color:transparent;border-radius:0 0 9px 9px}
-  #total.sunk{opacity:0;filter:blur(2.5px);transform:translateY(30px) scale(.8)}
-  #total.sunk.seen{opacity:.35;transition:opacity .25s}
-  #total.reel{transition:transform .75s cubic-bezier(.2,.8,.3,1),opacity .5s,filter .5s}
-  #total.bite{animation:bite .26s ease-in-out}
-  @keyframes bite{0%,100%{translate:0 0}30%{translate:-3px 4px}65%{translate:3px 6px}}
-  #total.landed{animation:landed .5s ease-out}
-  @keyframes landed{0%{transform:scale(1.12)}100%{transform:none}}
+  .gc{display:grid;grid-template-rows:34px 18px 14px;justify-items:center;align-items:center;text-align:center;opacity:0;transform-origin:50% 100%}
   .gc .e{font-size:28px;line-height:1;width:52px;text-align:center}
   .gc .p{font:700 14px 'Orbitron',sans-serif;font-variant-numeric:tabular-nums;color:var(--tc);width:52px;text-align:center}
   .gc .x{font:900 10px 'Orbitron',sans-serif;color:#ffc93a;letter-spacing:.04em}
-  @media (prefers-reduced-motion:reduce){.gc{animation:none;opacity:1}.rod{display:none}#total.sunk{opacity:1;filter:none;transform:none}}
+  .gc.go{animation:gcWhip var(--d,.3s) cubic-bezier(.2,.9,.25,1.2) forwards}
+  /* a whip: the wave speeds up and gets bigger toward the tip, and the last one cracks */
+  @keyframes gcWhip{0%{opacity:0;transform:translateY(calc(var(--a,1) * 16px)) scaleY(.35) rotate(calc(var(--a,1) * -6deg))}55%{opacity:1;transform:translateY(calc(var(--a,1) * -7px)) scale(calc(1 + var(--a,1) * .08)) rotate(calc(var(--a,1) * 3deg))}100%{opacity:1;transform:none}}
+  .gc.crack .e{animation:crack .32s ease-out}
+  @keyframes crack{0%{filter:brightness(2.4) drop-shadow(0 0 10px #fff)}100%{filter:none}}
+  .crackfx{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff,0 0 20px var(--cyan);pointer-events:none;z-index:4;animation:crackfx .3s ease-out forwards}
+  @keyframes crackfx{0%{transform:scale(.4);opacity:1}100%{transform:scale(5);opacity:0}}
+  /* water under the emoji row; the total gets reeled up out of it (Austin, Dec 12) */
+  #resCard{position:relative;overflow:hidden}
+  .water{position:relative;height:26px;margin:2px -18px 6px;overflow:hidden;z-index:2;pointer-events:none}
+  .water svg{position:absolute;left:0;top:0;width:200%;height:100%;animation:waves 3.2s linear infinite}
+  .water svg+svg{animation-duration:4.6s;opacity:.6;animation-direction:reverse}
+  @keyframes waves{to{transform:translateX(-50%)}}
+  .water.splash svg{animation-duration:.9s}
+  .rod{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+  .rod.on{opacity:1}
+  .rod svg{position:absolute;right:-4px;top:0;width:calc(50% + 4px);height:70px;overflow:visible}
+  .rod .ln{position:absolute;left:50%;top:8px;width:2px;margin-left:-1px;height:0;background:rgba(235,242,250,.85);box-shadow:0 0 6px var(--cyan);transform-origin:50% 0}
+  .rod .ln.tug{animation:tug .3s ease-in-out}
+  @keyframes tug{0%,100%{transform:none}35%{transform:translateX(-2px) scaleY(1.03)}70%{transform:translateX(2px) scaleY(1.05)}}
+  .rod .hk{position:absolute;left:-6px;bottom:-11px;width:12px;height:13px;border:2px solid #e9eef5;border-top:0;border-right-color:transparent;border-radius:0 0 9px 9px}
+  #total{position:relative;z-index:1;will-change:transform}
+  #total.under{opacity:.35;filter:blur(2px)}
+  #total.wet{color:#c9f3ff;text-shadow:0 0 6px #12c4dc,0 0 18px #12c4dc,0 4px 10px rgba(18,196,220,.7);transition:color .5s,text-shadow .5s}
+  #total.shake{animation:shakeoff .45s cubic-bezier(.3,.6,.4,1)}
+  @keyframes shakeoff{0%,100%{translate:0}15%{translate:-7px 0;rotate:-3deg}35%{translate:6px 0;rotate:3deg}55%{translate:-4px 0;rotate:-1.5deg}75%{translate:2px 0;rotate:1deg}}
+  .drip{position:absolute;width:5px;height:7px;margin-left:-2.5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7fe3f5;box-shadow:0 0 6px #12c4dc;pointer-events:none;z-index:2;animation:drip .55s ease-in forwards}
+  @keyframes drip{0%{opacity:.95}100%{opacity:0;transform:translateY(34px) scaleY(1.4)}}
+  .spray{position:absolute;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#9be9f7;box-shadow:0 0 6px #12c4dc;pointer-events:none;z-index:4;animation:spray .5s cubic-bezier(.2,.7,.4,1) forwards}
+  @keyframes spray{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.5)}}
+  @media (prefers-reduced-motion:reduce){.gc{animation:none!important;opacity:1}.rod,.drip,.spray,.crackfx{display:none}.water svg{animation:none}}
   #sub .rule{display:block;margin-top:6px;color:#c9d4e3}
   #sub .rule::before{content:"Minimum · ";color:var(--cyan);font-weight:700;letter-spacing:.04em}
   #sub .count{display:block;margin-top:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
@@ -717,6 +732,7 @@
       <div class="rod" id="rod" aria-hidden="true"><svg viewBox="0 0 100 70" preserveAspectRatio="none"><path d="M100 66 Q60 30 2 8" fill="none" stroke="#9fb0c6" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="2" cy="8" r="2.5" fill="#e9eef5"/></svg><i class="ln" id="rodLn"><b class="hk"></b></i></div>
       <div class="total" id="total"></div>
       <div class="grid" id="grid"></div>
+      <div class="water" id="water" aria-hidden="true"><svg viewBox="0 0 400 26" preserveAspectRatio="none"><path d="M0 9 Q25 3 50 9 T100 9 T150 9 T200 9 T250 9 T300 9 T350 9 T400 9 V26 H0Z" fill="rgba(18,196,220,.22)"/><path d="M0 9 Q25 3 50 9 T100 9 T150 9 T200 9 T250 9 T300 9 T350 9 T400 9" fill="none" stroke="rgba(120,230,250,.75)" stroke-width="1.5"/></svg><svg viewBox="0 0 400 26" preserveAspectRatio="none"><path d="M0 13 Q20 9 40 13 T80 13 T120 13 T160 13 T200 13 T240 13 T280 13 T320 13 T360 13 T400 13 V26 H0Z" fill="rgba(18,196,220,.18)"/></svg></div>
       <div class="crowd" id="crowd"></div>
       <div class="streak" id="streak"></div>
     </div>
@@ -1628,29 +1644,60 @@ const FX = (() => {
     el.textContent = "0";
     later(() => roll(el, 0, to, 1100, v => String(v), my), 150);
   }
-  // results: the columns pop in left to right, then a line drops from the rod, hooks the sunken total and reels it up
+  // results: the columns snap in like a whip (faster and bigger toward the tip, the last one cracks),
+  // then a line drops into the water under the emojis, the score bites, gets reeled up dripping, and shakes off when it's unhooked
   function reel(el, to, n){
     const my = ++token; fxk(1); stop();
-    const rod = $("rod"), ln = $("rodLn");
-    const done = () => { rod.classList.remove("on"); ln.style.transition = "none"; ln.style.height = "0px"; el.classList.remove("sunk", "seen", "reel", "bite"); el.textContent = String(to); };
+    const card = $("resCard"), rod = $("rod"), ln = $("rodLn"), wat = $("water"), cols = [...$("grid").querySelectorAll(".gc")];
+    const clean = () => { card.querySelectorAll(".drip,.spray,.crackfx").forEach(d => d.remove()); };
+    const done = () => { clean(); rod.classList.remove("on"); ln.style.transition = "none"; ln.style.height = "0px"; wat.classList.remove("splash");
+      el.classList.remove("under", "wet", "shake"); el.style.transform = ""; el.textContent = String(to);
+      cols.forEach(c => { c.classList.remove("go"); c.style.opacity = 1; }); };
     if(reduced()){ done(); return; }
-    el.classList.remove("landed", "reel", "bite"); el.classList.add("sunk"); el.textContent = String(to);
+    clean(); el.textContent = "0"; el.classList.remove("wet", "shake"); el.classList.add("under");
     ln.style.transition = "none"; ln.style.height = "0px"; rod.classList.remove("on");
-    const T = (200 + n * 300 + 350);
-    const top = () => el.offsetTop - 8;            // line top sits at the rod tip, 8px down the card
+    // where the score sits under the water: centered on the waterline
+    const homeTop = el.offsetTop, under = (wat.offsetTop + wat.offsetHeight / 2) - (homeTop + el.offsetHeight / 2);
+    el.style.transform = `translateY(${under}px) scale(.8)`;
+    // the whip
+    let t = 60;
+    cols.forEach((c, k) => {
+      const f = n > 1 ? k / (n - 1) : 1, gap = Math.round(95 * Math.pow(.62, k)), dur = (.3 - .14 * f).toFixed(3);
+      c.style.setProperty("--a", (0.5 + f).toFixed(2)); c.style.setProperty("--d", dur + "s");
+      later(() => { if(my !== token) return; c.classList.add("go");
+        if(k === n - 1) later(() => { if(my !== token) return; c.classList.add("crack");
+          const fx = document.createElement("i"); fx.className = "crackfx"; fx.style.left = (c.offsetLeft + c.offsetWidth / 2) + "px"; fx.style.top = (c.offsetTop + 17) + "px"; card.appendChild(fx); later(() => fx.remove(), 400); }, +dur * 550); }, t);
+      t += gap;
+    });
+    const T = t + 380;
+    const lineTo = y => Math.max(0, homeTop + y - 8 + 4);   // the hook rides the top of the score
+    // drop the line into the water
+    later(() => { if(my !== token) return; rod.classList.add("on");
+      ln.style.transition = "height .42s cubic-bezier(.3,.7,.4,1)"; ln.style.height = lineTo(under) + "px"; }, T);
+    // bite
+    later(() => { if(my !== token) return; ln.classList.remove("tug"); void ln.offsetWidth; ln.classList.add("tug"); wat.classList.add("splash"); }, T + 470);
+    // reel it up, dripping
     later(() => { if(my !== token) return;
-      rod.classList.add("on"); el.textContent = "0";
-      ln.style.transition = "height .5s cubic-bezier(.3,.7,.4,1)"; ln.style.height = (top() + 30 + 6) + "px"; }, T);
-    later(() => { if(my !== token) return; el.classList.add("seen"); }, T + 420);
-    later(() => { if(my !== token) return; el.classList.add("bite"); }, T + 560);
+      el.classList.remove("under"); el.classList.add("wet"); ln.style.transition = "none";
+      const t0 = performance.now(), D = 900 * FXS; let lastDrip = 0;
+      const step = now => { if(my !== token) return;
+        const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3), y = under * (1 - e), sc = .8 + .2 * e;
+        el.style.transform = `translateY(${y}px) scale(${sc})`; ln.style.height = lineTo(y) + "px";
+        el.textContent = String(Math.round(to * e));
+        if(now - lastDrip > 55 && k < .95){ lastDrip = now; const d = document.createElement("i"); d.className = "drip";
+          d.style.left = (el.offsetLeft + el.offsetWidth / 2 + (Math.random() - .5) * 70) + "px"; d.style.top = (homeTop + y + el.offsetHeight * .8) + "px"; card.appendChild(d); setTimeout(() => d.remove(), 600); }
+        if(k < 1) requestAnimationFrame(step); else { el.style.transform = ""; el.textContent = String(to); wat.classList.remove("splash"); } };
+      requestAnimationFrame(step); }, T + 760);
+    // unhook: the line snaps back up, the score shakes the water off
     later(() => { if(my !== token) return;
-      el.classList.remove("bite", "seen"); el.classList.add("reel"); el.classList.remove("sunk");
-      ln.style.transition = "height .75s cubic-bezier(.2,.8,.3,1)"; ln.style.height = (top() + 4) + "px";
-      roll(el, 0, to, 850, v => String(v), my); }, T + 860);
-    later(() => { if(my !== token) return;
-      ln.style.transition = "height .3s ease-in"; ln.style.height = "0px"; el.classList.remove("reel"); el.classList.add("landed"); }, T + 1760);
-    later(() => { if(my !== token) return; rod.classList.remove("on"); }, T + 2060);
-    skip = () => { token++; stop(); done(); $("grid").querySelectorAll(".gc").forEach(c => { c.style.animation = "none"; c.style.opacity = 1; }); };
+      ln.style.transition = "height .22s ease-in"; ln.style.height = "0px";
+      el.classList.add("shake"); el.classList.remove("wet");
+      const cx = el.offsetLeft + el.offsetWidth / 2, cy = homeTop + el.offsetHeight / 2;
+      for(let k = 0; k < 14; k++){ const a = (k / 14) * Math.PI * 2 + Math.random() * .4, d = 40 + Math.random() * 60, s2 = document.createElement("i");
+        s2.className = "spray"; s2.style.left = (cx + Math.cos(a) * el.offsetWidth * .35) + "px"; s2.style.top = (cy + Math.sin(a) * 18) + "px";
+        s2.style.setProperty("--dx", Math.cos(a) * d + "px"); s2.style.setProperty("--dy", (Math.sin(a) * d * .5 + 18) + "px"); card.appendChild(s2); setTimeout(() => s2.remove(), 550); } }, T + 760 + 900 * FXS + 60);
+    later(() => { if(my !== token) return; rod.classList.remove("on"); el.classList.remove("shake"); }, T + 760 + 900 * FXS + 520);
+    skip = () => { token++; stop(); done(); };
   }
   document.addEventListener("click", e => { if(skip && e.target.closest && e.target.closest("#reveal .reveal, #resCard")) skip(); });
   return { reveal, pill, total, reel, stop };
@@ -1675,10 +1722,10 @@ window.renderSignNudge = renderSignNudge; window.nudgeLater = nudgeLater;
 
 function showResults(){
   const total = results.reduce((s,r)=>s+r.pts,0);
-  FX.reel($("total"), total, results.length);
+  $("total").textContent = ""; requestAnimationFrame(() => FX.reel($("total"), total, results.length));
   const grid = results.map(r=>r.tier.emoji).join("");
   $("grid").className = "grid cols";
-  $("grid").innerHTML = results.map((r,k) => `<div class="gc" style="--tc:${r.tier.color};animation-delay:${((.2 + k*.3) * FXB).toFixed(3)}s" title="${esc(r.tier.name)}"><span class="e">${r.tier.emoji}</span><span class="p">${r.pts}</span><span class="x">${r.m > 1 ? "×" + r.m : ""}</span></div>`).join("");
+  $("grid").innerHTML = results.map((r,k) => `<div class="gc" style="--tc:${r.tier.color}" title="${esc(r.tier.name)}"><span class="e">${r.tier.emoji}</span><span class="p">${r.pts}</span><span class="x">${r.m > 1 ? "×" + r.m : ""}</span></div>`).join("");
   { const gx = $("gridx"); if(gx) gx.remove(); }
   $("breakdown").innerHTML = `<div class="label" style="margin-bottom:6px">Your pulls</div>` + results.map(r=>
     `<div class="rowres"><div><b>${SPORT[r.s].split(" ")[0]} ${esc(r.q)}${r.m > 1 ? ` <span class="schip multchip">×${r.m}</span>` : ""}</b><small>${r.timeout?"Time's up":esc(r.name)}${r.misses?` · ${r.misses} miss${r.misses>1?"es":""}`:""}</small><small class="pl" data-k="${results.indexOf(r)}"></small></div><div class="r" style="color:${r.tier.color}">${r.tier.name}<br>${r.pts}</div></div>` +
