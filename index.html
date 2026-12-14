@@ -1191,17 +1191,39 @@ class Wheel{
 let YW = null, TW = null;
 function setupWheels(p){
   const w = p.wheel, years = []; for(let y = w.to; y >= w.from; y--) years.push(y);
-  const teams = w.teams.map(([c, n]) => c + " " + n);
-  YW = new Wheel($("yw"), years, y => `${y}<small>${String(y - 1).slice(2)}–${String(y).slice(2)}</small>`);
+  const yLabel = w.fr ? (y => `${y}<small>${y - 1} season</small>`) : (y => `${y}<small>${String(y - 1).slice(2)}–${String(y).slice(2)}</small>`);
+  YW = new Wheel($("yw"), years, yLabel);
   // decade chips jump the year wheel (the short way round)
   const decs = []; for(let d = Math.floor(w.to / 10) * 10; d >= Math.floor(w.from / 10) * 10; d -= 10) decs.push(d);
   $("decs").innerHTML = decs.map(d => `<button data-dec="${d}">'${String(d).slice(2)}s</button>`).join("");
   const mark = y => $("decs").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.dec === Math.floor(y / 10) * 10));
-  YW.cb = mark; mark(YW.value);
   $("decs").onclick = e => { const d = +(e.target.closest("button") || {}).dataset?.dec; if(d) YW.spin(Math.max(w.from, Math.min(w.to, d + 9))); };
-  TW = new Wheel($("tw"), teams, s => { const t = w.teams.find(([c, n]) => c + " " + n === s); return `${esc(t[0])}<small>${esc(t[1])}</small>`; });
+  if(!w.fr){
+    const teams = w.teams.map(([c, n]) => c + " " + n);
+    YW.cb = mark; mark(YW.value);
+    TW = new Wheel($("tw"), teams, s => { const t = w.teams.find(([c, n]) => c + " " + n === s); return `${esc(t[0])}<small>${esc(t[1])}</small>`; });
+    TW.answer = () => TW.value;
+    return;
+  }
+  // Year-aware team wheel (Austin, Dec 13): it shows the league as it was in the season before that year's title game,
+  // with every team's name at the time. w.fr = [[key, [[fromSeason, toSeason, city, nickname], ...]], ...]
+  const nameIn = (k, season) => { const f = w.fr.find(x => x[0] === k); const r = f && f[1].find(([a, b]) => season >= a && season <= b); return r ? [r[2], r[3]] : null; };
+  const full = n => (n[0] + " " + n[1]).trim();
+  let season = YW.value - 1;
+  const roster = s2 => w.fr.map(([k]) => k).filter(k => nameIn(k, s2)).sort((a, b) => full(nameIn(a, s2)).localeCompare(full(nameIn(b, s2))));
+  TW = new Wheel($("tw"), roster(season), k => { const n = nameIn(k, season); return n ? `${esc(n[0])}<small>${esc(n[1])}</small>` : ""; });
+  TW.answer = () => { const n = nameIn(TW.value, YW.value - 1); return n ? full(n) : ""; };
+  YW.cb = y => { mark(y);
+    const s2 = y - 1; if(s2 === season) return;
+    const keep = TW.value, keepName = full(nameIn(keep, season) || ["", ""]);
+    season = s2; const items = roster(season);
+    TW.items = items; TW.n = items.length; if(TW.pool) TW.pool.forEach(q => q.i = null);
+    let i = items.indexOf(keep); if(i < 0){ i = items.findIndex(k => full(nameIn(k, season)).localeCompare(keepName) > 0); if(i < 0) i = 0; }
+    TW.pos = i; TW.paint();
+  };
+  mark(YW.value);
 }
-const teamAnswer = () => YW && TW ? `${YW.value} ${TW.value}` : "";
+const teamAnswer = () => YW && TW ? `${YW.value} ${TW.answer ? TW.answer() : TW.value}` : "";
 function nextPrompt(){
   if(idx >= round.length) return showResults();
   const p = cur();
@@ -1255,7 +1277,7 @@ function submit(raw){
   if(raw && r.t < 0){
     misses.push(r.name);
     logGuess(p, raw, r);
-    const why = r.how === "team" ? "They didn't win it that year." : r.how === "trim" ? "Too deep. He's under this prompt's minimum (see the fine print)." : r.how === "other" ? "Real guy, wrong prompt." : "Couldn't find that name.";
+    const why = r.how === "team" ? "That team and year don't fit this one." : r.how === "trim" ? "Too deep. He's under this prompt's minimum (see the fine print)." : r.how === "other" ? "Real guy, wrong prompt." : "Couldn't find that name.";
     $("missMsg").innerHTML = `<b>${r.how === "team" ? "Nope" : "Not a Guy"}:</b> ${esc(r.name)}. ${why} Keep going.`;
     $("missList").innerHTML = misses.map(m=>`<span class="chip miss">${esc(m)}</span>`).join("");
     $("answer").value = "";
