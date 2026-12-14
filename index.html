@@ -1191,7 +1191,7 @@ class Wheel{
 let YW = null, TW = null;
 function setupWheels(p){
   const w = p.wheel, years = []; for(let y = w.to; y >= w.from; y--) years.push(y);
-  const yLabel = w.fr ? (y => `${y}<small>${y - 1} season</small>`) : (y => `${y}<small>${String(y - 1).slice(2)}–${String(y).slice(2)}</small>`);
+  const yLabel = y => `${y}<small>${String(y - 1).slice(2)}–${String(y).slice(2)}</small>`;   // same as the NBA Finals: 2017 · 16–17 (Austin)
   YW = new Wheel($("yw"), years, yLabel);
   // decade chips jump the year wheel (the short way round)
   const decs = []; for(let d = Math.floor(w.to / 10) * 10; d >= Math.floor(w.from / 10) * 10; d -= 10) decs.push(d);
