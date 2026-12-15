@@ -1005,6 +1005,15 @@ const isSignedIn = () => !!window.NP_USER;
 // ---------- UI ----------
 let round = [], gameLabel = "", gameNo = 0, idx = 0, results = [], timerId = null, endsAt = 0, locked = false;
 const $ = id => document.getElementById(id);
+// Stale tabs (Dec 14): phones bring a frozen tab back days later with old questions. When the page comes back into view,
+// or Play is pressed, and the questions were loaded on an earlier day or 6+ hours ago, reload first. Never mid-game.
+const NP_LOADED = { at: Date.now(), day: new Date().toDateString() };
+const npStale = () => new Date().toDateString() !== NP_LOADED.day || Date.now() - NP_LOADED.at > 6 * 3600e3;
+const npMidGame = () => { const pl = document.getElementById("play"), rv = document.getElementById("reveal"); return (pl && !pl.classList.contains("hide")) || (rv && !rv.classList.contains("hide")); };
+function npFreshen(){ try { if(!PREVIEW && npStale() && !npMidGame()){ location.reload(); return true; } } catch(e) {} return false; }
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") npFreshen(); });
+window.addEventListener("pageshow", e => { if(e.persisted) npFreshen(); });
+window.addEventListener("focus", () => npFreshen());
 const show = id => ["start","archive","play","reveal","results","stats","boards"].forEach(s => $(s).classList.toggle("hide", s!==id));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -1101,7 +1110,7 @@ function renderArchive(){
 }
 $("archGrid").onclick = e => { const b = e.target.closest(".tile"); if(b) playGame(+b.dataset.n); };
 $("archBack").onclick = () => { renderStart(); show("start"); };
-$("playBtn").onclick = () => { if(PREVIEW){ const g = +new URLSearchParams(location.search).get("g"); if(g){ playGame(g); return; } } const t = todayGame(); if(t === null) return; if(!showSaved(t)) playGame(t); };
+$("playBtn").onclick = () => { if(npFreshen()) return; if(PREVIEW){ const g = +new URLSearchParams(location.search).get("g"); if(g){ playGame(g); return; } } const t = todayGame(); if(t === null) return; if(!showSaved(t)) playGame(t); };
 renderStart();
 $("poolNote").textContent = `${N_GAMES} games · ${BANK.length} prompts · ${NAMES.length.toLocaleString()} players across football, basketball, baseball, golf and the Olympics`;
 
