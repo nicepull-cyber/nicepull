@@ -86,6 +86,7 @@
   .drum{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(-128px)}
   .drum div{will-change:transform,opacity;position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:17px;white-space:nowrap;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:var(--chalk)}
   .drum div.sel{font-weight:700}
+  .byline{margin:14px 0 -6px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
   .whead{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px;padding:0 6px;margin:14px 0 -6px;font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--chalk);text-align:center}
   .decs{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
   .decs::-webkit-scrollbar{display:none}
@@ -689,6 +690,7 @@
     <div class="steps" id="steps"></div>
     <div class="multbanner hide" id="multBanner"></div>
     <div id="chip" style="margin-top:6px"></div>
+    <div class="byline hide" id="byline"></div>
     <div class="prompt" id="prompt"></div>
     <div class="sub" id="sub"></div>
     <!-- the clock sits right above the answer box so it stays on screen when the phone keyboard opens (Austin, Dec 4) -->
@@ -1269,6 +1271,7 @@ function nextPrompt(){
   $("qnum").textContent = `${gameLabel} · ${idx+1} of ${round.length}`;
   { const now = results.reduce((s,r)=>s+r.pts,0); if(idx === 0) fxShown = 0; FX.pill($("running"), fxShown, now); fxShown = now; }
   $("prompt").textContent = p.q;
+  $("byline").classList.toggle("hide", !p.by); $("byline").textContent = p.by ? `User submitted question from ${p.by}` : "";   // Austin, Dec 16
   const m = multAt(round, idx);
   $("chip").innerHTML = chipHTML(p);
   const five = round.length === 5;
