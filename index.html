@@ -86,6 +86,7 @@
   .drum{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(-128px)}
   .drum div{will-change:transform,opacity;position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:17px;white-space:nowrap;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:var(--chalk)}
   .drum div.sel{font-weight:700}
+  .whead{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px;padding:0 6px;margin:14px 0 -8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-align:center}
   .decs{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
   .decs::-webkit-scrollbar{display:none}
   .decs button{flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--chalk);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
@@ -693,6 +694,7 @@
     <!-- the clock sits right above the answer box so it stays on screen when the phone keyboard opens (Austin, Dec 4) -->
     <div class="clock" id="clock"><div class="timer" id="timer"><i id="bar"></i></div><div class="secs" id="secs">30</div></div>
     <div class="decs hide" id="decs"></div>
+    <div class="whead hide" id="whead"><span>Season</span><span>Team</span></div>
     <div class="tlock hide" id="tlock"><div class="wheel" id="yw" tabindex="0" role="listbox" aria-label="Year"><div class="drum"></div></div><div class="wheel" id="tw" tabindex="0" role="listbox" aria-label="Team"><div class="drum"></div></div></div>
     <div class="inputwrap" id="inputwrap">
       <input id="answer" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Name a guy…" enterkeyhint="go">
@@ -928,7 +930,8 @@ function judge(prompt, text){
   if(prompt.kind === "team"){   // a wheel answer is exact: "2016 Cleveland Cavaliers"
     const k = norm(text), ti = prompt.t.findIndex(t => t.some(i => NORMS[i].includes(k)));
     if(ti >= 0){ const i = prompt.t[ti].find(i => NORMS[i].includes(k)); return {i, how:"exact", name:NAMES[i][0], t:ti}; }
-    return {name: text.trim(), t:-1, how:"team"};
+    const nm = prompt.wheel && prompt.wheel.season ? text.trim().replace(/^(\d{4})/, y => `${y - 1}–${String(y).slice(2)}`) : text.trim();   // "2010–11 Chicago Bears"
+    return {name: nm, t:-1, how:"team"};
   }
   const tier = new Map(); prompt.t.forEach((t,ti) => t.forEach(i => tier.set(i, ti)));
   if(prompt.kind === "nick"){   // the answer is the nickname itself: a listed form or a close spelling of one, never a piece of it
@@ -1224,13 +1227,15 @@ class Wheel{
 let YW = null, TW = null;
 function setupWheels(p){
   const w = p.wheel, years = []; for(let y = w.to; y >= w.from; y--) years.push(y);
-  const yLabel = y => `${y}<small>${String(y - 1).slice(2)}–${String(y).slice(2)}</small>`;   // same as the NBA Finals: 2017 · 16–17 (Austin)
+  // same as the NBA Finals: 2017 · 16–17 (Austin). w.season: just the season, "2016–17", under a Season / Team header (Austin, Dec 16)
+  const yLabel = w.season ? (y => `${y - 1}–${String(y).slice(2)}`) : (y => `${y}<small>${String(y - 1).slice(2)}–${String(y).slice(2)}</small>`);
+  const so = w.season ? 1 : 0;   // season mode: decade chips go by the season's first year
   YW = new Wheel($("yw"), years, yLabel);
   // decade chips jump the year wheel (the short way round)
-  const decs = []; for(let d = Math.floor(w.to / 10) * 10; d >= Math.floor(w.from / 10) * 10; d -= 10) decs.push(d);
+  const decs = []; for(let d = Math.floor((w.to - so) / 10) * 10; d >= Math.floor((w.from - so) / 10) * 10; d -= 10) decs.push(d);
   $("decs").innerHTML = decs.map(d => `<button data-dec="${d}">'${String(d).slice(2)}s</button>`).join("");
-  const mark = y => $("decs").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.dec === Math.floor(y / 10) * 10));
-  $("decs").onclick = e => { const d = +(e.target.closest("button") || {}).dataset?.dec; if(d) YW.spin(Math.max(w.from, Math.min(w.to, d + 9))); };
+  const mark = y => $("decs").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.dec === Math.floor((y - so) / 10) * 10));
+  $("decs").onclick = e => { const d = +(e.target.closest("button") || {}).dataset?.dec; if(d) YW.spin(Math.max(w.from, Math.min(w.to, d + 9 + so))); };
   if(!w.fr){
     const teams = w.teams.map(([c, n]) => c + " " + n);
     YW.cb = mark; mark(YW.value);
@@ -1276,7 +1281,7 @@ function nextPrompt(){
   const [scope, rule] = p.sub.split(" | ");
   $("sub").innerHTML = `${esc(scope)}` + (rule ? `<span class="rule">${esc(rule)}</span>` : "") + `<span class="count">${p.t.flat().length} valid answers</span>`;
   const team = p.kind === "team" && p.wheel;
-  $("tlock").classList.toggle("hide", !team); $("decs").classList.toggle("hide", !team); $("inputwrap").classList.toggle("hide", !!team);
+  $("tlock").classList.toggle("hide", !team); $("whead").classList.toggle("hide", !(team && team.season)); $("decs").classList.toggle("hide", !team); $("inputwrap").classList.toggle("hide", !!team);
   $("hint").textContent = team ? "Spin both wheels, then lock it in. Wrong guesses don't end it." : "Wrong guesses don't end it. Keep naming guys until you hit one or the clock runs out. Spelling doesn't have to be perfect.";
   if(team) setupWheels(p); else { YW = TW = null; }
   $("answer").value = ""; misses = [];
@@ -1310,7 +1315,7 @@ function submit(raw){
   if(raw && r.t < 0){
     misses.push(r.name);
     logGuess(p, raw, r);
-    const why = r.how === "team" ? "That team and year don't fit this one." : r.how === "nickplayer" ? "Type his nickname, not his name." : r.how === "nick" ? "Not a listed nickname for this one." : r.how === "trim" ? "Too deep. He's under this prompt's minimum (see the fine print)." : r.how === "other" ? "Real guy, wrong prompt." : "Couldn't find that name.";
+    const why = r.how === "team" ? (cur().wheel && cur().wheel.season ? "That team and season don't fit this one." : "That team and year don't fit this one.") : r.how === "nickplayer" ? "Type his nickname, not his name." : r.how === "nick" ? "Not a listed nickname for this one." : r.how === "trim" ? "Too deep. He's under this prompt's minimum (see the fine print)." : r.how === "other" ? "Real guy, wrong prompt." : "Couldn't find that name.";
     $("missMsg").innerHTML = `<b>${r.how === "team" || r.how === "nick" || r.how === "nickplayer" ? "Nope" : "Not a Guy"}:</b> ${esc(r.name)}. ${why} Keep going.`;
     $("missList").innerHTML = misses.map(m=>`<span class="chip miss">${esc(m)}</span>`).join("");
     $("answer").value = "";
