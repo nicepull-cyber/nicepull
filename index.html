@@ -931,11 +931,25 @@ function judge(prompt, text){
     return {name: text.trim(), t:-1, how:"team"};
   }
   const tier = new Map(); prompt.t.forEach((t,ti) => t.forEach(i => tier.set(i, ti)));
-  if(prompt.kind === "nick"){   // the answer is the nickname itself: whole nickname or a close spelling, never a piece of it
-    const m = matchIn(text, pool, i => tier.get(i));
-    const kk = norm(text), close = m && m.how === "spell" && kk.length >= 5 && NORMS[m.i].some(x => x[0] === kk[0] && dist(kk, x, allowed(kk.length)) <= allowed(kk.length));   // "Prim Time" yes, "Train" for A-Train no
-    if(m && (m.how === "exact" || close)) return {...m, name:NAMES[m.i][0], t:tier.get(m.i)};
-    const k = norm(text), o = ALIASES[k] ? null : matchOther(text);
+  if(prompt.kind === "nick"){   // the answer is the nickname itself: a listed form or a close spelling of one, never a piece of it
+    const k = norm(text);
+    if(k){
+      const ex = pool.find(i => NORMS[i].includes(k));
+      if(ex !== undefined) return {i:ex, how:"exact", name:NAMES[ex][0], t:tier.get(ex)};
+      const cap = allowed(k.length);
+      if(cap && k.length >= 5){   // closest spelling with the same first letter; ties go to the one that starts the same, then the closer length
+        let best = null, bs = null;
+        for(const i of pool) for(const x of NORMS[i]){
+          if(x[0] !== k[0]) continue;
+          const d = dist(k, x, cap); if(d > cap) continue;
+          const sc = [d, (x.startsWith(k) || k.startsWith(x)) ? 0 : 1, Math.abs(x.length - k.length), tier.get(i)];
+          let better = !bs; if(bs) for(let n = 0; n < 4; n++){ if(sc[n] !== bs[n]){ better = sc[n] < bs[n]; break; } }
+          if(better){ bs = sc; best = i; }
+        }
+        if(best !== null) return {i:best, how:"spell", name:NAMES[best][0], t:tier.get(best)};
+      }
+    }
+    const o = ALIASES[k] ? null : matchOther(text);
     const named = o && (NORMS[o.i].includes(k) || LASTS[o.i].includes(k));   // typed a player's name, not a nickname
     return {name: named ? NAMES[o.i][0] : text.trim(), t:-1, how: named ? "nickplayer" : "nick"};
   }
