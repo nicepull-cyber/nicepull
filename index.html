@@ -86,7 +86,12 @@
   .drum{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(-128px)}
   .drum div{will-change:transform,opacity;position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:17px;white-space:nowrap;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:var(--chalk)}
   .drum div.sel{font-weight:700}
-  .byline{margin:14px 0 -6px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .byline{display:flex;align-items:center;gap:10px;margin:14px 0 2px;padding:10px 14px;border:2px solid var(--accent);border-radius:14px;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 22%,transparent),color-mix(in srgb,var(--accent) 6%,transparent));box-shadow:0 0 18px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 0 12px color-mix(in srgb,var(--accent) 12%,transparent);
+    color:var(--chalk);font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;animation:byIn .5s ease-out both}
+  .byline .by-star{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#1a1a12;font-size:17px;box-shadow:0 0 12px color-mix(in srgb,var(--accent) 70%,transparent)}
+  .byline .by-name{display:block;margin-top:2px;font-size:19px;letter-spacing:.04em;color:var(--accent);text-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent)}
+  @keyframes byIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
   .whead{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px;padding:0 6px;margin:14px 0 -6px;font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--chalk);text-align:center}
   .decs{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
   .decs::-webkit-scrollbar{display:none}
@@ -1273,7 +1278,7 @@ function nextPrompt(){
   $("qnum").textContent = `${gameLabel} · ${idx+1} of ${round.length}`;
   { const now = results.reduce((s,r)=>s+r.pts,0); if(idx === 0) fxShown = 0; FX.pill($("running"), fxShown, now); fxShown = now; }
   $("prompt").textContent = p.q;
-  $("byline").classList.toggle("hide", !p.by); $("byline").textContent = p.by ? `User submitted question from ${p.by}` : "";   // Austin, Dec 16
+  $("byline").classList.toggle("hide", !p.by); $("byline").innerHTML = p.by ? `<span class="by-star">★</span><span>User submitted question from<span class="by-name">${String(p.by).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</span></span>` : "";   // Austin, Dec 16
   const m = multAt(round, idx);
   $("chip").innerHTML = chipHTML(p);
   const five = round.length === 5;
