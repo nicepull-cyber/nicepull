@@ -849,7 +849,7 @@ const allowed = len => len <= 4 ? 0 : len <= 7 ? 1 : len <= 12 ? 2 : 3;
 // Players who are Chalk or Box Score Guy on any prompt: names everybody knows.
 let FAMOUS = null;
 function famousElsewhere(k, inPool){
-  if(!FAMOUS){ FAMOUS = new Set(); for(const p of BANK){ if(p.retired || p.kind === "nick") continue; for(const ti of [0,1]) for(const i of p.t[ti]) FAMOUS.add(i); } }
+  if(!FAMOUS){ FAMOUS = new Set(); for(const p of BANK){ if(p.retired || p.kind === "nick" || p.kind === "place") continue; for(const ti of [0,1]) for(const i of p.t[ti]) FAMOUS.add(i); } }
   const who = BY_NORM.get(k);
   return !!(who && who.some(i => FAMOUS.has(i)) && !who.some(i => inPool.has(i)));
 }
@@ -906,14 +906,14 @@ function matchIn(text, pool, rank){
   return null;
 }
 // nickname answers ("Sweetness (Walter Payton)") are not players: keep them out of who-you-probably-meant lookups
-const NICKIDS = new Set(); for(const p of BANK) if(p.kind === "nick") p.t.forEach(t => t.forEach(i => NICKIDS.add(i)));
+const NICKIDS = new Set(); for(const p of BANK) if(p.kind === "nick" || p.kind === "place") p.t.forEach(t => t.forEach(i => NICKIDS.add(i)));
 const ALL = NAMES.map((_,i)=>i).filter(i => !NICKIDS.has(i));
 // How famous a player is across the whole game: his best tier on any prompt, then how many prompts he's on.
 // Used when a guess isn't an answer and we say who they probably meant ("Real guy, wrong prompt").
 let GBEST = null, GCNT = null;
 function grank(i){
   if(!GBEST){ GBEST = new Int16Array(NAMES.length).fill(9); GCNT = new Int16Array(NAMES.length);
-    for(const p of BANK){ if(p.retired || p.kind === "team" || p.kind === "nick") continue; p.t.forEach((t, ti) => t.forEach(j => { if(ti < GBEST[j]) GBEST[j] = ti; GCNT[j]++; })); } }
+    for(const p of BANK){ if(p.retired || p.kind === "team" || p.kind === "nick" || p.kind === "place") continue; p.t.forEach((t, ti) => t.forEach(j => { if(ti < GBEST[j]) GBEST[j] = ti; GCNT[j]++; })); } }
   return GBEST[i] * 1000 - Math.min(GCNT[i], 999);
 }
 // One-word guesses on the whole list: last name, first name or a close spelling, most famous wins
@@ -943,7 +943,7 @@ function judge(prompt, text){
     return {name: nm, t:-1, how:"team"};
   }
   const tier = new Map(); prompt.t.forEach((t,ti) => t.forEach(i => tier.set(i, ti)));
-  if(prompt.kind === "nick"){   // the answer is the nickname itself: a listed form or a close spelling of one, never a piece of it
+  if(prompt.kind === "nick" || prompt.kind === "place"){   // place: answers are cities (Dec 20)   // the answer is the nickname itself: a listed form or a close spelling of one, never a piece of it
     const k = norm(text);
     if(k){
       const ex = pool.find(i => NORMS[i].includes(k));
@@ -961,6 +961,7 @@ function judge(prompt, text){
         if(best !== null) return {i:best, how:"spell", name:NAMES[best][0], t:tier.get(best)};
       }
     }
+    if(prompt.kind === "place") return {name: text.trim(), t:-1, how:"place"};
     const o = ALIASES[k] ? null : matchOther(text);
     const named = o && (NORMS[o.i].includes(k) || LASTS[o.i].includes(k));   // typed a player's name, not a nickname
     return {name: named ? NAMES[o.i][0] : text.trim(), t:-1, how: named ? "nickplayer" : "nick"};
@@ -1326,8 +1327,8 @@ function submit(raw){
   if(raw && r.t < 0){
     misses.push(r.name);
     logGuess(p, raw, r);
-    const why = r.how === "team" ? (cur().wheel && cur().wheel.season ? "That team and season don't fit this one." : "That team and year don't fit this one.") : r.how === "nickplayer" ? "Type his nickname, not his name." : r.how === "nick" ? "Not a listed nickname for this one." : r.how === "trim" ? "Too deep. He's under this prompt's minimum (see the fine print)." : r.how === "other" ? "Real guy, wrong prompt." : "Couldn't find that name.";
-    $("missMsg").innerHTML = `<b>${r.how === "team" || r.how === "nick" || r.how === "nickplayer" ? "Nope" : "Not a Guy"}:</b> ${esc(r.name)}. ${why} Keep going.`;
+    const why = r.how === "team" ? (cur().wheel && cur().wheel.season ? "That team and season don't fit this one." : "That team and year don't fit this one.") : r.how === "nickplayer" ? "Type his nickname, not his name." : r.how === "nick" ? "Not a listed nickname for this one." : r.how === "place" ? "Not a city that fits this one." : r.how === "trim" ? "Too deep. He's under this prompt's minimum (see the fine print)." : r.how === "other" ? "Real guy, wrong prompt." : "Couldn't find that name.";
+    $("missMsg").innerHTML = `<b>${r.how === "team" || r.how === "nick" || r.how === "nickplayer" || r.how === "place" ? "Nope" : "Not a Guy"}:</b> ${esc(r.name)}. ${why} Keep going.`;
     $("missList").innerHTML = misses.map(m=>`<span class="chip miss">${esc(m)}</span>`).join("");
     $("answer").value = "";
     $("answer").classList.remove("shake"); void $("answer").offsetWidth; $("answer").classList.add("shake");
@@ -1896,7 +1897,7 @@ function renderReveal(k){
   let shown = 0;
   const section = (ti, label, color, ids, cap) => {
     const open = q || st.open.has(ti), full = q || st.all.has(ti) || ids.length <= cap;
-    html += `<button class="rvt" style="color:${color}" data-rvt="${k}:${ti}">${label}<small>${ids.length.toLocaleString()} ${p.kind === "team" ? "team" : p.kind === "nick" ? "nickname" : "guy"}${ids.length > 1 ? "s" : ""} ${open ? "▴" : "▾"}</small></button>`;
+    html += `<button class="rvt" style="color:${color}" data-rvt="${k}:${ti}">${label}<small>${ids.length.toLocaleString()} ${p.kind === "team" ? "team" : p.kind === "nick" ? "nickname" : p.kind === "place" ? "city" : "guy"}${ids.length > 1 ? "s" : ""} ${open ? "▴" : "▾"}</small></button>`;
     if(!open) return;
     html += `<div class="rows">` + (full ? ids : ids.slice(0, cap)).map(i => rvRow(k, i, ti < 9 ? ti : -1, color, sent)).join("") +
       (full ? "" : `<button class="rvmore" data-rvall="${k}:${ti}">Show all ${ids.length.toLocaleString()}</button>`) + `</div>`;
