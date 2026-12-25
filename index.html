@@ -699,13 +699,23 @@
   .qplegend{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim);margin-top:10px}
   @media (prefers-reduced-motion:reduce){.gift .gbox,.gift .glid,.gift .gcard{animation:none!important}.gift.open .gcard{transform:translateY(-76px);opacity:1}.gift.open .glid{opacity:0}.gspark{display:none}}
   /* site menu + Quick Pull landing (Austin, Dec 25) */
-  .npnav{position:absolute;left:0;top:0;z-index:6}
-  .npnav summary{list-style:none;cursor:pointer;padding:7px 14px;border:1px solid rgba(255,255,255,.18);border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--chalk);background:rgba(0,0,0,.35)}
-  .npnav summary::-webkit-details-marker{display:none}
-  .npnav[open] summary{border-color:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 45%,transparent)}
-  .npnav nav{position:absolute;left:0;top:42px;min-width:210px;display:flex;flex-direction:column;padding:8px;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:14px;background:rgba(8,8,16,.97);box-shadow:0 12px 30px rgba(0,0,0,.6)}
-  .npnav nav a{padding:11px 12px;border-radius:10px;color:var(--chalk);text-decoration:none;font-weight:700;font-size:15px}
-  .npnav nav a:hover,.npnav nav a:focus{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+  .npmenubtn{position:absolute;left:0;top:0;z-index:6;width:auto;margin:0;padding:7px 14px;border:1px solid rgba(255,255,255,.18);border-radius:999px;font:800 13px 'Chakra Petch',sans-serif;letter-spacing:.06em;color:var(--chalk);background:rgba(0,0,0,.35);cursor:pointer}
+  .npmenubtn.inline{position:static}
+  .npshade{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);opacity:0;transition:opacity .2s}
+  .npshade.on{opacity:1}
+  .npdrawer{position:fixed;top:0;left:0;bottom:0;z-index:41;width:min(300px,84vw);overflow-y:auto;padding:18px 14px 30px;background:rgba(6,6,14,.98);border-right:1px solid color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:8px 0 30px rgba(0,0,0,.6),0 0 22px color-mix(in srgb,var(--accent) 25%,transparent);transform:translateX(-105%);transition:transform .22s ease-out}
+  .npdrawer.on{transform:none}
+  .npdhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .npdhead .logo-sm{font:900 22px 'Chakra Petch',sans-serif;letter-spacing:.02em}
+  .npdhead .logo-sm span{color:var(--accent)}
+  .npdx{width:auto;margin:0;padding:6px 10px;background:none;border:1px solid rgba(255,255,255,.2);border-radius:10px;color:var(--chalk);font-size:15px;cursor:pointer}
+  .npdrawer nav{display:flex;flex-direction:column}
+  .npdlabel{margin:14px 10px 4px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  .npdrawer nav a{padding:12px 12px;border-radius:10px;color:var(--chalk);text-decoration:none;font-weight:700;font-size:16px}
+  .npdrawer nav a:hover,.npdrawer nav a:focus,.npdrawer nav a.cur{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+  @media (prefers-reduced-motion:reduce){.npdrawer,.npshade{transition:none}}
+  .qpyou{text-align:center}
+  .qpyou .qppts{margin-top:6px}
   .qphero{display:block;text-align:center;font-size:44px;margin-top:22px}
   .qplock{text-align:center;margin-top:14px;opacity:.92}
   .qplock .qplogo{font-size:26px;margin:6px 0 4px}
@@ -714,6 +724,25 @@
 </head>
 <body>
 <div class="sky" aria-hidden="true"><div class="rain"></div><div class="floor"></div></div>
+<div class="npshade" id="npShade" hidden></div>
+<aside class="npdrawer" id="npDrawer" aria-label="Menu" aria-hidden="true">
+  <div class="npdhead"><span class="logo-sm"><b>Nice</b> <span>Pull</span></span><button class="npdx" id="npDrawerX" aria-label="Close menu">✕</button></div>
+  <nav>
+    <div class="npdlabel">Play</div>
+    <a href="/" data-nav="/">🏠 Today's Nice Pull</a>
+    <a href="/quick" data-nav="/quick">⚡ Quick Pull</a>
+    <div class="npdlabel">Compete</div>
+    <a href="/scoreboard" data-nav="/scoreboard">🏆 Nice Pull scoreboard</a>
+    <a href="/quick#board" data-nav="/quick#board">⚡ Quick Pull scoreboard</a>
+    <div class="npdlabel">You</div>
+    <a href="/stats" data-nav="/stats">📊 Your stats</a>
+    <a href="/archive" data-nav="/archive">🗂️ Your games</a>
+    <div class="npdlabel">More</div>
+    <a href="/#how" data-nav="#how">📖 How to play</a>
+    <a href="/blog">📝 Blog</a>
+    <a href="/about">ℹ️ About</a>
+  </nav>
+</aside>
 <div class="wrap">
 
 
@@ -731,11 +760,12 @@
 
   <!-- QUICK PULL landing: nicepull.io/quick -->
   <section id="quickHome" class="hide">
-    <div class="top"><a class="btn ghost" href="/" data-nav="/" style="width:auto;margin:0;padding:8px 14px">‹ Nice Pull</a><span>Bonus game</span></div>
+    <div class="top"><button class="npmenubtn inline" data-drawer aria-label="Open menu">☰ Menu</button><a class="btn ghost" href="/" data-nav="/" style="width:auto;margin:0;padding:8px 14px">Nice Pull ›</a></div>
     <h1 class="qplogo qphero">Quick<svg class="qpbolt" viewBox="0 0 24 40" aria-hidden="true"><path d="M15 1 L3 22 H11 L8 39 L21 15 H13 Z"/></svg>Pull</h1>
     <p class="tag" style="margin-top:10px">Today's five-question sports trivia sprint. Tap 1 of 4, 15 seconds each. The faster you answer, the more you score.</p>
     <div id="qhGift"></div>
     <div id="qhMain"></div>
+    <div id="board" style="scroll-margin-top:14px"><div class="card"><div class="label">⚡ Quick Pull scoreboard</div><div id="qhBoard"></div></div></div>
   </section>
 
   <section id="bonusRes" class="hide">
@@ -749,6 +779,7 @@
     </div>
     <div class="card" id="qpBreak"></div>
     <div id="qpMain"></div>
+    <a class="btn ghost" href="/quick#board" data-nav="/quick#board" style="display:block;text-decoration:none;text-align:center">⚡ Quick Pull scoreboard</a>
     <div class="sharerow"><button class="btn" id="qpCopy">Copy results</button><button class="btn ghost" id="qpSend">Share ↗</button></div>
     <textarea id="qpShareText" rows="5" class="hide" readonly></textarea>
     <button class="btn ghost" id="qpMenu">Back to menu</button>
@@ -756,18 +787,7 @@
 
   <!-- START -->
   <section id="start">
-    <details class="npnav" id="npNav"><summary aria-label="Menu">☰ Menu</summary>
-      <nav>
-        <a href="/" data-nav="/">🏠 Today's game</a>
-        <a href="/quick" data-nav="/quick">⚡ Quick Pull</a>
-        <a href="/scoreboard" data-nav="/scoreboard">🏆 Scoreboard</a>
-        <a href="/stats" data-nav="/stats">📊 Your stats</a>
-        <a href="/archive" data-nav="/archive">🗂️ Your games</a>
-        <a href="/#how" data-nav="#how">📖 How to play</a>
-        <a href="/about">About</a>
-        <a href="/blog">Blog</a>
-      </nav>
-    </details>
+    <button class="npmenubtn" data-drawer aria-label="Open menu" aria-controls="npDrawer">☰ Menu</button>
     <div id="acct"></div>
     
     <h1 class="logo"><b>Nice</b><br><span>Pull</span></h1>
@@ -1255,7 +1275,7 @@ function renderStart(){
   $("boardsBtn").onclick = () => openBoards();
   clearInterval(cdTimer); tick(); cdTimer = setInterval(tick, 30000);
   // deferred: renderStart can run while the game code is still loading, before Quick Pull's helpers exist
-  setTimeout(() => { try { if(rec) renderGift("giftStart", t); else if($("giftStart")) $("giftStart").innerHTML = qpSet(t) ? qpLockCard() : ""; } catch(e) {} }, 0);
+  setTimeout(() => { try { if(rec) renderGift("giftStart", t); else if($("giftStart")) $("giftStart").innerHTML = qpSet(t) ? (t >= QP_OPEN_FROM ? qpOpenCard(t) : qpLockCard()) : ""; } catch(e) {} }, 0);
 }
 function showSaved(n){
   const rec = loadScores()[n];
@@ -2453,7 +2473,7 @@ async function openBoards(scope){
   renderBoards();
 }
 window.openBoards = openBoards;
-window.onNpProfile = () => { if(!$("boards").classList.contains("hide")) openBoards(); };
+window.onNpProfile = () => { if(!$("boards").classList.contains("hide")) openBoards(); if(!$("quickHome").classList.contains("hide") && typeof qpRenderBoard === "function") qpRenderBoard(); };
 const minGlobalGames = () => Math.min(5, Math.max(1, Math.ceil(todayGame() / 3)));
 
 function renderBoardTabs(){
@@ -2707,6 +2727,7 @@ function qpFinish(){
     try { sb().from("bonus_finishes").insert({ game_no: +n, total: rec.total, signed_in: isSignedIn(), src: npSrc(),
       results: rec.ans.map(a => ({ok: a.ok, t: a.t, pts: a.pts, pick: a.pick, timeout: !!a.timeout})) }).then(() => {}, () => {}); } catch(e) {}
   }
+  if(first && !PREVIEW) qpCloudPush(n, rec);
   qpShowResults(n);
 }
 
@@ -2735,7 +2756,7 @@ $("qpSend").onclick = async () => {
   if(navigator.share){ try { await navigator.share({ text: txt }); return; } catch(e) { if(e && e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(txt); $("qpSend").textContent = "Copied ✓"; } catch(e) { $("qpCopy").click(); }
 };
-$("qpBack").onclick = () => { if(!showSaved(QP ? QP.n : todayGame())){ renderStart(); show("start"); } window.scrollTo(0, 0); };
+$("qpBack").onclick = () => { openQuick(); };
 $("qpMenu").onclick = () => { renderStart(); show("start"); window.scrollTo(0, 0); };
 
 const QP_LOGO = `Quick<svg class="qpbolt" viewBox="0 0 24 40" aria-hidden="true"><path d="M15 1 L3 22 H11 L8 39 L21 15 H13 Z"/></svg>Pull`;
@@ -2752,15 +2773,74 @@ function qpMainNudge(){
     <h3 style="margin:6px 0 4px">Nice Pull #${t} is waiting</h3><p class="sub" style="margin:0 0 4px">Five prompts. Name a guy who fits. The deeper the pull, the bigger the points.</p>
     <a class="btn" href="/" data-nav="/" style="display:block;text-decoration:none;text-align:center">Play today's Nice Pull</a></div>`;
 }
-function openQuick(){
-  const t = todayGame();
-  if(t !== null && qpGet(t) && qpGet(t).done){ qpShowResults(t); return; }
+// From Game #31 (Dec 26) the homepage shows Quick Pull open; it's still suggested (the gift) after the main game
+const QP_OPEN_FROM = 31;
+function qpOpenCard(t){
+  const rec = qpGet(t), done = rec && rec.done;
+  return `<a class="card qplock" href="/quick" data-nav="/quick" style="display:block;text-decoration:none;color:inherit;border-color:#ffc93a"><div class="label">⚡ Bonus game</div>
+    <div class="qplogo">${QP_LOGO}</div><div class="sub" style="margin:0 0 10px">${done ? `You scored <b style="color:#fff">${qpFmt(rec.total)}</b> today. See the board.` : "5 questions. Tap 1 of 4. 15 seconds each."}</div>
+    <span class="btn ghost" style="display:block">${done ? "Quick Pull scoreboard" : "Play Quick Pull"}</span></a>`;
+}
+// signed-in Quick Pull scores go to qp_plays (the Quick Pull scoreboard); local ones upload on the next visit
+async function qpCloudPush(n, rec){
+  if(!isSignedIn() || !sb() || !rec || !rec.done || !Array.isArray(rec.ans) || rec.ans.length !== 5) return;
+  try { await sb().from("qp_plays").upsert({ game_no: +n, total: rec.total, results: rec.ans.map(a => ({ ok: a.ok, t: a.t, pts: a.pts, pick: a.pick, timeout: !!a.timeout })) },
+    { onConflict: "user_id,game_no", ignoreDuplicates: true }); } catch(e) {}
+}
+let qpSynced = false;
+async function qpCloudSync(){
+  if(qpSynced || PREVIEW || !isSignedIn() || !sb()) return; qpSynced = true;
+  const all = qpAll(); for(const [n, rec] of Object.entries(all)) if(rec && rec.done) await qpCloudPush(+n, rec);
+}
+function openQuick(anchor){
+  const t = todayGame(), rec = t !== null ? qpGet(t) : null;
   if(t === null || !qpSet(t)){
     $("qhGift").innerHTML = `<div class="card" style="text-align:center"><p class="sub" style="margin:0">No Quick Pull today. Check back tomorrow.</p></div>`;
+  } else if(rec && rec.done){
+    $("qhGift").innerHTML = `<div class="card qpyou"><div class="label">Today's Quick Pull · #${t}</div><div class="qppts">${qpFmt(rec.total)}</div>
+      <div style="font-size:26px;letter-spacing:4px;margin:4px 0 10px">${rec.ans.map(a => qpSpeed(a).e).join("")}</div>
+      <button class="btn ghost" id="qhSee">See your answers</button></div>`;
+    $("qhSee").onclick = () => qpShowResults(t);
   } else { renderGift("qhGift", t); }
   $("qhMain").innerHTML = qpMainNudge();
-  show("quickHome"); window.scrollTo(0, 0);
+  show("quickHome");
+  if(anchor === "board") setTimeout(() => $("board").scrollIntoView({ behavior: "smooth", block: "start" }), 60); else window.scrollTo(0, 0);
+  qpRenderBoard();
 }
+let qpScope = "global", qpWhen = "today", qpTok = 0;
+async function qpRenderBoard(){
+  const el = $("qhBoard"); if(!el) return;
+  if(!isSignedIn()){ el.innerHTML = `<p class="empty">Sign in free with Google and pick a username to get your Quick Pull scores on the board, next to your friends in your leagues.</p><button class="btn" onclick="npSignIn()">Sign in with Google</button>`; return; }
+  if(!window.NP_PROFILE){ el.innerHTML = `<p class="empty">Pick a username to show up on the Quick Pull scoreboard.</p><button class="btn" onclick="npOpenProfile('setup')">Pick a username</button>`; return; }
+  const my = ++qpTok;
+  await qpCloudSync();
+  try { await loadLeagues(); } catch(e) {}
+  if(my !== qpTok) return;
+  if(qpScope !== "global" && !bdLeagues.some(l => l.id === qpScope)) qpScope = "global";
+  const t = todayGame(), y = t - 1;
+  const scopes = [{ id: "global", label: "🌎 Global" }].concat(bdLeagues.map(l => ({ id: l.id, label: l.name })));
+  const whens = [{ id: "today", label: `Today · #${t}` }].concat(y >= 1 ? [{ id: "yday", label: `Yesterday · #${y}` }] : []).concat([{ id: "all", label: "All-time" }]);
+  el.innerHTML = `<div class="seg" role="tablist">${scopes.map(x => `<button class="segb${x.id === qpScope ? " on" : ""}" data-s="${esc(x.id)}">${esc(x.label)}</button>`).join("")}</div>
+    <div class="seg when">${whens.map(w => `<button class="segb${w.id === qpWhen ? " on" : ""}" data-w="${w.id}">${w.label}</button>`).join("")}</div>
+    <div id="qhRows" style="margin-top:12px"><p class="empty">Loading…</p></div>`;
+  el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { qpScope = b.dataset.s; qpRenderBoard(); });
+  el.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { qpWhen = b.dataset.w; qpRenderBoard(); });
+  const lg = bdLeagues.find(l => l.id === qpScope) || null;
+  let rows = [];
+  try {
+    rows = qpWhen === "all"
+      ? await npRpc("qp_board_all", { p_league: lg ? lg.id : null, p_min: lg ? 1 : Math.min(3, Math.max(1, t - QP_OPEN_FROM + 1)) })
+      : await npRpc("qp_board_day", { p_league: lg ? lg.id : null, p_game: qpWhen === "yday" ? y : t });
+  } catch(e) { if(my === qpTok) $("qhRows").innerHTML = `<p class="empty">Couldn't load the scoreboard. Try again in a minute.</p>`; return; }
+  if(my !== qpTok) return;
+  if(!rows.length){ $("qhRows").innerHTML = `<p class="empty">${qpWhen === "all" ? "No one qualifies yet." : "No Quick Pull scores yet. Be the first."}</p>`; return; }
+  const head = qpWhen === "all" ? `<th>#</th><th>Player</th><th class="r">Avg</th><th class="r">Games</th><th class="r">Best</th>` : `<th>#</th><th>Player</th><th class="r">Score</th>`;
+  const body = rows.map(r => `<tr class="${r.is_me ? "me" : ""}"><td class="pos">${r.pos || "–"}</td><td class="nm">${esc(r.username)}${r.is_me ? " <small>you</small>" : ""}</td>` +
+    (qpWhen === "all" ? `<td class="r">${qpFmt(+r.avg)}</td><td class="r">${r.games}</td><td class="r">${qpFmt(+r.best)}</td>`
+                      : `<td class="r">${r.total == null ? "<small>Hasn't played</small>" : qpFmt(+r.total)}</td>`) + `</tr>`).join("");
+  $("qhRows").innerHTML = `<table class="gtable btable"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+window.qpRenderBoard = qpRenderBoard;
 
 // ---------- real addresses (Austin, Dec 25, 2026) ----------
 // The homepage is today's game. Every other screen has its own address, so the back button,
@@ -2784,7 +2864,7 @@ function npRoute(path, push){
   npRouting = !push;
   try {
     const t = todayGame(); let m;
-    if(path === "/quick") openQuick();
+    if(path === "/quick") openQuick(location.hash === "#board" ? "board" : null);
     else if(path === "/archive") renderArchive();
     else if(path === "/stats") openStats();
     else if(path === "/scoreboard") openBoards();
@@ -2796,13 +2876,24 @@ function npRoute(path, push){
 }
 function npGo(href){
   if(href === "#how" || href === "/#how"){ renderStart(); show("start"); const h = $("howTo"); if(h){ h.open = true; setTimeout(() => h.scrollIntoView({ behavior: "smooth", block: "start" }), 30); } return; }
+  if(href === "/quick#board"){ npRouting = false; openQuick("board"); return; }
   npRoute(href, true); window.scrollTo(0, 0);
 }
+function npDrawer(open){
+  const d = $("npDrawer"), sh = $("npShade"); if(!d) return;
+  if(open){ sh.hidden = false; requestAnimationFrame(() => { sh.classList.add("on"); d.classList.add("on"); });
+    const p = location.pathname; d.querySelectorAll("a[data-nav]").forEach(a => a.classList.toggle("cur", a.dataset.nav === p)); }
+  else { sh.classList.remove("on"); d.classList.remove("on"); setTimeout(() => { if(!d.classList.contains("on")) sh.hidden = true; }, 230); }
+  d.setAttribute("aria-hidden", open ? "false" : "true");
+}
+document.addEventListener("click", e => { if(e.target.closest("[data-drawer]")){ e.preventDefault(); npDrawer(true); } });
+$("npShade").onclick = () => npDrawer(false);
+$("npDrawerX").onclick = () => npDrawer(false);
+document.addEventListener("keydown", e => { if(e.key === "Escape") npDrawer(false); });
 document.addEventListener("click", e => {
   const a = e.target.closest("a[data-nav]"); if(!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault(); const nav = $("npNav"); if(nav) nav.open = false; npGo(a.dataset.nav);
+  e.preventDefault(); npDrawer(false); npGo(a.dataset.nav);
 });
-document.addEventListener("click", e => { const nav = $("npNav"); if(nav && nav.open && !e.target.closest("#npNav")) nav.open = false; });
 window.addEventListener("popstate", () => {
   if(npInGame()){ try { history.pushState(null, "", npPathFor(npVisible())); } catch(e) {} return; }
   npRoute(location.pathname, false); window.scrollTo(0, 0);
@@ -3025,6 +3116,7 @@ async function npAuthInit(){
     if(window.NP_USER && typeof window.cloudSync === "function") window.cloudSync();
     if(typeof renderStats === "function" && !document.getElementById("stats").classList.contains("hide")) renderStats();
     if(typeof renderStart === "function" && !document.getElementById("start").classList.contains("hide")) renderStart();
+    if(typeof window.qpRenderBoard === "function" && !document.getElementById("quickHome").classList.contains("hide")) window.qpRenderBoard();
   });
 }
 (async () => {
