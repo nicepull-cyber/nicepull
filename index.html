@@ -698,6 +698,18 @@
   .qpgrid .p{font:700 11px 'Orbitron',sans-serif;color:var(--dim)}
   .qplegend{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim);margin-top:10px}
   @media (prefers-reduced-motion:reduce){.gift .gbox,.gift .glid,.gift .gcard{animation:none!important}.gift.open .gcard{transform:translateY(-76px);opacity:1}.gift.open .glid{opacity:0}.gspark{display:none}}
+  /* site menu + Quick Pull landing (Austin, Dec 25) */
+  .npnav{position:absolute;left:0;top:0;z-index:6}
+  .npnav summary{list-style:none;cursor:pointer;padding:7px 14px;border:1px solid rgba(255,255,255,.18);border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--chalk);background:rgba(0,0,0,.35)}
+  .npnav summary::-webkit-details-marker{display:none}
+  .npnav[open] summary{border-color:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 45%,transparent)}
+  .npnav nav{position:absolute;left:0;top:42px;min-width:210px;display:flex;flex-direction:column;padding:8px;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:14px;background:rgba(8,8,16,.97);box-shadow:0 12px 30px rgba(0,0,0,.6)}
+  .npnav nav a{padding:11px 12px;border-radius:10px;color:var(--chalk);text-decoration:none;font-weight:700;font-size:15px}
+  .npnav nav a:hover,.npnav nav a:focus{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+  .qphero{display:block;text-align:center;font-size:44px;margin-top:22px}
+  .qplock{text-align:center;margin-top:14px;opacity:.92}
+  .qplock .qplogo{font-size:26px;margin:6px 0 4px}
+  .tile.lock{opacity:.4}
 </style>
 </head>
 <body>
@@ -717,6 +729,15 @@
     <button class="btn hide" id="qpNext">Next question</button>
   </section>
 
+  <!-- QUICK PULL landing: nicepull.io/quick -->
+  <section id="quickHome" class="hide">
+    <div class="top"><a class="btn ghost" href="/" data-nav="/" style="width:auto;margin:0;padding:8px 14px">‹ Nice Pull</a><span>Bonus game</span></div>
+    <h1 class="qplogo qphero">Quick<svg class="qpbolt" viewBox="0 0 24 40" aria-hidden="true"><path d="M15 1 L3 22 H11 L8 39 L21 15 H13 Z"/></svg>Pull</h1>
+    <p class="tag" style="margin-top:10px">Today's five-question sports trivia sprint. Tap 1 of 4, 15 seconds each. The faster you answer, the more you score.</p>
+    <div id="qhGift"></div>
+    <div id="qhMain"></div>
+  </section>
+
   <section id="bonusRes" class="hide">
     <div class="top"><button class="btn ghost" id="qpBack" style="width:auto;margin:0;padding:8px 14px">‹ Back</button><span id="qpResLabel">Quick Pull</span></div>
     <div class="card" style="margin-top:16px;text-align:center">
@@ -727,6 +748,7 @@
       <div class="qplegend">⚡ under 3.75s · 🏃 under 7.5s · 🚶 under 11.25s · 🐢 under 15s · ❌ miss</div>
     </div>
     <div class="card" id="qpBreak"></div>
+    <div id="qpMain"></div>
     <div class="sharerow"><button class="btn" id="qpCopy">Copy results</button><button class="btn ghost" id="qpSend">Share ↗</button></div>
     <textarea id="qpShareText" rows="5" class="hide" readonly></textarea>
     <button class="btn ghost" id="qpMenu">Back to menu</button>
@@ -734,6 +756,18 @@
 
   <!-- START -->
   <section id="start">
+    <details class="npnav" id="npNav"><summary aria-label="Menu">☰ Menu</summary>
+      <nav>
+        <a href="/" data-nav="/">🏠 Today's game</a>
+        <a href="/quick" data-nav="/quick">⚡ Quick Pull</a>
+        <a href="/scoreboard" data-nav="/scoreboard">🏆 Scoreboard</a>
+        <a href="/stats" data-nav="/stats">📊 Your stats</a>
+        <a href="/archive" data-nav="/archive">🗂️ Your games</a>
+        <a href="/#how" data-nav="#how">📖 How to play</a>
+        <a href="/about">About</a>
+        <a href="/blog">Blog</a>
+      </nav>
+    </details>
     <div id="acct"></div>
     
     <h1 class="logo"><b>Nice</b><br><span>Pull</span></h1>
@@ -744,7 +778,7 @@
     <div style="display:flex;flex-direction:column;gap:6px" id="gameBtns"></div>
     <div id="giftStart"></div>
     <div id="inviteCard"></div>
-    <details class="card fold">
+    <details class="card fold" id="howTo">
       <summary class="label"><h2 class="sh">How it works</h2><i class="tog" aria-hidden="true"></i></summary>
       <ul class="rules">
         <li>You get 30 seconds to name one player who fits the prompt (45 seconds when you spin the team wheels).</li>
@@ -777,7 +811,7 @@
 
   <!-- ARCHIVE -->
   <section id="archive" class="hide">
-    <div class="top"><button class="btn ghost" id="archBack" style="width:auto;margin:0;padding:8px 14px">‹ Back</button><span>All games</span></div>
+    <div class="top"><button class="btn ghost" id="archBack" style="width:auto;margin:0;padding:8px 14px">‹ Back</button><span>Your games</span></div>
     <p class="sub" id="archInfo" style="margin-top:12px"></p>
     <div class="archgrid" id="archGrid"></div>
   </section>
@@ -1145,7 +1179,7 @@ function npFreshen(){ try { if(!PREVIEW && npStale() && !npMidGame()){ location.
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") npFreshen(); });
 window.addEventListener("pageshow", e => { if(e.persisted) npFreshen(); });
 window.addEventListener("focus", () => npFreshen());
-const show = id => ["start","archive","play","reveal","results","stats","boards","bonus","bonusRes"].forEach(s => $(s).classList.toggle("hide", s!==id));
+const show = id => { ["start","archive","play","reveal","results","stats","boards","bonus","bonusRes","quickHome"].forEach(s => $(s).classList.toggle("hide", s!==id)); if(typeof npSync === "function") npSync(id); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 $("ladder").innerHTML = TIERS.filter(t => !t.retired).reverse().concat([BUM]).map(t =>
@@ -1171,6 +1205,7 @@ const loadScores = () => {
 // Branch previews (teams.nicepull.pages.dev?g=18): play any game early, and save nothing anywhere.
 const PREVIEW = /\.nicepull\.pages\.dev$/.test(location.hostname) && location.hostname !== "nicepull.pages.dev";
 const saveScore = (n, rec) => { if(PREVIEW) return; rec.at = rec.at || Date.now(); let isNew = false; try { const s = loadScores(); if(!s[n]) { s[n] = rec; isNew = true; } localStorage.setItem(STORE, JSON.stringify(s)); } catch(e) {} if(isNew) { cloudPush(n, rec); window.NP_FINISH = logFinish(n, rec); } };
+const npSrc = () => { try { const v = sessionStorage.getItem("np-src"); return /^[a-z]{1,8}$/.test(v || "") ? v : null; } catch(e) { return null; } };
 const labelFor = n => n === 0 ? "Bonus game" : `Game #${n}`;
 const shortLabel = n => n === 0 ? "Bonus" : `#${n}`;
 // the members' extra game: launch day's bonus game (0), then yesterday's game every day after
@@ -1220,7 +1255,7 @@ function renderStart(){
   $("boardsBtn").onclick = () => openBoards();
   clearInterval(cdTimer); tick(); cdTimer = setInterval(tick, 30000);
   // deferred: renderStart can run while the game code is still loading, before Quick Pull's helpers exist
-  setTimeout(() => { try { if(rec) renderGift("giftStart", t); else if($("giftStart")) $("giftStart").innerHTML = ""; } catch(e) {} }, 0);
+  setTimeout(() => { try { if(rec) renderGift("giftStart", t); else if($("giftStart")) $("giftStart").innerHTML = qpSet(t) ? qpLockCard() : ""; } catch(e) {} }, 0);
 }
 function showSaved(n){
   const rec = loadScores()[n];
@@ -1231,17 +1266,23 @@ function showSaved(n){
 }
 function renderArchive(){
   const sc = loadScores(), t = todayGame();
-  const played = Object.keys(sc).length;
-  $("archInfo").textContent = `${played} of ${N_GAMES} played. Tap any game to play it.`;
+  if(t === null){ renderStart(); show("start"); return; }
+  const played = Object.keys(sc).filter(k => +k >= 1 && +k <= t).length;
+  $("archInfo").innerHTML = `${played} of ${t} games played. Tap a game you played to see your results.` +
+    (isSignedIn() ? "" : `<br>Sign in free to play yesterday's game.`);
   let html = "";
-  for(let i=1;i<=N_GAMES;i++){
-    const s = sc[i];
-    html += `<button class="tile${s?" done":""}${i===t?" today":""}" data-n="${i}"><b>${i}</b><small>${s ? s.total : (i===t ? "today" : "")}</small></button>`;
+  for(let i = t; i >= 1; i--){
+    const s = sc[i], open = s || i === t || i === t - 1;
+    html += `<button class="tile${s ? " done" : ""}${i === t ? " today" : ""}${open ? "" : " lock"}" data-n="${i}"><b>${i}</b><small>${s ? s.total : (i === t ? "today" : (i === t - 1 ? "yesterday" : "🔒"))}</small></button>`;
   }
   $("archGrid").innerHTML = html;
   show("archive");
 }
-$("archGrid").onclick = e => { const b = e.target.closest(".tile"); if(b) playGame(+b.dataset.n); };
+$("archGrid").onclick = e => { const b = e.target.closest(".tile"); if(!b) return; const n = +b.dataset.n, t = todayGame();
+  if(showSaved(n)) return;
+  if(n === t){ if(npFreshen()) return; playGame(t); return; }
+  if(n === t - 1){ if(!isSignedIn()){ $("archInfo").innerHTML = extraMsg(n); return; } playGame(n); return; }
+  $("archInfo").innerHTML = "Older games you didn't play aren't open yet. You can play today's game and yesterday's (free with sign-in)."; };
 $("archBack").onclick = () => { renderStart(); show("start"); };
 $("playBtn").onclick = () => { if(npFreshen()) return; if(PREVIEW){ const g = +new URLSearchParams(location.search).get("g"); if(g){ playGame(g); return; } } const t = todayGame(); if(t === null) return; if(!showSaved(t)) playGame(t); };
 renderStart();
@@ -1945,7 +1986,7 @@ function showResults(){
       : `Saved on this device only. <a href="#" onclick="npSignIn();return false" style="color:var(--cyan)">Sign in</a> to keep it.`}</small>`;
   // link sits mid-message: iMessage only builds a big preview card when a link ends (or is) the message
   renderSignNudge(total, streak);
-  $("shareText").value = `Nice Pull · ${gameLabel}\nnicepull.io\n${grid}\n${total} pts` + (streak >= 2 ? `\n🔥 ${streak}-day streak` : "");
+  $("shareText").value = `Nice Pull · ${gameLabel}\nnicepull.io/?s=sh\n${grid}\n${total} pts` + (streak >= 2 ? `\n🔥 ${streak}-day streak` : "");
   $("shareText").classList.add("hide");
   $("shareBtn").textContent = "Copy results"; $("sendBtn").textContent = "Share ↗";
   renderCrowd(gameNo, total);
@@ -2111,7 +2152,7 @@ async function logFinish(n, rec){
     const before = Object.entries(loadScores()).filter(([k, r]) => +k !== +n && r && r.at).map(([, r]) => r.at);
     const last = before.length ? Math.max(...before) : null;
     await sb().from("finishes").insert({
-      game_no: +n, total: rec.total, rank: rec.rank, signed_in: isSignedIn(),
+      game_no: +n, total: rec.total, rank: rec.rank, signed_in: isSignedIn(), src: npSrc(),
       results: rec.results.map(r => ({ q: r.q, s: r.s, name: r.name || null, t: r.t, pts: r.pts, m: r.m || 1, timeout: !!r.timeout, misses: r.misses || 0 })),
       prior_games: before.length,
       days_since_last: last ? Math.max(0, Math.round((Date.now() - last) / 86400000)) : null
@@ -2663,7 +2704,7 @@ function qpFinish(){
   const n = QP.n, rec = qpGet(n), first = !rec.done;
   rec.done = true; rec.total = qpSum(rec.ans); rec.at = rec.at || Date.now(); qpPut(n, rec);
   if(first && !PREVIEW && sb()){
-    try { sb().from("bonus_finishes").insert({ game_no: +n, total: rec.total, signed_in: isSignedIn(),
+    try { sb().from("bonus_finishes").insert({ game_no: +n, total: rec.total, signed_in: isSignedIn(), src: npSrc(),
       results: rec.ans.map(a => ({ok: a.ok, t: a.t, pts: a.pts, pick: a.pick, timeout: !!a.timeout})) }).then(() => {}, () => {}); } catch(e) {}
   }
   qpShowResults(n);
@@ -2678,9 +2719,10 @@ function qpShowResults(n){
   $("qpBreak").innerHTML = `<div class="label" style="margin-bottom:6px">Your answers</div>` + set.q.map((q, k) => { const a = rec.ans[k] || {ok:false, pts:0, pick:-1, timeout:true};
     return `<div class="qprow"><div><b>${esc(q.q)}</b><small>${a.ok ? `${esc(q.o[q.a])} · ${a.t.toFixed(2)}s` : `${a.timeout ? "Time's up" : "You said " + esc(q.o[a.pick])} · answer: ${esc(q.o[q.a])}`}</small></div>
       <div class="r">${qpSpeed(a).e} ${a.ok ? qpFmt(a.pts) : "0"}</div></div>`; }).join("");
-  $("qpShareText").value = `Nice Pull · Quick Pull 🎁 #${n}\nnicepull.io\n${grid}\n${qpFmt(rec.total)} / 750`;
+  $("qpShareText").value = `Nice Pull · Quick Pull 🎁 #${n}\nnicepull.io/quick?s=qs\n${grid}\n${qpFmt(rec.total)} / 750`;
   $("qpShareText").classList.add("hide");
   $("qpCopy").textContent = "Copy results"; $("qpSend").textContent = "Share ↗";
+  $("qpMain").innerHTML = qpMainNudge();
   show("bonusRes"); window.scrollTo(0, 0);
 }
 $("qpCopy").onclick = async () => {
@@ -2695,6 +2737,84 @@ $("qpSend").onclick = async () => {
 };
 $("qpBack").onclick = () => { if(!showSaved(QP ? QP.n : todayGame())){ renderStart(); show("start"); } window.scrollTo(0, 0); };
 $("qpMenu").onclick = () => { renderStart(); show("start"); window.scrollTo(0, 0); };
+
+const QP_LOGO = `Quick<svg class="qpbolt" viewBox="0 0 24 40" aria-hidden="true"><path d="M15 1 L3 22 H11 L8 39 L21 15 H13 Z"/></svg>Pull`;
+function qpLockCard(){
+  return `<a class="card qplock" href="/quick" data-nav="/quick" style="display:block;text-decoration:none;color:inherit"><div class="label">🎁 Bonus game</div>
+    <div class="qplogo">${QP_LOGO}</div><div class="sub" style="margin:0">🔒 Unlocks when you finish today's game.</div></a>`;
+}
+// after Quick Pull (and on its landing page): point anyone who hasn't played today's main game at it
+function qpMainNudge(){
+  const t = todayGame(); if(t === null) return "";
+  const rec = loadScores()[t];
+  if(rec) return "";
+  return `<div class="card" style="text-align:center;border-color:var(--accent)"><div class="label">Today's main game</div>
+    <h3 style="margin:6px 0 4px">Nice Pull #${t} is waiting</h3><p class="sub" style="margin:0 0 4px">Five prompts. Name a guy who fits. The deeper the pull, the bigger the points.</p>
+    <a class="btn" href="/" data-nav="/" style="display:block;text-decoration:none;text-align:center">Play today's Nice Pull</a></div>`;
+}
+function openQuick(){
+  const t = todayGame();
+  if(t !== null && qpGet(t) && qpGet(t).done){ qpShowResults(t); return; }
+  if(t === null || !qpSet(t)){
+    $("qhGift").innerHTML = `<div class="card" style="text-align:center"><p class="sub" style="margin:0">No Quick Pull today. Check back tomorrow.</p></div>`;
+  } else { renderGift("qhGift", t); }
+  $("qhMain").innerHTML = qpMainNudge();
+  show("quickHome"); window.scrollTo(0, 0);
+}
+
+// ---------- real addresses (Austin, Dec 25, 2026) ----------
+// The homepage is today's game. Every other screen has its own address, so the back button,
+// shared links and analytics all work: /quick, /archive, /game/N, /scoreboard, /stats.
+// Cloudflare serves index.html at those paths (_redirects; /quick via functions/quick.js for its own title).
+let npRouting = false;
+const NP_PATH = { start: "/", archive: "/archive", stats: "/stats", boards: "/scoreboard", bonus: "/quick", bonusRes: "/quick", quickHome: "/quick" };
+function npPathFor(id){
+  if(id === "play" || id === "reveal" || id === "results") return gameNo && gameNo !== todayGame() ? `/game/${gameNo}` : "/";
+  return NP_PATH[id];
+}
+function npSync(id){
+  if(npRouting || PREVIEW) return;
+  const p = npPathFor(id); if(!p || location.pathname === p) return;
+  try { history.pushState({ np: id }, "", p + (p === "/" && location.hash === "#how" ? "#how" : "")); } catch(e) {}
+}
+const npVisible = () => ["start","archive","play","reveal","results","stats","boards","bonus","bonusRes","quickHome"].find(s => !$(s).classList.contains("hide"));
+// mid-question (main game clock or Quick Pull clock running): the back button stays put
+const npInGame = () => { const v = npVisible(); return (v === "play" && !locked) || (v === "bonus" && QP && !QP.locked); };
+function npRoute(path, push){
+  npRouting = !push;
+  try {
+    const t = todayGame(); let m;
+    if(path === "/quick") openQuick();
+    else if(path === "/archive") renderArchive();
+    else if(path === "/stats") openStats();
+    else if(path === "/scoreboard") openBoards();
+    else if((m = path.match(/^\/game\/(\d+)\/?$/))){ const n = +m[1];
+      if(n === t || !showSaved(n)){ if(n === t){ renderStart(); show("start"); } else renderArchive(); } }
+    else { renderStart(); show("start"); }
+  } finally { npRouting = false; }
+  if(!push){ const p = npPathFor(npVisible()); if(p && p !== location.pathname && !PREVIEW) history.replaceState(null, "", p + location.search); }
+}
+function npGo(href){
+  if(href === "#how" || href === "/#how"){ renderStart(); show("start"); const h = $("howTo"); if(h){ h.open = true; setTimeout(() => h.scrollIntoView({ behavior: "smooth", block: "start" }), 30); } return; }
+  npRoute(href, true); window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-nav]"); if(!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault(); const nav = $("npNav"); if(nav) nav.open = false; npGo(a.dataset.nav);
+});
+document.addEventListener("click", e => { const nav = $("npNav"); if(nav && nav.open && !e.target.closest("#npNav")) nav.open = false; });
+window.addEventListener("popstate", () => {
+  if(npInGame()){ try { history.pushState(null, "", npPathFor(npVisible())); } catch(e) {} return; }
+  npRoute(location.pathname, false); window.scrollTo(0, 0);
+});
+// landing: open the screen for this address (a shared ?s= tag is kept for this visit, then tidied out of the address bar)
+(() => {
+  const q = new URLSearchParams(location.search), tag = (q.get("s") || "").toLowerCase();
+  if(/^[a-z]{1,8}$/.test(tag)){ try { sessionStorage.setItem("np-src", tag); } catch(e) {} q.delete("s");
+    const qs = q.toString(); history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); }
+  if(location.pathname !== "/" && location.pathname !== "/index.html") npRoute(location.pathname, false);
+  else if(location.hash === "#how") npGo("#how");
+})();
 // preview: /?g=30 plays a game; /?bonus=30 shows that game's gift on the menu right away
 if(PREVIEW){ const b = +new URLSearchParams(location.search).get("bonus"); if(b && qpSet(b)) setTimeout(() => renderGift("giftStart", b), 50); }
 </script>
@@ -2910,7 +3030,7 @@ async function npAuthInit(){
 (async () => {
   await npAuthInit();
   try {
-    const d = await (await fetch("data.json")).json();
+    const d = await (await fetch("/data.json")).json();
     window.NAMES = d.names; window.BANK = d.bank; window.META = d.meta || {}; window.SCHED = d.schedule; window.BONUS = d.bonus || {};
     const sc = document.createElement("script");
     sc.textContent = document.getElementById("gamecode").textContent;
