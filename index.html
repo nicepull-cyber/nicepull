@@ -2734,6 +2734,9 @@ async function npSignIn(){
   const msg = npEl("npSignMsg"), box = npEl("npGBtn");
   msg.textContent = ""; box.innerHTML = '<span class="hint" style="font-size:13px">Loading Google…</span>';
   npEl("npSignModal").classList.remove("hide");
+  // Google's one-tap button only works on origins registered with Google (nicepull.io). Anywhere else
+  // (www., test links on pages.dev) it fails with origin_mismatch, so use the redirect sign-in there.
+  if(location.hostname !== "nicepull.io"){ npCloseSignIn(); npSignInRedirect(); return; }
   try { await npLoadGis(); } catch(e) { npSignInRedirect(); return; }
   try {
     const [raw, hashed] = await npNonce();
