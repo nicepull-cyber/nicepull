@@ -1219,7 +1219,8 @@ function renderStart(){
   $("gameBtns").insertAdjacentHTML("beforeend", `<button class="btn ghost" id="boardsBtn" style="margin-top:6px">Scoreboard 🏆${isSignedIn() ? "" : " 🔒"}</button>`);
   $("boardsBtn").onclick = () => openBoards();
   clearInterval(cdTimer); tick(); cdTimer = setInterval(tick, 30000);
-  if(typeof renderGift === "function"){ if(rec) renderGift("giftStart", t); else if($("giftStart")) $("giftStart").innerHTML = ""; }
+  // deferred: renderStart can run while the game code is still loading, before Quick Pull's helpers exist
+  setTimeout(() => { try { if(rec) renderGift("giftStart", t); else if($("giftStart")) $("giftStart").innerHTML = ""; } catch(e) {} }, 0);
 }
 function showSaved(n){
   const rec = loadScores()[n];
@@ -1948,7 +1949,7 @@ function showResults(){
   $("shareText").classList.add("hide");
   $("shareBtn").textContent = "Copy results"; $("sendBtn").textContent = "Share ↗";
   renderCrowd(gameNo, total);
-  renderGift("giftRes", gameNo);
+  setTimeout(() => { try { renderGift("giftRes", gameNo); } catch(e) {} }, 0);
   const y = todayGame() - 1, showY = gameNo === todayGame() && y >= 0;
   $("yResBtn").classList.toggle("hide", !showY); $("yResMsg").classList.add("hide");
   $("boardsResBtn").textContent = "Scoreboard 🏆" + (isSignedIn() ? "" : " 🔒");
