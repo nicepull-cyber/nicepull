@@ -638,6 +638,12 @@
 
 <style id="quickpull">
   /* ---------- QUICK PULL: tap-one-of-four bonus game with a decaying clock (Austin, Dec 25, 2026) ---------- */
+  .qplogo{display:inline-flex;align-items:center;gap:.06em;white-space:nowrap}
+  .qpbolt{height:1.5em;width:.9em;margin:-.25em -.06em;overflow:visible;fill:#ffc93a;stroke:#fff6c8;stroke-width:1.2;stroke-linejoin:round;
+    filter:drop-shadow(0 0 4px #ffc93a) drop-shadow(0 0 12px #ff8a1f);transform:skewX(-10deg) rotate(8deg);animation:qpZap 3.2s infinite}
+  @keyframes qpZap{0%,86%,100%{opacity:1}88%{opacity:.35}90%{opacity:1}92%{opacity:.5}94%{opacity:1;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 22px #ffc93a)}}
+  .qplogo.sm{font:italic 700 22px 'Chakra Petch',sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 0 10px var(--pink,#ff1f8e);letter-spacing:.01em}
+  @media (prefers-reduced-motion:reduce){.qpbolt{animation:none}}
   .gift{margin-top:16px;text-align:center}
   .gstage{position:relative;height:350px;margin:0 auto;max-width:360px}
   .gbox,.glid{position:absolute;left:50%;width:190px;margin-left:-95px;overflow:visible}
@@ -714,7 +720,7 @@
   <section id="bonusRes" class="hide">
     <div class="top"><button class="btn ghost" id="qpBack" style="width:auto;margin:0;padding:8px 14px">‹ Back</button><span id="qpResLabel">Quick Pull</span></div>
     <div class="card" style="margin-top:16px;text-align:center">
-      <div class="label">🎁 Quick Pull</div>
+      <div class="label">🎁 Bonus game</div><div class="qplogo sm" style="margin-top:8px">Quick<svg class="qpbolt" viewBox="0 0 24 40" aria-hidden="true"><path d="M15 1 L3 22 H11 L8 39 L21 15 H13 Z"/></svg>Pull</div>
       <div class="qppts" id="qpTotal" style="margin-top:12px">0</div>
       <div class="sub" style="margin-top:6px">out of 750</div>
       <div class="qpgrid" id="qpGrid"></div>
@@ -2566,7 +2572,7 @@ function renderGift(slot, n){
   const rec = qpGet(n), done = rec && rec.done;
   const RIB = "#ffc93a", BOX = "#ff1f8e";
   el.innerHTML = `<div class="gift" id="${slot}G"><div class="gstage">
-    <div class="gcard"><div class="gk">🎁 Bonus game</div><div class="gt">Quick Pull</div>
+    <div class="gcard"><div class="gk">🎁 Bonus game</div><div class="gt"><span class="qplogo">Quick<svg class="qpbolt" viewBox="0 0 24 40" aria-hidden="true"><path d="M15 1 L3 22 H11 L8 39 L21 15 H13 Z"/></svg>Pull</span></div>
       <div class="gs">${done ? `You scored <b style="color:#fff">${qpFmt(rec.total)}</b> of 750 ${rec.ans.map(a => qpSpeed(a).e).join("")}` : "5 questions. Tap 1 of 4.<br>15 seconds each. Faster = more points."}</div>
       <button class="btn" data-qp="${n}">${done ? "See your Quick Pull" : (rec && rec.ans && rec.ans.length ? "Keep going" : "Open it")}</button></div>
     <svg class="gbox" viewBox="0 0 190 120" aria-hidden="true"><defs><linearGradient id="${slot}gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BOX}"/><stop offset="1" stop-color="#7a0b48"/></linearGradient></defs>
