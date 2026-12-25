@@ -715,43 +715,34 @@
   .npdrawer nav a:hover,.npdrawer nav a:focus,.npdrawer nav a.cur{background:color-mix(in srgb,var(--accent) 18%,transparent)}
   @media (prefers-reduced-motion:reduce){.npdrawer,.npshade{transition:none}}
   .qpyou{text-align:center}
-  /* Quick Pull score reveal: lightning strike */
+  /* Quick Pull score reveal: one thundercloud, one strike */
   .qpstorm{position:fixed;inset:0;z-index:60;pointer-events:none}
-  .qpstorm .qpsky{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,rgba(30,20,60,.55),rgba(0,0,8,.82) 60%);opacity:0;transition:opacity .45s ease-in}
-  .qpstorm.on .qpsky{opacity:1;animation:qpSkyFlick .95s steps(1) both}
-  @keyframes qpSkyFlick{0%,24%{filter:none}25%{filter:brightness(1.8)}28%,49%{filter:none}50%{filter:brightness(2.2)}53%,73%{filter:none}74%{filter:brightness(2.6)}77%{filter:none}}
-  .qpcharge{position:absolute;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;
-    background:radial-gradient(circle,rgba(255,246,200,.9),rgba(255,201,58,.45) 30%,rgba(255,138,31,.12) 55%,transparent 70%);transform:scale(.15);opacity:0}
-  .qpstorm.on .qpcharge{animation:qpCharge .95s cubic-bezier(.6,0,1,1) forwards}
-  @keyframes qpCharge{0%{transform:scale(.15);opacity:0}30%{opacity:.35}100%{transform:scale(1);opacity:.95}}
-  .qpstorm.hit .qpcharge{animation:none;transform:scale(1.6);opacity:0;transition:transform .25s,opacity .35s}
-  .qpzap{position:absolute}
-  .qpzap svg{width:100%;height:100%;overflow:visible;fill:#ffc93a;stroke:#fff6c8;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 6px #ffc93a) drop-shadow(0 0 16px #ff8a1f)}
+  .qpcloud{position:absolute;overflow:visible;transform-origin:50% 70%;transform:scale(.15);opacity:0}
+  .qpcloud .glow{opacity:0}
+  .qpstorm.on .qpcloud{animation:qpCloud .96s cubic-bezier(.3,0,.6,1) forwards}
+  @keyframes qpCloud{0%{transform:scale(.15) translateY(14px);opacity:0;filter:brightness(1.5)}
+    15%{opacity:1}55%{transform:scale(.8) translate(-2px,0)}62%{transform:scale(.84) translate(2px,-1px)}
+    70%{transform:scale(.9) translate(-3px,1px)}78%{transform:scale(.95) translate(3px,0)}86%{transform:scale(.98) translate(-3px,-1px)}
+    100%{transform:scale(1) translate(0,0);opacity:1;filter:brightness(.85)}}
+  .qpstorm.lit .qpcloud .glow{opacity:.9}
+  .qpstorm.hit .qpcloud .glow{opacity:1}
+  .qpstorm.hit .qpcloud{animation:none;transform:scale(1.04);opacity:1;filter:brightness(1.25)}
+  .qpstorm.out .qpcloud{transform:scale(1.25) translateY(-16px);opacity:0;filter:brightness(1) blur(3px);transition:transform .45s ease-out,opacity .45s ease-out,filter .45s}
+  .qpstorm.out .qpcloud .glow{opacity:0;transition:opacity .2s}
   .qpbig{position:absolute;inset:0;overflow:visible;opacity:0;clip-path:inset(0 0 100% 0)}
-  .qpbig .b{fill:#ffc93a;stroke:#fff6c8;stroke-width:1.1;stroke-linejoin:round;filter:drop-shadow(0 0 10px #ffc93a) drop-shadow(0 0 34px #ff8a1f)}
+  .qpbig .b{fill:#ffc93a;stroke:#fff6c8;stroke-width:1.1;stroke-linejoin:round;filter:drop-shadow(0 0 8px #ffc93a) drop-shadow(0 0 26px #ff8a1f)}
   .qpbig .c{fill:#fff}
-  .qpstorm.hit .qpbig{opacity:1;animation:qpDrop .08s linear forwards}
+  .qpstorm.hit .qpbig{opacity:1;animation:qpDrop .07s linear forwards}
   @keyframes qpDrop{to{clip-path:inset(0 0 0 0)}}
-  .qpstorm.flick .qpbig{opacity:.25}
-  .qpstorm.out .qpbig{opacity:0;transition:opacity .4s}
-  .qpstorm.out .qpsky{opacity:0;transition:opacity .45s}
+  .qpstorm.out .qpbig{opacity:0;transition:opacity .3s}
   .qpflash{position:absolute;inset:0;background:#fff;opacity:0}
-  .qpstorm.hit .qpflash{animation:qpFlash .22s ease-out forwards}
-  @keyframes qpFlash{0%{opacity:1}20%{opacity:.35}35%{opacity:.8}100%{opacity:0}}
-  .qpring{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:5px solid #fff6c8;box-shadow:0 0 22px #ffc93a,inset 0 0 14px #ffc93a;opacity:0}
-  .qpstorm.hit .qpring{animation:qpRing .45s ease-out forwards}
-  @keyframes qpRing{0%{transform:scale(.3);opacity:1}100%{transform:scale(7);opacity:0;border-width:1px}}
-  .qpspark{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:2px;animation:qpSpark .6s cubic-bezier(.1,.7,.3,1) forwards}
-  @keyframes qpSpark{0%{transform:translate(0,0) scale(1.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+  .qpstorm.hit .qpflash{animation:qpFlash .18s ease-out forwards}
+  @keyframes qpFlash{0%{opacity:.6}100%{opacity:0}}
   .qppts.qpwait{opacity:0}
   .qppts.qppunch{animation:qpPunch .42s cubic-bezier(.2,1.6,.4,1) both}
-  @keyframes qpPunch{0%{transform:scale(2.4);color:#fff;text-shadow:0 0 30px #fff,0 0 60px #ffc93a;opacity:0}20%{opacity:1}100%{transform:scale(1);color:var(--sun,#ffb21f)}}
-  .qprumble{animation:qpRumble .09s infinite}
-  .qprumble2{animation:qpRumble2 .07s infinite}
+  @keyframes qpPunch{0%{transform:scale(1.9);color:#fff;text-shadow:0 0 18px #fff,0 0 36px #ffc93a;opacity:0}18%{opacity:1}100%{transform:scale(1);color:var(--sun,#ffb21f)}}
   .qpshake{animation:qpShake .34s cubic-bezier(.36,.07,.19,.97) both}
-  @keyframes qpRumble{0%,100%{transform:translate(0,0)}25%{transform:translate(-1px,1px)}50%{transform:translate(1px,0)}75%{transform:translate(0,-1px)}}
-  @keyframes qpRumble2{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,-2px)}}
-  @keyframes qpShake{10%{transform:translate(-14px,6px) rotate(-1.5deg)}20%{transform:translate(12px,-8px) rotate(1.2deg)}35%{transform:translate(-10px,4px)}50%{transform:translate(8px,-3px)}65%{transform:translate(-5px,2px)}80%{transform:translate(3px,-1px)}100%{transform:none}}
+  @keyframes qpShake{12%{transform:translate(-9px,5px) rotate(-1deg)}26%{transform:translate(8px,-5px) rotate(.8deg)}42%{transform:translate(-5px,3px)}60%{transform:translate(3px,-2px)}80%{transform:translate(-1px,1px)}100%{transform:none}}
   .qpyou .qppts{margin-top:6px}
   .qphero{display:block;text-align:center;font-size:44px;margin-top:22px}
   .qplock{text-align:center;margin-top:14px;opacity:.92}
@@ -2796,61 +2787,51 @@ $("qpSend").onclick = async () => {
 $("qpBack").onclick = () => { openQuick(); };
 $("qpMenu").onclick = () => { renderStart(); show("start"); window.scrollTo(0, 0); };
 
-// ---------- Quick Pull score reveal: a cartoon lightning strike (Austin, Dec 25) ----------
-// ~0.95 s of buildup (sky darkens, the card rumbles, little zaps crackle and a charge glows where the score
-// will land), then the bolt slams down in 80 ms: white flash, hard shake, shockwave, sparks, and the score
-// punches in out of the impact. Whole thing about 1.7 s. Tap to skip. Nothing animates with reduced motion.
+// ---------- Quick Pull score reveal: one thundercloud, one strike (Austin, Dec 25) ----------
+// A cartoon thundercloud grows over the score for about a second, rumbling and darkening, flickers once
+// inside, then one bolt (the logo's) drops from it onto the score: a quick flash and shake, and the score
+// punches in. The cloud then breaks up. About 1.6 s. Tap to skip. Nothing animates with reduced motion.
 function qpStrike(el){
   if(!el) return;
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const card = el.closest(".card"), box = el.getBoundingClientRect();
-  const cx = box.left + box.width / 2, cy = box.top + box.height / 2, W = innerWidth, H = innerHeight;
+  const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+  const cw = Math.min(180, innerWidth * .48), ch = cw * .55;            // cloud size
+  const cTop = Math.max(-14, cy - 125 - ch), cBot = cTop + ch * .82;     // cloud floats well above the score, leaving room for the bolt
+  const LB = "M15 1 L3 22 H11 L8 39 L21 15 H13 Z", k = Math.max(2.8, (cy - (cTop + ch * .5)) / 39), kx = k * 1.35;
   el.classList.add("qpwait");
   const fx = document.createElement("div"); fx.className = "qpstorm"; fx.setAttribute("aria-hidden", "true");
-  // the logo's own bolt, blown up so it comes down from above the screen and its tip lands on the score
-  const LB = "M15 1 L3 22 H11 L8 39 L21 15 H13 Z", k = Math.max(4.2, (cy + 60) / 39);
-  const gT = `translate(${(cx - 8 * k).toFixed(1)} ${(cy - 39 * k).toFixed(1)}) scale(${k.toFixed(2)}) skewX(-8)`;
-  fx.innerHTML = `<div class="qpsky"></div><div class="qpcharge" style="left:${cx}px;top:${cy}px"></div>
-    <svg class="qpbig" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><g transform="${gT}"><path class="b" d="${LB}"/>
+  fx.innerHTML = `
+    <svg class="qpbig" width="${innerWidth}" height="${innerHeight}" viewBox="0 0 ${innerWidth} ${innerHeight}">
+      <g transform="translate(${(cx - 8 * kx).toFixed(1)} ${(cy - 39 * k).toFixed(1)}) scale(${kx.toFixed(2)} ${k.toFixed(2)}) skewX(-6)"><path class="b" d="${LB}"/>
       <path class="c" d="${LB}" transform="translate(12 20) scale(.42) translate(-12 -20)"/></g></svg>
-    <div class="qpflash"></div><div class="qpring" style="left:${cx}px;top:${cy}px"></div>`;
+    <svg class="qpcloud" style="left:${cx - cw / 2}px;top:${cTop}px;width:${cw}px;height:${ch}px" viewBox="0 0 200 110">
+      <defs><radialGradient id="qpcg" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#5a6385"/><stop offset=".6" stop-color="#2e3350"/><stop offset="1" stop-color="#191c2e"/></radialGradient>
+        <radialGradient id="qpcl" cx="50%" cy="75%" r="55%"><stop offset="0" stop-color="#fff6c8"/><stop offset=".4" stop-color="#ffc93a"/><stop offset="1" stop-color="#ffc93a" stop-opacity="0"/></radialGradient></defs>
+      <g class="puffs"><path d="M38 92 C14 92 6 70 22 60 C14 38 40 26 56 38 C62 14 96 8 108 30 C120 12 154 18 156 42 C184 40 196 66 178 80 C186 96 164 100 152 92 Z" fill="url(#qpcg)" stroke="#8b93b8" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M56 40 C66 26 88 24 98 36 M112 32 C122 22 142 24 148 40" fill="none" stroke="#7a84ad" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>
+      <ellipse class="glow" cx="100" cy="74" rx="78" ry="34" fill="url(#qpcl)"/>
+    </svg>
+    <div class="qpflash"></div>`;
   document.body.appendChild(fx);
   const timers = [], at = (ms, f) => timers.push(setTimeout(f, ms));
   let done = false;
   const finish = () => {
     if(done) return; done = true; timers.forEach(clearTimeout);
-    el.classList.remove("qpwait", "qppunch"); card && card.classList.remove("qprumble", "qprumble2", "qpshake");
+    el.classList.remove("qpwait", "qppunch"); card && card.classList.remove("qpshake");
     fx.remove(); document.removeEventListener("pointerdown", finish, true);
   };
   document.addEventListener("pointerdown", finish, true);
-  requestAnimationFrame(() => fx.classList.add("on"));
-  card && card.classList.add("qprumble");
-  // crackles: small zaps flicker around the spot, bigger and closer each time
-  [[230, 46, -70, 40], [470, 62, 64, 28], [700, 84, -38, 16], [840, 104, 22, 6]].forEach(([ms, size, dx, dy], k) => at(ms, () => {
-    const z = document.createElement("div"); z.className = "qpzap";
-    z.style.cssText = `left:${cx + dx}px;top:${cy - dy - size}px;width:${size * .6}px;height:${size}px;transform:rotate(${k % 2 ? 18 : -14}deg)`;
-    z.innerHTML = `<svg viewBox="0 0 24 40"><path d="M15 1 L3 22 H11 L8 39 L21 15 H13 Z"/></svg>`;
-    fx.appendChild(z); setTimeout(() => z.remove(), 120);
-    if(k === 1 && card){ card.classList.remove("qprumble"); card.classList.add("qprumble2"); }
-  }));
-  // the strike
-  at(950, () => {
-    fx.classList.add("hit"); card && card.classList.remove("qprumble2");
-    el.classList.remove("qpwait"); el.classList.add("qppunch");
+  requestAnimationFrame(() => fx.classList.add("on"));                    // cloud starts growing
+  at(760, () => fx.classList.add("lit"));                                 // flicker inside the cloud
+  at(840, () => fx.classList.remove("lit"));
+  at(960, () => {                                                         // the strike
+    fx.classList.add("hit"); el.classList.remove("qpwait"); el.classList.add("qppunch");
     card && card.classList.add("qpshake");
-    try { navigator.vibrate && navigator.vibrate([45, 30, 90]); } catch(e) {}
-    const cs = ["#ffc93a", "#fff6c8", "#ffffff", "#ff8a1f", "#12c4dc"];
-    for(let k = 0; k < 30; k++){
-      const p = document.createElement("i"); p.className = "qpspark";
-      const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 150;
-      p.style.cssText = `left:${cx}px;top:${cy}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 30}px;background:${cs[k % cs.length]};box-shadow:0 0 10px ${cs[k % cs.length]}`;
-      fx.appendChild(p);
-    }
+    try { navigator.vibrate && navigator.vibrate([60, 30, 40]); } catch(e) {}
   });
-  at(1080, () => fx.classList.add("flick"));
-  at(1180, () => fx.classList.remove("flick"));
-  at(1300, () => { fx.classList.add("out"); card && card.classList.remove("qpshake"); });
-  at(1750, finish);
+  at(1180, () => fx.classList.add("out"));                                // bolt fades, cloud breaks up
+  at(1650, finish);
 }
 
 const QP_LOGO = `Quick<svg class="qpbolt" viewBox="0 0 24 40" aria-hidden="true"><path d="M15 1 L3 22 H11 L8 39 L21 15 H13 Z"/></svg>Pull`;
