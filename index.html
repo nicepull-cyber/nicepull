@@ -637,27 +637,27 @@
 
 
 <style id="quickpull">
-  /* ---------- QUICK PULL: tap-one-of-four bonus round with a decaying clock (Austin, Dec 25, 2026) ---------- */
+  /* ---------- QUICK PULL: tap-one-of-four bonus game with a decaying clock (Austin, Dec 25, 2026) ---------- */
   .gift{margin-top:16px;text-align:center}
-  .gstage{position:relative;height:350px;margin:0 auto;max-width:320px}
+  .gstage{position:relative;height:350px;margin:0 auto;max-width:360px}
   .gbox,.glid{position:absolute;left:50%;width:190px;margin-left:-95px;overflow:visible}
   .gbox{bottom:0;height:120px;z-index:2;filter:drop-shadow(0 0 18px rgba(255,31,142,.55))}
   .glid{bottom:108px;height:44px;z-index:3;transform-origin:20% 100%;filter:drop-shadow(0 0 14px rgba(255,201,58,.5))}
   .gift.wiggle .gbox,.gift.wiggle .glid{animation:gWiggle .5s ease-in-out 3}
   @keyframes gWiggle{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
   .gift.open .glid{animation:gLid .7s cubic-bezier(.2,1.4,.4,1) forwards}
-  @keyframes gLid{0%{transform:none}60%{transform:translate(-70px,-90px) rotate(-50deg)}100%{transform:translate(-112px,-6px) rotate(-84deg);opacity:.95}}
-  .gcard{position:absolute;left:50%;bottom:24px;width:236px;margin-left:-118px;z-index:1;padding:14px 14px 12px;border-radius:12px;
+  @keyframes gLid{0%{transform:none}55%{transform:translate(-60px,-110px) rotate(-45deg);opacity:1}100%{transform:translate(-140px,-60px) rotate(-120deg);opacity:0}}
+  .gcard{position:absolute;left:0;right:0;margin:0 auto;bottom:24px;width:min(320px,100%);z-index:1;padding:18px 18px 16px;border-radius:14px;
     background:linear-gradient(180deg,rgba(14,8,30,.97),rgba(4,6,14,.97));border:1px solid var(--sun,#ffb21f);
     box-shadow:0 0 0 1px rgba(255,178,31,.3),0 0 30px -4px rgba(255,178,31,.7);transform:translateY(40px);opacity:0}
   .gift.open .gcard{animation:gRise .8s .35s cubic-bezier(.2,1.5,.45,1) forwards}
-  @keyframes gRise{0%{transform:translateY(40px);opacity:0}30%{opacity:1}100%{transform:translateY(-152px);opacity:1}}
-  .gift.done .gcard{transform:translateY(-152px);opacity:1;animation:none}
-  .gift.done .glid{transform:translate(-112px,-6px) rotate(-84deg);opacity:.95;animation:none}
-  .gcard .gk{font:900 10px 'Orbitron',sans-serif;letter-spacing:.2em;color:var(--sun,#ffb21f);text-transform:uppercase}
-  .gcard .gt{font:italic 700 28px 'Chakra Petch',sans-serif;text-transform:uppercase;line-height:1;margin:6px 0 4px;color:#fff;text-shadow:0 0 12px var(--pink,#ff1f8e)}
-  .gcard .gs{font-size:12px;color:var(--dim)}
-  .gcard .btn{margin-top:10px;padding:12px;font-size:15px}
+  @keyframes gRise{0%{transform:translateY(40px);opacity:0}30%{opacity:1}100%{transform:translateY(-76px);opacity:1}}
+  .gift.done .gcard{transform:translateY(-76px);opacity:1;animation:none}
+  .gift.done .glid{opacity:0;animation:none}
+  .gcard .gk{font:900 13px 'Orbitron',sans-serif;letter-spacing:.18em;color:var(--sun,#ffb21f);text-transform:uppercase}
+  .gcard .gt{white-space:nowrap;font:italic 700 clamp(34px,11vw,46px) 'Chakra Petch',sans-serif;text-transform:uppercase;line-height:1;margin:8px 0 8px;color:#fff;text-shadow:0 0 12px var(--pink,#ff1f8e)}
+  .gcard .gs{font-size:15px;line-height:1.4;color:var(--chalk)}
+  .gcard .btn{margin-top:14px;padding:16px;font-size:19px}
   .gspark{position:absolute;left:50%;bottom:118px;width:7px;height:7px;margin-left:-3px;border-radius:2px;z-index:4;pointer-events:none;
     animation:gSpark 1s cubic-bezier(.1,.7,.3,1) forwards}
   @keyframes gSpark{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
@@ -691,7 +691,7 @@
   .qpgrid .e{font-size:30px;display:block}
   .qpgrid .p{font:700 11px 'Orbitron',sans-serif;color:var(--dim)}
   .qplegend{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim);margin-top:10px}
-  @media (prefers-reduced-motion:reduce){.gift .gbox,.gift .glid,.gift .gcard{animation:none!important}.gift.open .gcard{transform:translateY(-152px);opacity:1}.gift.open .glid{transform:translate(-112px,-6px) rotate(-84deg)}.gspark{display:none}}
+  @media (prefers-reduced-motion:reduce){.gift .gbox,.gift .glid,.gift .gcard{animation:none!important}.gift.open .gcard{transform:translateY(-76px);opacity:1}.gift.open .glid{opacity:0}.gspark{display:none}}
 </style>
 </head>
 <body>
@@ -699,7 +699,7 @@
 <div class="wrap">
 
 
-  <!-- QUICK PULL bonus round -->
+  <!-- QUICK PULL bonus game -->
   <section id="bonus" class="hide">
     <div class="top"><span id="qpNum">Quick Pull · 1 of 5</span><span class="score-pill" id="qpRun">0 pts</span></div>
     <div class="qpdots" id="qpDots"></div>
@@ -2538,7 +2538,7 @@ $("boardsBack").onclick = () => { renderStart(); show("start"); window.scrollTo(
 if(window.NP_OPEN_LEAGUE){ const id = window.NP_OPEN_LEAGUE; window.NP_OPEN_LEAGUE = null; openBoards(id); }
 
 
-// ---------- QUICK PULL: bonus round after the main game (Austin, Dec 25, 2026) ----------
+// ---------- QUICK PULL: bonus game after the main game (Austin, Dec 25, 2026) ----------
 // Five questions, tap one of four. 15 seconds each; points fall from 150 to 0 in step with the clock
 // (150 × time left / 15, to a tenth of a point). A wrong tap or no tap scores 0. Next is always a manual tap.
 const QP_TIME = 15, QP_MAX = 150, QP_KEY = "np-quickpull-v1";
@@ -2566,8 +2566,8 @@ function renderGift(slot, n){
   const rec = qpGet(n), done = rec && rec.done;
   const RIB = "#ffc93a", BOX = "#ff1f8e";
   el.innerHTML = `<div class="gift" id="${slot}G"><div class="gstage">
-    <div class="gcard"><div class="gk">🎁 Bonus round</div><div class="gt">Quick Pull</div>
-      <div class="gs">${done ? `You scored <b style="color:#fff">${qpFmt(rec.total)}</b> of 750 ${rec.ans.map(a => qpSpeed(a).e).join("")}` : "5 questions · tap 1 of 4 · 15 seconds · faster = more points"}</div>
+    <div class="gcard"><div class="gk">🎁 Bonus game</div><div class="gt">Quick Pull</div>
+      <div class="gs">${done ? `You scored <b style="color:#fff">${qpFmt(rec.total)}</b> of 750 ${rec.ans.map(a => qpSpeed(a).e).join("")}` : "5 questions. Tap 1 of 4.<br>15 seconds each. Faster = more points."}</div>
       <button class="btn" data-qp="${n}">${done ? "See your Quick Pull" : (rec && rec.ans && rec.ans.length ? "Keep going" : "Open it")}</button></div>
     <svg class="gbox" viewBox="0 0 190 120" aria-hidden="true"><defs><linearGradient id="${slot}gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BOX}"/><stop offset="1" stop-color="#7a0b48"/></linearGradient></defs>
       <rect x="8" y="4" width="174" height="114" rx="6" fill="url(#${slot}gb)" stroke="#ff7ac0" stroke-width="1.5"/>
