@@ -241,7 +241,7 @@
   .schip{font-family:'Orbitron',sans-serif;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;border-radius:5px;padding:6px 10px;background:rgba(2,4,9,.7);border:1px solid currentColor;box-shadow:0 0 12px -2px currentColor}
   .s-NFL{background:rgba(2,4,9,.7);color:var(--t2)} .s-NBA{background:rgba(2,4,9,.7);color:var(--t4)}
   .s-College{background:rgba(2,4,9,.7);color:var(--cyan)} .s-Crossover{background:rgba(2,4,9,.7);color:#a48bff}
-  .s-MLB{background:rgba(2,4,9,.7);color:#ff6b8b} .s-Olympics{background:rgba(2,4,9,.7);color:#e9eef5} .s-Golf{background:rgba(2,4,9,.7);color:var(--t3)} .s-Tennis{background:rgba(2,4,9,.7);color:#d7f36b} .s-NHL{background:rgba(2,4,9,.7);color:#9fd8ff} .s-Racing{background:rgba(2,4,9,.7);color:#ffd166} .s-Boxing{background:rgba(2,4,9,.7);color:#ff8a65} .s-UFC{background:rgba(2,4,9,.7);color:#ff8a65}
+  .s-MLB{background:rgba(2,4,9,.7);color:#ff6b8b} .s-Olympics{background:rgba(2,4,9,.7);color:#e9eef5} .s-Golf{background:rgba(2,4,9,.7);color:var(--t3)} .s-Tennis{background:rgba(2,4,9,.7);color:#d7f36b} .s-NHL{background:rgba(2,4,9,.7);color:#9fd8ff} .s-Racing{background:rgba(2,4,9,.7);color:#ffd166} .s-Boxing{background:rgba(2,4,9,.7);color:#ff8a65} .s-UFC{background:rgba(2,4,9,.7);color:#ff8a65}.s-Soccer{background:rgba(2,4,9,.7);color:#7ee0a8}
   .multchip{background:#ffc93a!important;color:#05070d!important;border-color:#ffc93a!important;font-weight:900}
   /* 5-prompt games: step row and the ×2 / ×3 banner (Austin, Nov 27: make the multipliers obvious) */
   .steps{display:flex;gap:6px;margin:10px 0 2px}
@@ -1335,7 +1335,7 @@ $("playBtn").onclick = () => { if(npFreshen()) return; if(PREVIEW){ const g = +n
 renderStart();
 $("poolNote").textContent = `${N_GAMES} games · ${BANK.length} prompts · ${NAMES.length.toLocaleString()} players across football, basketball, baseball, golf and the Olympics`;
 
-const SPORT = {NFL:"🏈 NFL", NBA:"🏀 NBA", College:"🏟️ College", Crossover:"🔀 Crossover", MLB:"⚾ MLB", Golf:"⛳ Golf", Olympics:"🏅 Olympics", Tennis:"🎾 Tennis", NHL:"🏒 NHL", Racing:"🏁 Racing", Boxing:"🥊 Boxing", UFC:"🥋 UFC"};
+const SPORT = {NFL:"🏈 NFL", NBA:"🏀 NBA", College:"🏟️ College", Crossover:"🔀 Crossover", MLB:"⚾ MLB", Golf:"⛳ Golf", Olympics:"🏅 Olympics", Tennis:"🎾 Tennis", NHL:"🏒 NHL", Racing:"🏁 Racing", Boxing:"🥊 Boxing", UFC:"🥋 UFC", Soccer:"⚽ Soccer"};
 function chipHTML(p){ return `<span class="schip s-${p.s}">${SPORT[p.s]}</span>` + (p.d === "hard" ? `<span class="schip hardchip">🔥 Tough one</span>` : ""); }
 function startGame(d, label){ round = d; gameLabel = label; idx = 0; results = []; loadPulse(gameNo); nextPrompt(); }
 const cur = () => round[idx];
