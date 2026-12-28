@@ -9,6 +9,7 @@ Two questions count as a repeat when any of these hold:
     (word overlap >= 0.75 and containment >= 0.80), e.g. "Caught a pass from Favre" vs "Caught a TD pass from Favre"
 Broad-vs-narrow pairs like "Played for a Florida team" vs "Played for the Jaguars" are fine.
 
+Pull Party (data.json "party") questions are checked against the main game the same way.
 Quick Pull: no two questions with the same wording, and no repeat of the same question with its answer.
 
 Usage:  python3 tools/dupcheck.py            # checks the whole schedule (games 1-156) + Quick Pull; exit 1 on any repeat
@@ -72,6 +73,8 @@ def main():
     items = []
     for g in range(1, CYCLE + 1):
         for k in C.game(g): items.append((g, k))
+    for g, pid in D.get("party", {}).items():            # Pull Party questions count as used on their day too
+        if pid in C.BID: items.append((int(g), C.BID[pid]))
     for g, ids in played_extra().items():
         for pid in ids:
             if pid in C.BID: items.append((int(g), C.BID[pid]))
