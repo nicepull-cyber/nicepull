@@ -1,5 +1,5 @@
 # Splices Pull Party (Austin, Dec 27, 2026) into index.html. Run once from the repo root.
-# One big category a day, 60 seconds, name as many as you can. Main-game tier points per guy.
+# One big category a day, 60 seconds, name as many as you can. First version scored tier points; switched to a raw count Dec 27 (index.html is the live source).
 import sys
 src = open("index.html", encoding="utf-8").read()
 if 'id="party"' in src: sys.exit("already spliced")
