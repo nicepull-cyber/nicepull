@@ -746,6 +746,19 @@
   .qpyou .qppts{margin-top:6px}
   .qphero{display:block;text-align:center;font-size:44px;margin-top:22px}
   .qplock{text-align:center;margin-top:14px;opacity:.92}
+  /* the two bonus-game tiles, side by side where the present used to be (Austin, Dec 27) */
+  .bonustiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .btile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 10px 14px;border-radius:14px;text-decoration:none;color:inherit;
+    background:linear-gradient(180deg,rgba(14,8,30,.92),rgba(4,6,14,.92));border:1px solid var(--line)}
+  .btile.qp{border-color:#ffc93a;box-shadow:0 0 0 1px rgba(255,201,58,.2),0 0 22px -8px rgba(255,201,58,.7)}
+  .btile.pp{border-color:var(--cyan,#12c4dc);box-shadow:0 0 0 1px rgba(18,196,220,.2),0 0 22px -8px rgba(18,196,220,.7)}
+  .btile .qplogo{font:italic 700 21px 'Chakra Petch',sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 0 10px var(--pink,#ff1f8e)}
+  .btile .pplogo{font-size:21px;margin:0}
+  .btile p{margin:0;font-size:13px;line-height:1.35;color:var(--dim);flex:1}
+  .btile .bt{font:700 11px 'Orbitron',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:8px 10px;border-radius:8px;width:100%;box-sizing:border-box}
+  .btile.qp .bt{color:#ffc93a;border:1px solid rgba(255,201,58,.6)}
+  .btile.pp .bt{color:var(--cyan,#12c4dc);border:1px solid rgba(18,196,220,.6)}
+  @media (max-width:340px){.btile .qplogo,.btile .pplogo{font-size:18px}.btile p{font-size:12px}}
   .qplock .qplogo{font-size:26px;margin:6px 0 4px}
   .tile.lock{opacity:.4}
 </style>
@@ -783,16 +796,16 @@
 <aside class="npdrawer" id="npDrawer" aria-label="Menu" aria-hidden="true">
   <div class="npdhead"><span class="logo-sm"><b>Nice</b> <span>Pull</span></span><button class="npdx" id="npDrawerX" aria-label="Close menu">✕</button></div>
   <nav>
-    <div class="npdlabel">Play</div>
-    <a href="/" data-nav="/">🏠 Today's Nice Pull</a>
-    <a href="/quick" data-nav="/quick">⚡ Quick Pull</a>
-    <a href="/party" data-nav="/party">🎉 Pull Party</a>
-    <div class="npdlabel">Compete</div>
-    <a href="/scoreboard" data-nav="/scoreboard">🏆 Nice Pull scoreboard</a>
-    <a href="/quick#board" data-nav="/quick#board">⚡ Quick Pull scoreboard</a>
-    <div class="npdlabel">You</div>
+    <div class="npdlabel">Nice Pull</div>
+    <a href="/" data-nav="/">🏠 Today's game</a>
+    <a href="/scoreboard" data-nav="/scoreboard">🏆 Scoreboard</a>
     <a href="/stats" data-nav="/stats">📊 Your stats</a>
     <a href="/archive" data-nav="/archive">🗂️ Your games</a>
+    <div class="npdlabel">Quick Pull</div>
+    <a href="/quick" data-nav="/quick">⚡ Play Quick Pull</a>
+    <a href="/quick#board" data-nav="/quick#board">🏆 Quick Pull scoreboard</a>
+    <div class="npdlabel">Pull Party</div>
+    <a href="/party" data-nav="/party">🎉 Play Pull Party</a>
     <div class="npdlabel">More</div>
     <a href="/#how" data-nav="#how">📖 How to play</a>
     <a href="/blog">📝 Blog</a>
@@ -1370,8 +1383,7 @@ function renderStart(){
   $("boardsBtn").onclick = () => openBoards();
   clearInterval(cdTimer); tick(); cdTimer = setInterval(tick, 30000);
   // deferred: renderStart can run while the game code is still loading, before Quick Pull's helpers exist
-  setTimeout(() => { try { if(rec) renderGift("giftStart", t); else if($("giftStart")) $("giftStart").innerHTML = qpSet(t) ? (t >= QP_OPEN_FROM ? qpOpenCard(t) : qpLockCard()) : ""; } catch(e) {} }, 0);
-  setTimeout(() => { try { if($("ppStart")) $("ppStart").innerHTML = ppCardHTML(t); } catch(e) {} }, 0);
+  setTimeout(() => { try { if($("giftStart")) $("giftStart").innerHTML = bonusTiles(t); if($("ppStart")) $("ppStart").innerHTML = ""; } catch(e) {} }, 0);
 }
 function showSaved(n){
   const rec = loadScores()[n];
@@ -2106,8 +2118,7 @@ function showResults(){
   $("shareText").classList.add("hide");
   $("shareBtn").textContent = "Copy results"; $("sendBtn").textContent = "Share ↗";
   renderCrowd(gameNo, total);
-  setTimeout(() => { try { renderGift("giftRes", gameNo); } catch(e) {} }, 0);
-  setTimeout(() => { try { $("ppAfter").innerHTML = gameNo === todayGame() ? ppCardHTML(gameNo) : ""; } catch(e) {} }, 0);
+  setTimeout(() => { try { $("giftRes").innerHTML = gameNo === todayGame() ? bonusTiles(gameNo) : ""; $("ppAfter").innerHTML = ""; } catch(e) {} }, 0);
   const y = todayGame() - 1, showY = gameNo === todayGame() && y >= 0;
   $("yResBtn").classList.toggle("hide", !showY); $("yResMsg").classList.add("hide");
   $("boardsResBtn").textContent = "Scoreboard 🏆" + (isSignedIn() ? "" : " 🔒");
@@ -2926,6 +2937,18 @@ function qpOpenCard(t){
     <div class="qplogo">${QP_LOGO}</div><div class="sub" style="margin:0 0 10px">${done ? `You scored <b style="color:#fff">${qpFmt(rec.total)}</b> today. See the board.` : "5 questions. Tap 1 of 4. 15 seconds each."}</div>
     <span class="btn ghost" style="display:block">${done ? "Quick Pull scoreboard" : "Play Quick Pull"}</span></a>`;
 }
+// Quick Pull and Pull Party side by side, where the present used to be (Austin, Dec 27, 2026)
+function bonusTiles(n){
+  if(n === null || n === undefined) return "";
+  const q = qpSet(n) ? qpGet(n) : null, hasQ = !!qpSet(n), qd = q && q.done;
+  const pr = typeof ppPrompt === "function" && ppPrompt(n), p = pr ? ppGet(n) : null, pd = p && p.done;
+  const tile = (cls, href, logo, line, btn) => `<a class="btile ${cls}" href="${href}" data-nav="${href}">${logo}<p>${line}</p><span class="bt">${btn}</span></a>`;
+  return `<div class="bonustiles">` +
+    tile("qp", "/quick", `<div class="qplogo">${QP_LOGO}</div>`, "Five sports questions, and the faster you tap, the more you score.",
+      !hasQ ? "Back tomorrow" : qd ? `⚡ ${qpFmt(q.total)} today` : "Play") +
+    tile("pp", "/party", `<div class="pplogo">${PP_LOGO}</div>`, "Name as many dudes as you can in 60 seconds.",
+      !pr ? "Back tomorrow" : pd ? `🎉 ${ppDudes(p.hits.length)}` : "Play") + `</div>`;
+}
 // signed-in Quick Pull scores go to qp_plays (the Quick Pull scoreboard); local ones upload on the next visit
 async function qpCloudPush(n, rec){
   if(!isSignedIn() || !sb() || !rec || !rec.done || !Array.isArray(rec.ans) || rec.ans.length !== 5) return;
@@ -2946,7 +2969,11 @@ function openQuick(anchor){
       <div style="font-size:26px;letter-spacing:4px;margin:4px 0 10px">${rec.ans.map(a => qpSpeed(a).e).join("")}</div>
       <button class="btn ghost" id="qhSee">See your answers</button></div>`;
     $("qhSee").onclick = () => qpShowResults(t);
-  } else { renderGift("qhGift", t); }
+  } else {
+    $("qhGift").innerHTML = `<div class="card" style="text-align:center;border-color:#ffc93a"><div class="label">Today's Quick Pull · #${t}</div>
+      <p class="sub" style="margin:8px 0 12px">5 questions. Tap 1 of 4. 15 seconds each.</p><button class="btn" id="qhGo">Start Quick Pull</button></div>`;
+    $("qhGo").onclick = () => qpStart(t);
+  }
   $("qhMain").innerHTML = qpMainNudge();
   show("quickHome");
   if(anchor === "board") setTimeout(() => $("board").scrollIntoView({ behavior: "smooth", block: "start" }), 60); else window.scrollTo(0, 0);
@@ -3186,7 +3213,7 @@ window.addEventListener("popstate", () => {
   else if(location.hash === "#how") npGo("#how");
 })();
 // preview: /?g=30 plays a game; /?bonus=30 shows that game's gift on the menu right away
-if(PREVIEW){ const b = +new URLSearchParams(location.search).get("bonus"); if(b && qpSet(b)) setTimeout(() => renderGift("giftStart", b), 50); }
+if(PREVIEW){ const b = +new URLSearchParams(location.search).get("bonus"); if(b && qpSet(b)) setTimeout(() => { $("giftStart").innerHTML = bonusTiles(b); }, 50); }
 </script>
 <script>
 // ---------- accounts (Supabase + Google) ----------
