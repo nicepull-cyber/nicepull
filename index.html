@@ -782,6 +782,22 @@
   .ppshake{animation:qpShake .34s cubic-bezier(.36,.07,.19,.97) both}
   .pptiers{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px;font-size:15px}
   .ppstrip{font-size:22px;letter-spacing:2px;line-height:1.5;margin:8px 0 2px;word-break:break-all}
+  /* Pull Party score reveal: two party poppers fire confetti while the count runs up (Austin, Dec 28) */
+  .ppreveal{position:relative;overflow:hidden;padding-bottom:54px}
+  .ppreveal canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+  .pppop{position:absolute;bottom:-8px;width:68px;height:68px;z-index:2;pointer-events:none;opacity:0}
+  .pppop.l{left:-4px;transform:rotate(38deg)}
+  .pppop.r{right:-4px;transform:scaleX(-1) rotate(38deg)}
+  .ppreveal.go .pppop{opacity:1;animation:ppKick .5s cubic-bezier(.2,1.6,.4,1) .15s both}
+  .ppreveal.go .pppop.r{animation-name:ppKickR}
+  @keyframes ppKick{0%{transform:rotate(38deg) translate(0,14px)}40%{transform:rotate(30deg) translate(-6px,4px)}100%{transform:rotate(38deg)}}
+  @keyframes ppKickR{0%{transform:scaleX(-1) rotate(38deg) translate(0,14px)}40%{transform:scaleX(-1) rotate(30deg) translate(-6px,4px)}100%{transform:scaleX(-1) rotate(38deg)}}
+  #ppTotal{font-size:76px;transition:transform .08s}
+  #ppTotal.bump{transform:scale(1.12)}
+  .ppreveal.go #ppTotal{text-shadow:0 0 18px rgba(255,178,31,.8),0 0 42px rgba(255,31,142,.55)}
+  .ppdudes{font:italic 700 20px 'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--cyan,#12c4dc);text-shadow:0 0 12px rgba(18,196,220,.6)}
+  .ppreveal.go .ppdudes{animation:ppPop .4s cubic-bezier(.2,1.6,.4,1) both}
+  @media (prefers-reduced-motion:reduce){.ppreveal.go .pppop,.ppreveal.go .ppdudes{animation:none}}
   #ppSub .rule{display:block;margin-top:6px;color:#c9d4e3}
   #ppSub .rule::before{content:"Minimum · ";color:var(--cyan);font-weight:700;letter-spacing:.04em}
   #ppSub .count{display:block;margin-top:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
@@ -837,10 +853,14 @@
       <div class="pphits" id="ppHits"></div>
     </div>
     <div id="ppRes" class="hide">
-      <div class="card" style="margin-top:16px;text-align:center">
+      <div class="card ppreveal" id="ppStage" style="margin-top:16px;text-align:center">
+        <canvas id="ppFx" aria-hidden="true"></canvas>
+        <svg class="pppop l" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 56 L30 6 L52 56 Z" fill="#ff1f8e"/><path d="M14 43 L46 43 L49 50 L11 50 Z" fill="#ffc93a"/><path d="M19 31 L41 31 L43.5 37 L16.5 37 Z" fill="#12c4dc"/><ellipse cx="30" cy="56" rx="22" ry="4" fill="#7a0b48"/></svg>
+        <svg class="pppop r" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 56 L30 6 L52 56 Z" fill="#12c4dc"/><path d="M14 43 L46 43 L49 50 L11 50 Z" fill="#ffc93a"/><path d="M19 31 L41 31 L43.5 37 L16.5 37 Z" fill="#ff1f8e"/><ellipse cx="30" cy="56" rx="22" ry="4" fill="#0b4a55"/></svg>
         <div class="label" id="ppResLabel">🎉 Pull Party</div>
         <div class="pplogo sm">Pull <span>Party</span></div>
         <div class="qppts" id="ppTotal" style="margin-top:10px">0</div>
+        <div class="ppdudes" id="ppDudesLbl">dudes</div>
         <div class="sub" id="ppCount" style="margin-top:6px"></div>
         <div class="ppstrip" id="ppStrip"></div>
         <div class="pptiers" id="ppTierRow"></div>
@@ -3120,7 +3140,7 @@ function ppFinish(n){
       signed_in: isSignedIn(), results: rec.hits.map(h => ({ i: h.i, t: h.t, pts: h.pts, s: h.s })) }).then(() => {}, () => {}); } catch(e) {}
   }
   if(first) ppCloudPush(n, rec);
-  PP = null; ppShowResults(n);
+  PP = null; ppShowResults(n, first);
 }
 // signed-in Pull Party runs go to pp_plays (the Pull Party scoreboard); local ones upload on the next visit
 async function ppCloudPush(n, rec){
@@ -3168,13 +3188,45 @@ async function ppRenderBoard(){
   $("ppRows").innerHTML = `<table class="gtable btable"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 window.ppRenderBoard = ppRenderBoard;
-function ppShowResults(n){
+// the reveal: poppers kick, confetti flies from both bottom corners, the count runs up
+function ppReveal(total){
+  const stage = $("ppStage"), num = $("ppTotal"), cv = $("ppFx");
+  stage.classList.remove("go"); void stage.offsetWidth; stage.classList.add("go");
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(still){ num.textContent = total; return; }
+  // count up, faster when there's more to count
+  const dur = Math.min(1700, 450 + total * 90), t0 = performance.now(); let shown = -1;
+  const up = now => { const k = Math.min(1, (now - t0) / dur), v = Math.round(total * (1 - Math.pow(1 - k, 3)));
+    if(v !== shown){ shown = v; num.textContent = v; num.classList.add("bump"); setTimeout(() => num.classList.remove("bump"), 70); }
+    if(k < 1) requestAnimationFrame(up); };
+  num.textContent = "0"; requestAnimationFrame(up);
+  // confetti
+  const r = stage.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = ["#ff1f8e", "#ffc93a", "#12c4dc", "#22e08a", "#ffffff", "#b06cff"], P = [];
+  const n = Math.min(170, 70 + total * 6);
+  for(let side of [0, 1]) for(let i = 0; i < n / 2; i++){
+    const a = (side ? 180 - (52 + Math.random() * 26) : 52 + Math.random() * 26) * Math.PI / 180, sp = 7 + Math.random() * 7;
+    P.push({ x: side ? r.width - 26 : 26, y: r.height - 26, vx: Math.cos(a) * sp, vy: -Math.sin(a) * sp, w: 4 + Math.random() * 5, h: 6 + Math.random() * 7,
+      rot: Math.random() * 6.3, vr: (Math.random() - .5) * .4, c: cols[(Math.random() * cols.length) | 0], d: Math.random() * 180 });
+  }
+  const f0 = performance.now();
+  const tick = now => {
+    const el = now - f0; g.clearRect(0, 0, r.width, r.height);
+    for(const p of P){ if(el < p.d) continue; p.vy += .22; p.vx *= .99; p.vy *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.globalAlpha = Math.max(0, 1 - el / 2600); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot))); g.restore(); }
+    if(el < 2600) requestAnimationFrame(tick); else g.clearRect(0, 0, r.width, r.height);
+  };
+  requestAnimationFrame(tick);
+}
+function ppShowResults(n, fresh){
   const p = ppPrompt(n), rec = ppGet(n); if(!p || !rec) return openParty();
   show("party"); ppView("ppRes"); window.scrollTo(0, 0);
   const hits = rec.hits || [], total = hits.length;
   $("ppResLabel").textContent = `🎉 Pull Party · #${n}`;
-  $("ppTotal").textContent = total;
-  $("ppCount").textContent = `${total === 1 ? "dude" : "dudes"} · ${p.q}`;
+  $("ppTotal").textContent = total; $("ppDudesLbl").textContent = total === 1 ? "dude" : "dudes";
+  $("ppCount").textContent = p.q;
   $("ppStrip").textContent = ""; $("ppTierRow").innerHTML = "";
   $("ppList").innerHTML = `<div class="label" style="margin-bottom:6px">Your dudes</div>` + (hits.length ? hits.map((h, k) => `<div class="qprow"><div><b>${esc(NAMES[h.i][0])}</b><small>${h.s != null ? h.s.toFixed(1) + "s" : ""}</small></div>
       <div class="r" style="color:var(--cyan,#12c4dc)">#${k + 1}</div></div>`).join("") : `<p class="sub" style="margin:4px 0 0">Nobody this time.</p>`);
@@ -3185,6 +3237,8 @@ function ppShowResults(n){
   $("ppResMain").innerHTML = typeof qpMainNudge === "function" ? qpMainNudge() : "";
   $("ppShareText").value = `Nice Pull · Pull Party 🎉 #${n}\nnicepull.io/party?s=ps\n${ppDudes(total)} in 60 seconds`;
   $("ppShareText").classList.add("hide"); $("ppCopy").textContent = "Copy results"; $("ppSend").textContent = "Share ↗";
+  $("ppStage").classList.remove("go");
+  if(fresh) setTimeout(() => ppReveal(total), 120);
 }
 $("ppCopy").onclick = async () => {
   const txt = $("ppShareText").value;
