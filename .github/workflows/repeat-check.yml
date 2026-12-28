@@ -1,0 +1,15 @@
+name: Repeat check
+# Austin's rule (Dec 27, 2026): zero repeats in Nice Pull, ever. Fails the commit if data.json schedules a repeat.
+on:
+  push:
+    paths: [data.json, tools/dupcheck.py, tools/played_extra.json]
+  pull_request:
+    paths: [data.json, tools/dupcheck.py, tools/played_extra.json]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 tools/dupcheck.py --from auto
