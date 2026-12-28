@@ -806,6 +806,7 @@
     <a href="/quick#board" data-nav="/quick#board">🏆 Quick Pull scoreboard</a>
     <div class="npdlabel">Pull Party</div>
     <a href="/party" data-nav="/party">🎉 Play Pull Party</a>
+    <a href="/party#board" data-nav="/party#board">🏆 Pull Party scoreboard</a>
     <div class="npdlabel">More</div>
     <a href="/#how" data-nav="#how">📖 How to play</a>
     <a href="/blog">📝 Blog</a>
@@ -851,6 +852,7 @@
       <textarea id="ppShareText" rows="5" class="hide" readonly></textarea>
       <a class="btn ghost" href="/" data-nav="/" style="display:block;text-decoration:none;text-align:center">Back to Nice Pull</a>
     </div>
+    <div id="ppBoardWrap" style="scroll-margin-top:14px"><div class="card"><div class="label">🎉 Pull Party scoreboard</div><div id="ppBoard"></div></div></div>
   </section>
 
   <!-- QUICK PULL bonus game -->
@@ -2581,7 +2583,7 @@ async function openBoards(scope){
   renderBoards();
 }
 window.openBoards = openBoards;
-window.onNpProfile = () => { if(!$("boards").classList.contains("hide")) openBoards(); if(!$("quickHome").classList.contains("hide") && typeof qpRenderBoard === "function") qpRenderBoard(); };
+window.onNpProfile = () => { if(!$("boards").classList.contains("hide")) openBoards(); if(!$("quickHome").classList.contains("hide") && typeof qpRenderBoard === "function") qpRenderBoard(); if(!$("party").classList.contains("hide") && typeof ppRenderBoard === "function") ppRenderBoard(); };
 const minGlobalGames = () => Math.min(5, Math.max(1, Math.ceil(todayGame() / 3)));
 
 function renderBoardTabs(){
@@ -3038,11 +3040,12 @@ function ppCardHTML(n){
   return `<a class="card ppcard" href="/party" data-nav="/party"><div class="label">🎉 Daily bonus</div><div class="pplogo">${PP_LOGO}</div>
     <div class="sub">One category. 60 seconds. Name as many dudes as you can.</div><span class="btn" style="display:block">Play Pull Party</span></a>`;
 }
-function ppView(v){ ["ppHome", "ppPlay", "ppRes"].forEach(id => $(id).classList.toggle("hide", id !== v)); }
-function openParty(){
+function ppView(v){ ["ppHome", "ppPlay", "ppRes"].forEach(id => $(id).classList.toggle("hide", id !== v)); $("ppBoardWrap").classList.toggle("hide", v === "ppPlay"); if(v !== "ppPlay") ppRenderBoard(); }
+function openParty(anchor){
   const t = todayGame(), p = t !== null ? ppPrompt(t) : null, rec = p ? ppGet(t) : null;
   if(PP && PP.running) return;
   show("party"); ppView("ppHome"); window.scrollTo(0, 0);
+  if(anchor === "board") setTimeout(() => $("ppBoardWrap").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   $("ppMain").innerHTML = typeof qpMainNudge === "function" ? qpMainNudge() : "";
   if(!p){ $("ppCard").innerHTML = `<div class="card" style="text-align:center"><p class="sub" style="margin:0">No Pull Party today. Check back tomorrow.</p></div>`; return; }
   if(rec && !rec.done){ ppFinish(t); return; }          // left in the middle of a run: the clock already ran out
@@ -3116,8 +3119,55 @@ function ppFinish(n){
     try { sb().from("party_plays").insert({ game_no: +n, prompt_id: (window.PARTY || {})[String(n)] || null, total: rec.total, dudes: rec.hits.length,
       signed_in: isSignedIn(), results: rec.hits.map(h => ({ i: h.i, t: h.t, pts: h.pts, s: h.s })) }).then(() => {}, () => {}); } catch(e) {}
   }
+  if(first) ppCloudPush(n, rec);
   PP = null; ppShowResults(n);
 }
+// signed-in Pull Party runs go to pp_plays (the Pull Party scoreboard); local ones upload on the next visit
+async function ppCloudPush(n, rec){
+  if(PREVIEW || !isSignedIn() || !sb() || !rec || !rec.done || !Array.isArray(rec.hits)) return;
+  try { await sb().from("pp_plays").upsert({ game_no: +n, dudes: rec.hits.length, results: rec.hits.map(h => ({ i: h.i, s: h.s })) },
+    { onConflict: "user_id,game_no", ignoreDuplicates: true }); } catch(e) {}
+}
+let ppSynced = false;
+async function ppCloudSync(){
+  if(ppSynced || PREVIEW || !isSignedIn() || !sb()) return; ppSynced = true;
+  for(const [n, rec] of Object.entries(ppAll())) if(rec && rec.done && +n >= 33) await ppCloudPush(+n, rec);
+}
+let ppScope = "global", ppWhen = "today", ppTok = 0;
+async function ppRenderBoard(){
+  const el = $("ppBoard"); if(!el) return;
+  if(!isSignedIn()){ el.innerHTML = `<p class="empty">Sign in free with Google and pick a username to get your Pull Party counts on the board, next to your friends in your leagues.</p><button class="btn" onclick="npSignIn()">Sign in with Google</button>`; return; }
+  if(!window.NP_PROFILE){ el.innerHTML = `<p class="empty">Pick a username to show up on the Pull Party scoreboard.</p><button class="btn" onclick="npOpenProfile('setup')">Pick a username</button>`; return; }
+  const my = ++ppTok;
+  await ppCloudSync();
+  try { await loadLeagues(); } catch(e) {}
+  if(my !== ppTok) return;
+  if(ppScope !== "global" && !bdLeagues.some(l => l.id === ppScope)) ppScope = "global";
+  const t = todayGame(), y = t - 1;
+  const scopes = [{ id: "global", label: "🌎 Global" }].concat(bdLeagues.map(l => ({ id: l.id, label: l.name })));
+  const whens = [{ id: "today", label: `Today · #${t}` }].concat(y >= 33 ? [{ id: "yday", label: `Yesterday · #${y}` }] : []).concat([{ id: "all", label: "All-time" }]);
+  if(ppWhen === "yday" && y < 33) ppWhen = "today";
+  el.innerHTML = `<div class="seg" role="tablist">${scopes.map(x => `<button class="segb${x.id === ppScope ? " on" : ""}" data-s="${esc(x.id)}">${esc(x.label)}</button>`).join("")}</div>
+    <div class="seg when">${whens.map(w => `<button class="segb${w.id === ppWhen ? " on" : ""}" data-w="${w.id}">${w.label}</button>`).join("")}</div>
+    <div id="ppRows" style="margin-top:12px"><p class="empty">Loading…</p></div>`;
+  el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { ppScope = b.dataset.s; ppRenderBoard(); });
+  el.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { ppWhen = b.dataset.w; ppRenderBoard(); });
+  const lg = bdLeagues.find(l => l.id === ppScope) || null;
+  let rows = [];
+  try {
+    rows = ppWhen === "all"
+      ? await npRpc("pp_board_all", { p_league: lg ? lg.id : null, p_min: lg ? 1 : Math.min(3, Math.max(1, t - 33 + 1)) })
+      : await npRpc("pp_board_day", { p_league: lg ? lg.id : null, p_game: ppWhen === "yday" ? y : t });
+  } catch(e) { if(my === ppTok) $("ppRows").innerHTML = `<p class="empty">Couldn't load the scoreboard. Try again in a minute.</p>`; return; }
+  if(my !== ppTok) return;
+  if(!rows.length){ $("ppRows").innerHTML = `<p class="empty">${ppWhen === "all" ? "No one qualifies yet." : "No Pull Party counts yet. Be the first."}</p>`; return; }
+  const head = ppWhen === "all" ? `<th>#</th><th>Player</th><th class="r">Avg</th><th class="r">Games</th><th class="r">Best</th>` : `<th>#</th><th>Player</th><th class="r">Dudes</th>`;
+  const body = rows.map(r => `<tr class="${r.is_me ? "me" : ""}"><td class="pos">${r.pos || "–"}</td><td class="nm">${esc(r.username)}${r.is_me ? " <small>you</small>" : ""}</td>` +
+    (ppWhen === "all" ? `<td class="r">${(+r.avg).toFixed(1).replace(/\.0$/, "")}</td><td class="r">${r.games}</td><td class="r">${r.best}</td>`
+                      : `<td class="r">${r.dudes == null ? "<small>Hasn't played</small>" : r.dudes}</td>`) + `</tr>`).join("");
+  $("ppRows").innerHTML = `<table class="gtable btable"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+window.ppRenderBoard = ppRenderBoard;
 function ppShowResults(n){
   const p = ppPrompt(n), rec = ppGet(n); if(!p || !rec) return openParty();
   show("party"); ppView("ppRes"); window.scrollTo(0, 0);
@@ -3170,7 +3220,7 @@ function npRoute(path, push){
   try {
     const t = todayGame(); let m;
     if(path === "/quick") openQuick(location.hash === "#board" ? "board" : null);
-    else if(path === "/party") openParty();
+    else if(path === "/party") openParty(location.hash === "#board" ? "board" : null);
     else if(path === "/archive") renderArchive();
     else if(path === "/stats") openStats();
     else if(path === "/scoreboard") openBoards();
@@ -3183,6 +3233,7 @@ function npRoute(path, push){
 function npGo(href){
   if(href === "#how" || href === "/#how"){ renderStart(); show("start"); const h = $("howTo"); if(h){ h.open = true; setTimeout(() => h.scrollIntoView({ behavior: "smooth", block: "start" }), 30); } return; }
   if(href === "/quick#board"){ npRouting = false; openQuick("board"); return; }
+  if(href === "/party#board"){ npRouting = false; openParty("board"); return; }
   npRoute(href, true); window.scrollTo(0, 0);
 }
 function npDrawer(open){
@@ -3423,6 +3474,7 @@ async function npAuthInit(){
     if(typeof renderStats === "function" && !document.getElementById("stats").classList.contains("hide")) renderStats();
     if(typeof renderStart === "function" && !document.getElementById("start").classList.contains("hide")) renderStart();
     if(typeof window.qpRenderBoard === "function" && !document.getElementById("quickHome").classList.contains("hide")) window.qpRenderBoard();
+    if(typeof window.ppRenderBoard === "function" && !document.getElementById("party").classList.contains("hide")) window.ppRenderBoard();
   });
 }
 (async () => {
