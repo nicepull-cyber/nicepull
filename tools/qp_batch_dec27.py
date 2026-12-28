@@ -61,11 +61,6 @@ Q = [
 ("Crossover", "The America's Cup is in which sport?", "Sailing", ["Polo", "Rowing", "Golf"], "It's the oldest trophy in international sports, from 1851."),
 # ---------- numbers and rules ----------
 ("Crossover", "How many players does a rugby union team have on the field?", "15", ["13", "11", "12"], "Rugby league plays 13."),
-("Olympics", "How long is a marathon?", "26.2 miles", ["24.8 miles", "25 miles", "27.5 miles"], "The distance was set at the 1908 London Games."),
-("MLB", "How far is it from the pitcher's rubber to home plate?", "60 feet, 6 inches", ["58 feet", "62 feet, 6 inches", "66 feet"], "It's been 60 feet, 6 inches since 1893."),
-("NBA", "How far is the NBA free-throw line from the backboard?", "15 feet", ["13 feet", "17 feet", "19 feet"], "15 feet from the backboard."),
-("NHL", "How long is an NHL period?", "20 minutes", ["15 minutes", "12 minutes", "25 minutes"], "Three 20-minute periods."),
-("NFL", "How wide is an NFL field?", "53⅓ yards", ["50 yards", "60 yards", "48⅓ yards"], "160 feet sideline to sideline."),
 ("MLB", "How many players are on an MLB active roster?", "26", ["25", "24", "28"], "It went from 25 to 26 in 2020."),
 ("Tennis", "What's it called when you win a tennis set 6-0?", "A bagel", ["A donut", "A shutout", "A goose egg"], "Win 6-0, 6-0, 6-0 and it's a triple bagel."),
 ("Crossover", "In bowling, what are three strikes in a row called?", "A turkey", ["A hambone", "A gobbler", "A trifecta"], "Four in a row is a hambone."),
@@ -75,15 +70,12 @@ Q = [
 ("Crossover", "What's the highest possible break in snooker?", "147", ["155", "180", "121"], "15 reds, 15 blacks, then all the colors. 180 is the max in darts."),
 ("MLB", "How many outs does a team need to finish a nine-inning game in the field?", "27", ["24", "30", "18"], "Three outs an inning, nine innings."),
 ("NHL", "How many players does each team have on the ice at even strength, counting the goalie?", "6", ["5", "7", "4"], "Five skaters and a goalie."),
-("College", "How long is the men's college basketball shot clock?", "30 seconds", ["35 seconds", "24 seconds", "45 seconds"], "It dropped from 35 to 30 in 2015."),
 ("NFL", "How many timeouts does each NFL team get per half?", "3", ["2", "4", "5"], "Unused first-half timeouts don't carry over."),
-("Soccer", "How far is the penalty spot from the goal?", "12 yards", ["10 yards", "18 yards", "15 yards"], "18 yards is the edge of the penalty box."),
 ("Boxing", "How many rounds is a world title fight today?", "12", ["15", "10", "8"], "Title fights went from 15 to 12 rounds in the 1980s."),
 ("NFL", "How many teams make the NFL playoffs?", "14", ["12", "16", "10"], "Seven per conference since 2020."),
 ("NHL", "How many teams are in the NHL?", "32", ["31", "30", "33"], "Seattle made it 32 in 2021."),
 ("Olympics", "How many gold medals did Michael Phelps win at the 2008 Olympics?", "8", ["7", "6", "9"], "That broke Mark Spitz's record of seven from 1972."),
 ("Olympics", "How many lanes are used in an Olympic swimming final?", "8", ["10", "6", "9"], "The pool has 10 lanes, but only eight swimmers make the final."),
-("Olympics", "What's Usain Bolt's 100-meter world record?", "9.58", ["9.63", "9.69", "9.72"], "Berlin, 2009. His 9.69 in Beijing was the record before that."),
 # ---------- nicknames ----------
 ("NBA", "Who was \"The Microwave\"?", "Vinnie Johnson", ["Jamal Crawford", "Lou Williams", "J.R. Smith"], "The Pistons' bench scorer heated up fast."),
 ("NFL", "Who was \"The Refrigerator\"?", "William Perry", ["Nate Newton", "Tony Siragusa", "Haloti Ngata"], "The Bears' 300-pound defensive tackle even scored in Super Bowl XX. Nate Newton was \"The Kitchen.\""),
@@ -266,7 +258,12 @@ Q = [
 ("NFL", "Which team drafted Eli Manning?", "Chargers", ["Giants", "Colts", "Raiders"], "He refused to play there and got traded for Philip Rivers."),
 ("NFL", "What were the Tennessee Titans called before?", "Houston Oilers", ["Houston Gamblers", "Houston Texans", "Memphis Showboats"], "They became the Titans in 1999."),
 ("NBA", "What year did Michael Jordan first retire?", "1993", ["1991", "1995", "1998"], "October 1993, after three straight titles. He played minor league baseball next."),
-("NBA", "How far is the NBA three-point line at the top of the key?", "23 feet, 9 inches", ["22 feet", "24 feet, 6 inches", "25 feet"], "It's 22 feet in the corners."),
+# ---------- added Dec 27 when measurement questions came out (Austin: no granular measurement options) ----------
+("NHL", "Which team did Wayne Gretzky finish his career with?", "Rangers", ["Blues", "Kings", "Oilers"], "He retired as a Ranger in 1999, after a short stop in St. Louis."),
+("Olympics", "Which country hosted the first Winter Olympics in 1924?", "France", ["Switzerland", "Norway", "USA"], "Chamonix, at the foot of Mont Blanc."),
+("College", "Bevo is the mascot of which school?", "Texas", ["Oklahoma State", "Texas Tech", "TCU"], "A live longhorn steer. Hook 'em."),
+("NFL", "Deion Sanders won Super Bowls with the Cowboys and which team?", "49ers", ["Falcons", "Ravens", "Redskins"], "Back-to-back rings: San Francisco in Super Bowl XXIX, Dallas in XXX."),
+("Soccer", "Cristiano Ronaldo left Manchester United for which club in 2009?", "Real Madrid", ["Juventus", "Barcelona", "Bayern Munich"], "A then-record transfer. He came back to United in 2021."),
 ]
 
 def main():
