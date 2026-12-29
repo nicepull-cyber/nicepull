@@ -1,0 +1,26 @@
+[
+ {
+  "s": "NHL",
+  "q": "The Colorado Avalanche used to be the Quebec what?",
+  "o": [
+   "Whalers",
+   "Scouts",
+   "Rockies",
+   "Nordiques"
+  ],
+  "a": 3,
+  "x": "They moved in 1995 and won the Cup in their first year in Denver."
+ },
+ {
+  "s": "Golf",
+  "q": "In golf, what's three under par on one hole?",
+  "o": [
+   "Birdie",
+   "Condor",
+   "Albatross",
+   "Eagle"
+  ],
+  "a": 2,
+  "x": "Also called a double eagle. A condor is four under."
+ }
+]
