@@ -794,19 +794,27 @@
   #ppAskX{position:absolute;top:4px;right:4px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--chalk);font-size:20px;line-height:44px;cursor:pointer}
   @keyframes ppAskIn{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
   @media (prefers-reduced-motion:reduce){#ppAsk .box{animation:none}}
-  /* Pull Party title card + 3-2-1 before the clock starts (Austin, Dec 28: people want to read the whole question first) */
-  #ppCd{display:none;text-align:center;margin:18px 0 6px}
-  #ppPlay.counting #ppCd{display:block}
-  #ppPlay.counting .clock,#ppPlay.counting #ppHits,#ppPlay.counting #ppMsg{display:none}
-  #ppPlay.counting #ppQ{font-size:34px;line-height:1.08;margin-top:14px}
-  #ppPlay.counting #ppSub{font-size:15px}
-  #ppPlay.counting #ppWrap{opacity:.35}
-  #ppCd .k{font:900 12px 'Orbitron',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
-  #ppCd .n{font:900 96px/1 'Orbitron',sans-serif;color:var(--sun,#ffb21f);text-shadow:0 0 22px rgba(255,178,31,.75),0 0 46px rgba(255,31,142,.5);margin-top:6px;min-height:96px}
-  #ppCd .n.tick{animation:ppTick .9s cubic-bezier(.2,1.4,.4,1) both}
-  #ppCd .n.go{color:#22e08a;text-shadow:0 0 22px rgba(34,224,138,.8),0 0 46px rgba(18,196,220,.5)}
+  /* Pull Party title card: only the category and the countdown, no text box, no game clock (Austin, Dec 28) */
+  #party.ppfocus>.top{display:none}
+  .pptcard{margin-top:16px;text-align:center;padding:26px 18px 22px;border-color:var(--cyan,#12c4dc);box-shadow:0 0 0 1px rgba(255,31,142,.3),0 0 40px -8px rgba(18,196,220,.75)}
+  .pptcard .q{font:italic 700 32px/1.1 'Chakra Petch',sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 0 14px var(--pink,#ff1f8e);margin:16px 0 12px;overflow-wrap:break-word}
+  .pptcard .sub{margin:0;font-size:15px}
+  .ppfine .rule{display:block;margin-top:6px;color:#c9d4e3}
+  .ppfine .rule::before{content:"Minimum · ";color:var(--cyan);font-weight:700;letter-spacing:.04em}
+  .ppfine .count{display:block;margin-top:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  #ppCdK{font:900 14px 'Orbitron',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--chalk);margin-top:24px}
+  #ppCdN{font:900 88px/1 'Orbitron',sans-serif;height:92px;margin-top:8px;color:var(--sun,#ffb21f);text-shadow:0 0 22px rgba(255,178,31,.75),0 0 46px rgba(255,31,142,.5)}
+  #ppCdN.tick{animation:ppTick .9s cubic-bezier(.2,1.4,.4,1) both}
+  #ppCdN.go{color:#22e08a;text-shadow:0 0 22px rgba(34,224,138,.8),0 0 46px rgba(18,196,220,.5)}
   @keyframes ppTick{0%{transform:scale(1.7);opacity:0}25%{transform:scale(1);opacity:1}85%{opacity:1}100%{opacity:.6;transform:scale(.9)}}
-  @media (prefers-reduced-motion:reduce){#ppCd .n.tick{animation:none}}
+  @media (prefers-reduced-motion:reduce){#ppCdN.tick{animation:none}}
+  @media (max-width:350px),(max-height:600px){.pptcard{margin-top:6px;padding:16px 14px 12px}.pptcard .q{font-size:26px;margin:10px 0 8px}.pptcard .sub{font-size:14px}
+    #ppCdK{margin-top:14px;font-size:12px}#ppCdN{font-size:64px;height:68px;margin-top:4px}}
+  /* the game screen is kept short so the category, clock and box all fit above a phone keyboard */
+  #ppPlay .prompt{font-size:21px;line-height:1.12;margin:10px 0 8px}
+  #ppPlay .clock{margin-top:6px;margin-bottom:8px}
+  #ppPlay .ppfine{margin-top:16px;font-size:13px}
+  #ppKb{position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none}
   /* Pull Party score reveal: two party poppers fire confetti while the count runs up (Austin, Dec 28) */
   .ppreveal{position:relative;overflow:hidden;padding-bottom:54px}
   .ppreveal canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
@@ -823,9 +831,6 @@
   .ppdudes{font:italic 700 20px 'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--cyan,#12c4dc);text-shadow:0 0 12px rgba(18,196,220,.6)}
   .ppreveal.go .ppdudes{animation:ppPop .4s cubic-bezier(.2,1.6,.4,1) both}
   @media (prefers-reduced-motion:reduce){.ppreveal.go .pppop,.ppreveal.go .ppdudes{animation:none}}
-  #ppSub .rule{display:block;margin-top:6px;color:#c9d4e3}
-  #ppSub .rule::before{content:"Minimum · ";color:var(--cyan);font-weight:700;letter-spacing:.04em}
-  #ppSub .count{display:block;margin-top:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
   .ppmiss{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .ppmiss span{padding:6px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:rgba(2,4,9,.6)}
   @media (prefers-reduced-motion:reduce){.pphit{animation:none}}
@@ -866,16 +871,22 @@
       <p class="tag" style="margin-top:8px">One category a day. 60 seconds. Name as many dudes as you can.</p>
       <div id="ppCard"></div>
     </div>
+    <div id="ppTitle" class="hide">
+      <div class="card pptcard"><div class="label" id="ppTNum">Pull Party</div>
+        <div id="ppTChip" style="margin-top:14px"></div>
+        <div class="q" id="ppTQ"></div>
+        <div class="sub ppfine" id="ppTSub"></div>
+        <div id="ppCdK">Read it over</div><div id="ppCdN" aria-live="assertive"></div></div>
+    </div>
+    <input id="ppKb" inputmode="none" autocomplete="off" tabindex="-1" aria-hidden="true">
     <div id="ppPlay" class="hide">
-      <div class="top" style="margin-top:12px"><span id="ppNum">Pull Party</span><span class="score-pill" id="ppRun">0 dudes</span></div>
-      <div id="ppChip" style="margin-top:12px"></div>
+      <div class="top" style="margin-top:8px"><span id="ppNum">Pull Party</span><span class="score-pill" id="ppRun">0 dudes</span></div>
       <div class="prompt" id="ppQ"></div>
-      <div class="sub" id="ppSub"></div>
-      <div id="ppCd" aria-live="assertive"><div class="k" id="ppCdK">Read it. Clock starts in</div><div class="n" id="ppCdN">3</div></div>
       <div class="clock"><div class="timer" id="ppTimer"><i id="ppBar"></i></div><div class="secs" id="ppSecs">60</div></div>
       <div class="inputwrap" id="ppWrap"><input id="ppIn" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Name a guy…" enterkeyhint="go"></div>
       <div class="missmsg" id="ppMsg"></div>
       <div class="pphits" id="ppHits"></div>
+      <div class="sub ppfine" id="ppSub"></div>
     </div>
     <div id="ppRes" class="hide">
       <div class="card ppreveal" id="ppStage" style="margin-top:16px;text-align:center">
@@ -3130,7 +3141,12 @@ function ppCardHTML(n){
   return `<a class="card ppcard" href="/party" data-nav="/party"><div class="label">🎉 Daily bonus</div><div class="pplogo">${PP_LOGO}</div>
     <div class="sub">One category. 60 seconds. Name as many dudes as you can.</div><span class="btn" style="display:block">Play Pull Party</span></a>`;
 }
-function ppView(v){ ["ppHome", "ppPlay", "ppRes"].forEach(id => $(id).classList.toggle("hide", id !== v)); $("ppBoardWrap").classList.toggle("hide", v === "ppPlay"); if(v !== "ppPlay") ppRenderBoard(); }
+function ppView(v){
+  ["ppHome", "ppTitle", "ppPlay", "ppRes"].forEach(id => $(id).classList.toggle("hide", id !== v));
+  const busy = v === "ppTitle" || v === "ppPlay";
+  $("party").classList.toggle("ppfocus", busy); $("ppBoardWrap").classList.toggle("hide", busy);
+  if(!busy) ppRenderBoard();
+}
 const ppDay = () => { const v = PREVIEW ? +new URLSearchParams(location.search).get("pp") : 0; return v && ppPrompt(v) ? v : todayGame(); };
 function openParty(anchor){
   const t = ppDay(), p = t !== null ? ppPrompt(t) : null, rec = p ? ppGet(t) : null;
@@ -3163,32 +3179,35 @@ window.addEventListener("popstate", () => $("ppAsk").classList.add("hide"));
 function ppStart(n){
   const p = ppPrompt(n); if(!p) return;
   if(ppGet(n)) return openParty();
-  // title card first: the category sits big on screen, then 3-2-1, then the 60 seconds start
   ppPut(n, { started: Date.now(), hits: [] });       // they've said yes and are about to see the category: this is today's run
-  PP = { n, p, hits: [], seen: new Set(), t0: 0, running: false, counting: true };
-  show("party"); ppView("ppPlay"); window.scrollTo(0, 0);
-  $("ppPlay").classList.add("counting");
-  $("ppNum").textContent = `Pull Party · #${n}`;
-  $("ppChip").innerHTML = p.s && SPORT[p.s] ? `<span class="schip s-${p.s}">${SPORT[p.s]}</span>` : "";
-  $("ppQ").textContent = p.q;
+  const run = PP = { n, p, hits: [], seen: new Set(), t0: 0, running: false, counting: true };
+  // screen 1: title card. The text box and the game clock don't exist on this screen.
   const [scope, rule] = (p.sub || "").split(" | ");
-  $("ppSub").innerHTML = esc(scope || "") + (rule ? `<span class="rule">${esc(rule)}</span>` : "") + `<span class="count">${p.t.flat().length} valid answers</span>`;
+  const fine = esc(scope || "") + (rule ? `<span class="rule">${esc(rule)}</span>` : "") + `<span class="count">${p.t.flat().length} valid answers</span>`;
+  $("ppTNum").textContent = $("ppNum").textContent = `Pull Party · #${n}`;
+  $("ppTChip").innerHTML = p.s && SPORT[p.s] ? `<span class="schip s-${p.s}">${SPORT[p.s]}</span>` : "";
+  $("ppTQ").textContent = $("ppQ").textContent = p.q;
+  $("ppTSub").innerHTML = $("ppSub").innerHTML = fine;
   $("ppHits").innerHTML = ""; $("ppMsg").innerHTML = ""; $("ppRun").textContent = "0 dudes";
   $("ppSecs").textContent = PP_TIME; $("ppBar").style.width = "100%"; $("ppTimer").classList.remove("low");
-  const inp = $("ppIn"); inp.value = ""; inp.placeholder = "Name a guy…"; inp.disabled = false;
-  try { inp.focus(); } catch(e) {}                 // inside the tap, so the phone keyboard comes up now
-  const num = $("ppCdN"), steps = ["3", "2", "1", "GO!"], run = PP;
-  const show_ = k => { num.textContent = steps[k]; num.classList.remove("tick", "go"); void num.offsetWidth; num.classList.add("tick"); if(k === 3) num.classList.add("go");
-    $("ppCdK").textContent = k === 3 ? "Name 'em" : "Read it. Clock starts in"; };
-  num.textContent = ""; $("ppCdK").textContent = "Read it. Clock starts in";
-  steps.forEach((_, k) => setTimeout(() => { if(PP === run) show_(k); }, PP_READ + k * 1000));
-  setTimeout(() => { if(PP === run) ppGo(); }, PP_READ + 3 * 1000 + 350);
+  $("ppIn").value = ""; $("ppIn").disabled = false;
+  const num = $("ppCdN"), lab = $("ppCdK"), steps = ["3", "2", "1", "GO!"];
+  num.textContent = ""; num.classList.remove("tick", "go"); lab.textContent = "Read it over";
+  show("party"); ppView("ppTitle"); window.scrollTo(0, 0);
+  // iPhones only open the keyboard from a tap. Hold focus on an invisible no-keyboard field now, hand it to the real box at GO.
+  try { $("ppKb").focus({ preventScroll: true }); } catch(e) {}
+  steps.forEach((txt, k) => setTimeout(() => { if(PP !== run) return;
+    num.textContent = txt; num.classList.remove("tick", "go"); void num.offsetWidth; num.classList.add("tick"); if(k === 3) num.classList.add("go");
+    lab.textContent = k === 3 ? "Name 'em" : "Game starts in"; }, PP_READ + k * 1000));
+  setTimeout(() => { if(PP === run) ppGo(); }, PP_READ + 3 * 1000 + 450);
 }
 function ppGo(){
   if(!PP || PP.running) return;
+  // screen 2: the game
+  ppView("ppPlay"); window.scrollTo(0, 0);
   PP.counting = false; PP.running = true; PP.t0 = performance.now();
-  $("ppPlay").classList.remove("counting");
-  const inp = $("ppIn"); inp.value = ""; inp.placeholder = "Name a guy…"; try { inp.focus(); } catch(e) {}
+  const inp = $("ppIn"); inp.value = ""; try { inp.focus({ preventScroll: true }); } catch(e) {}
+  [60, 350, 700].forEach(ms => setTimeout(() => { if(PP && PP.running) window.scrollTo(0, 0); }, ms));   // undo the phone's own jump when the keyboard slides up
   const frame = () => {
     if(!PP || !PP.running) return;
     const t = (performance.now() - PP.t0) / 1000, left = Math.max(0, PP_TIME - t);
@@ -3201,8 +3220,7 @@ function ppGo(){
   PP.raf = requestAnimationFrame(frame);
 }
 // no typing ahead during the countdown
-$("ppIn").addEventListener("beforeinput", e => { if(PP && PP.counting) e.preventDefault(); });
-$("ppIn").addEventListener("input", e => { if(PP && PP.counting) e.target.value = ""; });
+$("ppKb").addEventListener("input", e => { e.target.value = ""; });
 function ppGuess(){
   if(!PP || !PP.running) return;
   const inp = $("ppIn"), text = inp.value.trim(); if(!text) return;
