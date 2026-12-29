@@ -1,0 +1,50 @@
+[
+ {
+  "s": "NFL",
+  "q": "Who was the first Super Bowl MVP?",
+  "o": [
+   "Len Dawson",
+   "Johnny Unitas",
+   "Bart Starr",
+   "Joe Namath"
+  ],
+  "a": 2,
+  "x": "He won the first two."
+ },
+ {
+  "s": "NFL",
+  "q": "Which Manning never played in the NFL?",
+  "o": [
+   "Archie",
+   "Eli",
+   "Cooper",
+   "Peyton"
+  ],
+  "a": 2,
+  "x": "Cooper is the oldest brother. A spinal condition ended his career before college."
+ },
+ {
+  "s": "NFL",
+  "q": "Which NFL team has a live horse run the field after touchdowns?",
+  "o": [
+   "Cowboys",
+   "Texans",
+   "Colts",
+   "Broncos"
+  ],
+  "a": 3,
+  "x": "His name is Thunder."
+ },
+ {
+  "s": "NBA",
+  "q": "Which NBA legend played for the Harlem Globetrotters?",
+  "o": [
+   "Bill Russell",
+   "Wilt Chamberlain",
+   "Oscar Robertson",
+   "Jerry West"
+  ],
+  "a": 1,
+  "x": "He spent a year with them before his NBA rookie season."
+ }
+]
