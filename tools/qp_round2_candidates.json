@@ -1,0 +1,616 @@
+[
+ {
+  "id": "r2g35q1",
+  "s": "NFL",
+  "q": "Which of these teams has never been to a Super Bowl?",
+  "o": [
+   "Lions",
+   "Cardinals",
+   "Chargers",
+   "Titans"
+  ],
+  "a": 0,
+  "x": "The Chargers, Cardinals and Titans all got there once and lost.",
+  "was": "Which of these teams has never played in a Super Bowl?"
+ },
+ {
+  "id": "r2g36q3",
+  "s": "MLB",
+  "q": "Who did the Cubs beat to win the 2016 World Series?",
+  "o": [
+   "Royals",
+   "Cleveland",
+   "Red Sox",
+   "Astros"
+  ],
+  "a": 1,
+  "x": "Game 7, extra innings. Their first title in 108 years.",
+  "was": "Which team did the Cubs beat to end their 108-year drought?"
+ },
+ {
+  "id": "r2g37q2",
+  "s": "NBA",
+  "q": "Who did Jordan play in the Flu Game?",
+  "o": [
+   "Jazz",
+   "Suns",
+   "Knicks",
+   "SuperSonics"
+  ],
+  "a": 0,
+  "x": "Game 5 of the 1997 Finals. He scored 38.",
+  "was": "Jordan's Flu Game was against which team?"
+ },
+ {
+  "id": "r2g38q4",
+  "s": "NFL",
+  "q": "Which team went 0-16 first?",
+  "o": [
+   "Browns",
+   "Lions",
+   "Buccaneers",
+   "Raiders"
+  ],
+  "a": 1,
+  "x": "Detroit in 2008. Cleveland did it in 2017.",
+  "was": "Which was the first NFL team to go 0-16?"
+ },
+ {
+  "id": "r2g38q5",
+  "s": "MLB",
+  "q": "Which city did the Washington Nationals move from?",
+  "o": [
+   "Seattle",
+   "Milwaukee",
+   "Kansas City",
+   "Montreal"
+  ],
+  "a": 3,
+  "x": "They were the Expos through 2004.",
+  "was": "The Washington Nationals used to be which team?"
+ },
+ {
+  "id": "r2g39q1",
+  "s": "NBA",
+  "q": "Which city had the Jazz before Utah?",
+  "o": [
+   "Kansas City",
+   "New Orleans",
+   "Memphis",
+   "St. Louis"
+  ],
+  "a": 1,
+  "x": "That's why they're called the Jazz. They moved in 1979.",
+  "was": "Where did the Utah Jazz start out?"
+ },
+ {
+  "id": "r2g41q3",
+  "s": "NFL",
+  "q": "Who did the Packers beat in the Ice Bowl?",
+  "o": [
+   "Giants",
+   "Rams",
+   "Cowboys",
+   "Bears"
+  ],
+  "a": 2,
+  "x": "The 1967 NFL title game in Green Bay, played well below zero.",
+  "was": "The Ice Bowl was the Packers against which team?"
+ },
+ {
+  "id": "r2g42q2",
+  "s": "MLB",
+  "q": "Who got to 4,000 hits first?",
+  "o": [
+   "Hank Aaron",
+   "Stan Musial",
+   "Ty Cobb",
+   "Pete Rose"
+  ],
+  "a": 2,
+  "x": "Rose passed him in 1985, but Cobb got to 4,000 first.",
+  "was": "Who was the first player to 4,000 career hits?"
+ },
+ {
+  "id": "r2g42q5",
+  "s": "NFL",
+  "q": "Which running back was called \"Sweetness\"?",
+  "o": [
+   "Gale Sayers",
+   "Tony Dorsett",
+   "Walter Payton",
+   "Earl Campbell"
+  ],
+  "a": 2,
+  "x": "The Bears great wore 34.",
+  "was": "Who was \"Sweetness\"?"
+ },
+ {
+  "id": "r2g47q2",
+  "s": "MLB",
+  "q": "What were the Houston Astros called first?",
+  "o": [
+   "Oilers",
+   "Texans",
+   "Buffaloes",
+   "Colt .45s"
+  ],
+  "a": 3,
+  "x": "They became the Astros in 1965, when the Astrodome opened.",
+  "was": "The Houston Astros were first called the Houston what?"
+ },
+ {
+  "id": "r2g47q3",
+  "s": "Crossover",
+  "q": "In bowling, what do you call three strikes in a row?",
+  "o": [
+   "An eagle",
+   "A hambone",
+   "A hat trick",
+   "A turkey"
+  ],
+  "a": 3,
+  "x": "Four in a row is a hambone.",
+  "was": "In bowling, what are three strikes in a row called?"
+ },
+ {
+  "id": "r2g49q1",
+  "s": "MLB",
+  "q": "Who was the first player voted into the Baseball Hall of Fame unanimously?",
+  "o": [
+   "Babe Ruth",
+   "Derek Jeter",
+   "Ken Griffey Jr.",
+   "Mariano Rivera"
+  ],
+  "a": 3,
+  "x": "2019. Jeter missed by one vote the next year.",
+  "was": "Who was the first unanimous Baseball Hall of Famer?"
+ },
+ {
+  "id": "r2g49q5",
+  "s": "MLB",
+  "q": "Whose autograph is on the ball in The Sandlot?",
+  "o": [
+   "Babe Ruth",
+   "Willie Mays",
+   "Lou Gehrig",
+   "Mickey Mantle"
+  ],
+  "a": 0,
+  "x": "Smalls thought Babe Ruth was a girl.",
+  "was": "In The Sandlot, whose signature is on the ball?"
+ },
+ {
+  "id": "r2g50q1",
+  "s": "NFL",
+  "q": "Which of these QBs never won a Super Bowl?",
+  "o": [
+   "Nick Foles",
+   "Donovan McNabb",
+   "Brad Johnson",
+   "Trent Dilfer"
+  ],
+  "a": 1,
+  "x": "McNabb lost his only one to the Patriots.",
+  "was": "Which of these QBs never won a Super Bowl?"
+ },
+ {
+  "id": "r2g50q3",
+  "s": "Golf",
+  "q": "Who does the U.S. play in the Ryder Cup?",
+  "o": [
+   "The rest of the world",
+   "Europe",
+   "Australia",
+   "Canada"
+  ],
+  "a": 1,
+  "x": "It used to be just Great Britain. All of Europe joined in 1979.",
+  "was": "The Ryder Cup is the U.S. against whom?"
+ },
+ {
+  "id": "r2g50q5",
+  "s": "Crossover",
+  "q": "Which announcer was famous for saying \"Oh my!\"?",
+  "o": [
+   "Dick Enberg",
+   "Al Michaels",
+   "Keith Jackson",
+   "Marv Albert"
+  ],
+  "a": 0,
+  "x": "Keith Jackson was \"Whoa, Nelly!\"",
+  "was": "Which broadcaster's signature call was \"Oh my!\"?"
+ },
+ {
+  "id": "r2n01",
+  "s": "Boxing",
+  "q": "Who knocked out Mike Tyson in 1990?",
+  "o": [
+   "Buster Douglas",
+   "Lennox Lewis",
+   "Evander Holyfield",
+   "Frank Bruno"
+  ],
+  "a": 0,
+  "x": "Tokyo. Douglas was a 42-1 underdog."
+ },
+ {
+  "id": "r2n02",
+  "s": "MLB",
+  "q": "Which pitcher hit a bird with a fastball?",
+  "o": [
+   "Roger Clemens",
+   "Pedro Martinez",
+   "Nolan Ryan",
+   "Randy Johnson"
+  ],
+  "a": 3,
+  "x": "Spring training, 2001. The dove flew right in front of the plate."
+ },
+ {
+  "id": "r2n03",
+  "s": "MLB",
+  "q": "Who did Nolan Ryan put in a headlock?",
+  "o": [
+   "Robin Ventura",
+   "Kenny Lofton",
+   "Bo Jackson",
+   "Will Clark"
+  ],
+  "a": 0,
+  "x": "Ventura charged the mound in 1993. Ryan was 46."
+ },
+ {
+  "id": "r2n04",
+  "s": "NFL",
+  "q": "Who pulled a Sharpie out of his sock after a touchdown?",
+  "o": [
+   "Terrell Owens",
+   "Randy Moss",
+   "Chad Johnson",
+   "Joe Horn"
+  ],
+  "a": 0,
+  "x": "Owens signed the ball in 2002. Joe Horn was the one with the cell phone."
+ },
+ {
+  "id": "r2n05",
+  "s": "Crossover",
+  "q": "What did Happy Gilmore want to play instead of golf?",
+  "o": [
+   "Boxing",
+   "Football",
+   "Hockey",
+   "Baseball"
+  ],
+  "a": 2,
+  "x": "His slap shot turned into a 400-yard drive."
+ },
+ {
+  "id": "r2n06",
+  "s": "NBA",
+  "q": "Which of these stars did NOT lose his talent in Space Jam?",
+  "o": [
+   "Larry Bird",
+   "Patrick Ewing",
+   "Muggsy Bogues",
+   "Charles Barkley"
+  ],
+  "a": 0,
+  "x": "The Monstars got Barkley, Ewing, Muggsy, Larry Johnson and Shawn Bradley. Bird just golfed."
+ },
+ {
+  "id": "r2n07",
+  "s": "Racing",
+  "q": "In Talladega Nights, what brand was on Ricky Bobby's car?",
+  "o": [
+   "Old Spice",
+   "Wonder Bread",
+   "Tide",
+   "Perrier"
+  ],
+  "a": 1,
+  "x": "Old Spice was Cal's car. Perrier was Jean Girard's."
+ },
+ {
+  "id": "r2n08",
+  "s": "Golf",
+  "q": "In Tin Cup, Kevin Costner blows up at which tournament?",
+  "o": [
+   "The Open Championship",
+   "PGA Championship",
+   "The Masters",
+   "U.S. Open"
+  ],
+  "a": 3,
+  "x": "He takes a 12 on the last hole."
+ },
+ {
+  "id": "r2n09",
+  "s": "MLB",
+  "q": "A League of Their Own is about which team?",
+  "o": [
+   "Racine Belles",
+   "Kenosha Comets",
+   "South Bend Blue Sox",
+   "Rockford Peaches"
+  ],
+  "a": 3,
+  "x": "All four were real teams. The Peaches lost to Racine in the movie."
+ },
+ {
+  "id": "r2n10",
+  "s": "NFL",
+  "q": "In Invincible, Mark Wahlberg makes which NFL team?",
+  "o": [
+   "Eagles",
+   "Jets",
+   "Steelers",
+   "Giants"
+  ],
+  "a": 0,
+  "x": "It's the true story of Vince Papale, a bartender who made the team in 1976."
+ },
+ {
+  "id": "r2n11",
+  "s": "NBA",
+  "q": "Who won the first NBA Slam Dunk Contest?",
+  "o": [
+   "Dominique Wilkins",
+   "Spud Webb",
+   "Julius Erving",
+   "Larry Nance"
+  ],
+  "a": 3,
+  "x": "1984. He beat Dr. J in the final."
+ },
+ {
+  "id": "r2n12",
+  "s": "NBA",
+  "q": "Which of these stars never won a ring?",
+  "o": [
+   "Clyde Drexler",
+   "Ray Allen",
+   "Gary Payton",
+   "Charles Barkley"
+  ],
+  "a": 3,
+  "x": "Barkley's only Finals was a loss to Jordan's Bulls in 1993."
+ },
+ {
+  "id": "r2n13",
+  "s": "NBA",
+  "q": "Which player choked his coach at practice in 1997?",
+  "o": [
+   "Ron Artest",
+   "Rasheed Wallace",
+   "Latrell Sprewell",
+   "Dennis Rodman"
+  ],
+  "a": 2,
+  "x": "The coach was P.J. Carlesimo of the Warriors."
+ },
+ {
+  "id": "r2n14",
+  "s": "MLB",
+  "q": "Which team did Barry Bonds play for before the Giants?",
+  "o": [
+   "Cardinals",
+   "Padres",
+   "Reds",
+   "Pirates"
+  ],
+  "a": 3,
+  "x": "Seven seasons and two MVPs in Pittsburgh."
+ },
+ {
+  "id": "r2n15",
+  "s": "MLB",
+  "q": "Whose games-played streak did Cal Ripken Jr. break?",
+  "o": [
+   "Joe DiMaggio",
+   "Lou Gehrig",
+   "Pete Rose",
+   "Steve Garvey"
+  ],
+  "a": 1,
+  "x": "Gehrig's was 2,130. Ripken passed it in 1995."
+ },
+ {
+  "id": "r2n16",
+  "s": "MLB",
+  "q": "Which ballpark has a race between giant sausages?",
+  "o": [
+   "Chicago",
+   "Milwaukee",
+   "Pittsburgh",
+   "Cincinnati"
+  ],
+  "a": 1,
+  "x": "Pittsburgh races pierogies."
+ },
+ {
+  "id": "r2n17",
+  "s": "NFL",
+  "q": "Who did the first Lambeau Leap?",
+  "o": [
+   "LeRoy Butler",
+   "Brett Favre",
+   "Robert Brooks",
+   "Sterling Sharpe"
+  ],
+  "a": 0,
+  "x": "The day after Christmas, 1993. He was a safety."
+ },
+ {
+  "id": "r2n18",
+  "s": "NFL",
+  "q": "Which QB was drafted ahead of Patrick Mahomes?",
+  "o": [
+   "Mitchell Trubisky",
+   "Deshaun Watson",
+   "DeShone Kizer",
+   "Dak Prescott"
+  ],
+  "a": 0,
+  "x": "Trubisky went No. 2 in 2017. Mahomes went 10th and Watson 12th."
+ },
+ {
+  "id": "r2n19",
+  "s": "NFL",
+  "q": "Which team recorded \"The Super Bowl Shuffle\"?",
+  "o": [
+   "Giants",
+   "Cowboys",
+   "Bears",
+   "49ers"
+  ],
+  "a": 2,
+  "x": "They recorded it in December 1985, before they'd even made the Super Bowl."
+ },
+ {
+  "id": "r2n20",
+  "s": "College",
+  "q": "Which school's live bulldog mascot is named Uga?",
+  "o": [
+   "Mississippi State",
+   "Yale",
+   "Georgia",
+   "Butler"
+  ],
+  "a": 2,
+  "x": "All four schools are the Bulldogs."
+ },
+ {
+  "id": "r2n21",
+  "s": "College",
+  "q": "Which school plays on bright blue turf?",
+  "o": [
+   "Air Force",
+   "Boise State",
+   "Nevada",
+   "Fresno State"
+  ],
+  "a": 1,
+  "x": "They call it the Smurf Turf. It's been blue since 1986."
+ },
+ {
+  "id": "r2n22",
+  "s": "College",
+  "q": "Which player gave back his Heisman, then got it back?",
+  "o": [
+   "Matt Leinart",
+   "Reggie Bush",
+   "Cam Newton",
+   "Johnny Manziel"
+  ],
+  "a": 1,
+  "x": "He gave it up in 2010 and got it back in 2024."
+ },
+ {
+  "id": "r2n23",
+  "s": "Olympics",
+  "q": "Who lit the Olympic cauldron in Atlanta in 1996?",
+  "o": [
+   "Jesse Owens",
+   "Carl Lewis",
+   "Muhammad Ali",
+   "Michael Jordan"
+  ],
+  "a": 2,
+  "x": "It was a secret until he stepped out."
+ },
+ {
+  "id": "r2n24",
+  "s": "Tennis",
+  "q": "Who yelled \"You cannot be serious!\" at an umpire?",
+  "o": [
+   "Ilie Năstase",
+   "John McEnroe",
+   "Andre Agassi",
+   "Jimmy Connors"
+  ],
+  "a": 1,
+  "x": "Wimbledon, 1981. He won the tournament anyway."
+ },
+ {
+  "id": "r2n25",
+  "s": "NHL",
+  "q": "Whose fans throw octopuses on the ice?",
+  "o": [
+   "Predators",
+   "Red Wings",
+   "Blackhawks",
+   "Bruins"
+  ],
+  "a": 1,
+  "x": "It started in 1952. Nashville fans throw catfish."
+ },
+ {
+  "id": "r2n26",
+  "s": "NHL",
+  "q": "Which NHL team is named after a Disney movie?",
+  "o": [
+   "Panthers",
+   "Wild",
+   "Sharks",
+   "Ducks"
+  ],
+  "a": 3,
+  "x": "The Mighty Ducks. Disney owned the team when it started in 1993."
+ },
+ {
+  "id": "r2n27",
+  "s": "NFL",
+  "q": "Which Manning never played in the NFL?",
+  "o": [
+   "Eli",
+   "Archie",
+   "Peyton",
+   "Cooper"
+  ],
+  "a": 3,
+  "x": "Cooper is the oldest brother. A spinal condition ended his career before college."
+ },
+ {
+  "id": "r2n28",
+  "s": "NFL",
+  "q": "Which NFL team has a live horse run the field after touchdowns?",
+  "o": [
+   "Broncos",
+   "Cowboys",
+   "Texans",
+   "Colts"
+  ],
+  "a": 0,
+  "x": "His name is Thunder."
+ },
+ {
+  "id": "r2n29",
+  "s": "NBA",
+  "q": "Which NBA legend played for the Harlem Globetrotters?",
+  "o": [
+   "Wilt Chamberlain",
+   "Bill Russell",
+   "Jerry West",
+   "Oscar Robertson"
+  ],
+  "a": 0,
+  "x": "He spent a year with them before his NBA rookie season."
+ },
+ {
+  "id": "r2n30",
+  "s": "NFL",
+  "q": "Who was the first Super Bowl MVP?",
+  "o": [
+   "Bart Starr",
+   "Len Dawson",
+   "Johnny Unitas",
+   "Joe Namath"
+  ],
+  "a": 0,
+  "x": "He won the first two."
+ }
+]
