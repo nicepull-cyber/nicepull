@@ -782,6 +782,19 @@
   .ppshake{animation:qpShake .34s cubic-bezier(.36,.07,.19,.97) both}
   .pptiers{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px;font-size:15px}
   .ppstrip{font-size:22px;letter-spacing:2px;line-height:1.5;margin:8px 0 2px;word-break:break-all}
+  /* Pull Party title card + 3-2-1 before the clock starts (Austin, Dec 28: people want to read the whole question first) */
+  #ppCd{display:none;text-align:center;margin:18px 0 6px}
+  #ppPlay.counting #ppCd{display:block}
+  #ppPlay.counting .clock,#ppPlay.counting #ppHits,#ppPlay.counting #ppMsg{display:none}
+  #ppPlay.counting #ppQ{font-size:34px;line-height:1.08;margin-top:14px}
+  #ppPlay.counting #ppSub{font-size:15px}
+  #ppPlay.counting #ppWrap{opacity:.35}
+  #ppCd .k{font:900 12px 'Orbitron',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+  #ppCd .n{font:900 96px/1 'Orbitron',sans-serif;color:var(--sun,#ffb21f);text-shadow:0 0 22px rgba(255,178,31,.75),0 0 46px rgba(255,31,142,.5);margin-top:6px;min-height:96px}
+  #ppCd .n.tick{animation:ppTick .9s cubic-bezier(.2,1.4,.4,1) both}
+  #ppCd .n.go{color:#22e08a;text-shadow:0 0 22px rgba(34,224,138,.8),0 0 46px rgba(18,196,220,.5)}
+  @keyframes ppTick{0%{transform:scale(1.7);opacity:0}25%{transform:scale(1);opacity:1}85%{opacity:1}100%{opacity:.6;transform:scale(.9)}}
+  @media (prefers-reduced-motion:reduce){#ppCd .n.tick{animation:none}}
   /* Pull Party score reveal: two party poppers fire confetti while the count runs up (Austin, Dec 28) */
   .ppreveal{position:relative;overflow:hidden;padding-bottom:54px}
   .ppreveal canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
@@ -847,6 +860,7 @@
       <div id="ppChip" style="margin-top:12px"></div>
       <div class="prompt" id="ppQ"></div>
       <div class="sub" id="ppSub"></div>
+      <div id="ppCd" aria-live="assertive"><div class="k" id="ppCdK">Read it. Clock starts in</div><div class="n" id="ppCdN">3</div></div>
       <div class="clock"><div class="timer" id="ppTimer"><i id="ppBar"></i></div><div class="secs" id="ppSecs">60</div></div>
       <div class="inputwrap" id="ppWrap"><input id="ppIn" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Name a guy…" enterkeyhint="go"></div>
       <div class="missmsg" id="ppMsg"></div>
@@ -3063,7 +3077,7 @@ function ppCardHTML(n){
 function ppView(v){ ["ppHome", "ppPlay", "ppRes"].forEach(id => $(id).classList.toggle("hide", id !== v)); $("ppBoardWrap").classList.toggle("hide", v === "ppPlay"); if(v !== "ppPlay") ppRenderBoard(); }
 function openParty(anchor){
   const t = todayGame(), p = t !== null ? ppPrompt(t) : null, rec = p ? ppGet(t) : null;
-  if(PP && PP.running) return;
+  if(PP && (PP.running || PP.counting)) return;
   show("party"); ppView("ppHome"); window.scrollTo(0, 0);
   if(anchor === "board") setTimeout(() => $("ppBoardWrap").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   $("ppMain").innerHTML = typeof qpMainNudge === "function" ? qpMainNudge() : "";
@@ -3085,16 +3099,32 @@ function openParty(anchor){
 function ppStart(n){
   const p = ppPrompt(n); if(!p) return;
   if(ppGet(n)) return openParty();
-  ppPut(n, { started: Date.now(), hits: [] });
-  PP = { n, p, hits: [], seen: new Set(), t0: performance.now(), running: true };
-  ppView("ppPlay"); window.scrollTo(0, 0);
+  // title card first: the category sits big on screen, then 3-2-1, then the 60 seconds start
+  PP = { n, p, hits: [], seen: new Set(), t0: 0, running: false, counting: true };
+  show("party"); ppView("ppPlay"); window.scrollTo(0, 0);
+  $("ppPlay").classList.add("counting");
   $("ppNum").textContent = `Pull Party · #${n}`;
   $("ppChip").innerHTML = p.s && SPORT[p.s] ? `<span class="schip s-${p.s}">${SPORT[p.s]}</span>` : "";
   $("ppQ").textContent = p.q;
   const [scope, rule] = (p.sub || "").split(" | ");
   $("ppSub").innerHTML = esc(scope || "") + (rule ? `<span class="rule">${esc(rule)}</span>` : "") + `<span class="count">${p.t.flat().length} valid answers</span>`;
   $("ppHits").innerHTML = ""; $("ppMsg").innerHTML = ""; $("ppRun").textContent = "0 dudes";
-  const inp = $("ppIn"); inp.value = ""; inp.disabled = false; setTimeout(() => inp.focus(), 30);
+  $("ppSecs").textContent = PP_TIME; $("ppBar").style.width = "100%"; $("ppTimer").classList.remove("low");
+  const inp = $("ppIn"); inp.value = ""; inp.disabled = false;
+  try { inp.focus(); } catch(e) {}                 // inside the tap, so the phone keyboard comes up now
+  const num = $("ppCdN"), steps = ["3", "2", "1", "GO!"], run = PP;
+  const show_ = k => { num.textContent = steps[k]; num.classList.remove("tick", "go"); void num.offsetWidth; num.classList.add("tick"); if(k === 3) num.classList.add("go");
+    $("ppCdK").textContent = k === 3 ? "Name 'em" : "Read it. Clock starts in"; };
+  num.textContent = ""; $("ppCdK").textContent = "Read it. Clock starts in";
+  steps.forEach((_, k) => setTimeout(() => { if(PP === run) show_(k); }, 1500 + k * 1000));
+  setTimeout(() => { if(PP === run) ppGo(); }, 1500 + 3 * 1000 + 350);
+}
+function ppGo(){
+  if(!PP || PP.running) return;
+  ppPut(PP.n, { started: Date.now(), hits: [] });   // the run counts from here
+  PP.counting = false; PP.running = true; PP.t0 = performance.now();
+  $("ppPlay").classList.remove("counting");
+  const inp = $("ppIn"); inp.value = ""; try { inp.focus(); } catch(e) {}
   const frame = () => {
     if(!PP || !PP.running) return;
     const t = (performance.now() - PP.t0) / 1000, left = Math.max(0, PP_TIME - t);
@@ -3106,6 +3136,9 @@ function ppStart(n){
   };
   PP.raf = requestAnimationFrame(frame);
 }
+// no typing ahead during the countdown
+$("ppIn").addEventListener("beforeinput", e => { if(PP && PP.counting) e.preventDefault(); });
+$("ppIn").addEventListener("input", e => { if(PP && PP.counting) e.target.value = ""; });
 function ppGuess(){
   if(!PP || !PP.running) return;
   const inp = $("ppIn"), text = inp.value.trim(); if(!text) return;
@@ -3268,7 +3301,7 @@ function npSync(id){
 }
 const npVisible = () => ["start","archive","play","reveal","results","stats","boards","bonus","bonusRes","quickHome","party"].find(s => !$(s).classList.contains("hide"));
 // mid-question (main game clock or Quick Pull clock running): the back button stays put
-const npInGame = () => { const v = npVisible(); return (v === "play" && !locked) || (v === "bonus" && QP && !QP.locked) || (v === "party" && PP && PP.running); };
+const npInGame = () => { const v = npVisible(); return (v === "play" && !locked) || (v === "bonus" && QP && !QP.locked) || (v === "party" && PP && (PP.running || PP.counting)); };
 function npRoute(path, push){
   npRouting = !push;
   try {
