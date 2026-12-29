@@ -868,7 +868,7 @@
     <div class="top"><button class="npmenubtn inline" data-drawer aria-label="Open menu">☰ Menu</button><a class="btn ghost" href="/" data-nav="/" style="width:auto;margin:0;padding:8px 14px">Nice Pull ›</a></div>
     <div id="ppHome">
       <h1 class="pplogo">Pull <span>Party</span></h1>
-      <p class="tag" style="margin-top:8px">One category a day. 60 seconds. Name as many dudes as you can.</p>
+      <p class="tag" style="margin-top:8px">One category a day. 60 seconds. As many pulls as you can.</p>
       <div id="ppCard"></div>
     </div>
     <div id="ppTitle" class="hide">
@@ -880,7 +880,7 @@
     </div>
     <input id="ppKb" inputmode="none" autocomplete="off" tabindex="-1" aria-hidden="true">
     <div id="ppPlay" class="hide">
-      <div class="top" style="margin-top:8px"><span id="ppNum">Pull Party</span><span class="score-pill" id="ppRun">0 dudes</span></div>
+      <div class="top" style="margin-top:8px"><span id="ppNum">Pull Party</span><span class="score-pill" id="ppRun">0 pulls</span></div>
       <div class="prompt" id="ppQ"></div>
       <div class="clock"><div class="timer" id="ppTimer"><i id="ppBar"></i></div><div class="secs" id="ppSecs">60</div></div>
       <div class="inputwrap" id="ppWrap"><input id="ppIn" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Name a guy…" enterkeyhint="go"></div>
@@ -896,7 +896,7 @@
         <div class="label" id="ppResLabel">🎉 Pull Party</div>
         <div class="pplogo sm">Pull <span>Party</span></div>
         <div class="qppts" id="ppTotal" style="margin-top:10px">0</div>
-        <div class="ppdudes" id="ppDudesLbl">dudes</div>
+        <div class="ppdudes" id="ppDudesLbl">pulls</div>
         <div class="sub" id="ppCount" style="margin-top:6px"></div>
         <div class="ppstrip" id="ppStrip"></div>
         <div class="pptiers" id="ppTierRow"></div>
@@ -3048,7 +3048,7 @@ function bonusTiles(n, me){
     np: () => tile("np", "/", `<div class="qplogo">Nice Pull</div>`, "Five prompts, and the deeper the pull, the bigger the points.", m ? `🎣 ${m.total} today` : "Play"),
     qp: () => tile("qp", "/quick", `<div class="qplogo">${QP_LOGO}</div>`, "Five sports questions, and the faster you tap, the more you score.",
       !hasQ ? "Back tomorrow" : qd ? `⚡ ${qpFmt(q.total)} today` : "Play"),
-    pp: () => tile("pp", "/party", `<div class="pplogo">${PP_LOGO}</div>`, "Name as many dudes as you can in 60 seconds.",
+    pp: () => tile("pp", "/party", `<div class="pplogo">${PP_LOGO}</div>`, "One category. 60 seconds. Go.",
       !pr ? "Back tomorrow" : pd ? `🎉 ${ppDudes(p.hits.length, pr)}` : "Play") };
   return `<div class="bonustiles">` + ["np", "qp", "pp"].filter(k => k !== (me || "np")).map(k => T[k]()).join("") + `</div>`;
 }
@@ -3129,8 +3129,8 @@ const ppMem = {};
 const ppGet = n => (PREVIEW ? ppMem : ppAll())[n] || null;
 const ppPut = (n, rec) => { if(PREVIEW){ ppMem[n] = rec; return; } try { const s = ppAll(); s[n] = rec; localStorage.setItem(PP_KEY, JSON.stringify(s)); } catch(e) {} };
 const ppSum = hits => hits.reduce((s, h) => s + h.pts, 0);
-// what this category counts: dudes, or cities when the answers are places
-const ppNoun = (p, k) => p && p.kind === "place" ? (k === 1 ? "city" : "cities") : (k === 1 ? "dude" : "dudes");
+// the count is always "pulls", whatever the category is (Austin, Dec 28)
+const ppNoun = (p, k) => k === 1 ? "pull" : "pulls";
 const ppAskFor = p => p && p.kind === "place" ? "Name a city…" : "Name a guy…";
 const ppDudes = (k, p) => `${k} ${ppNoun(p, k)}`;
 let PP = null;   // the run in progress: {n, p, hits, seen, t0, raf, running}
@@ -3142,7 +3142,7 @@ function ppCardHTML(n){
   if(rec && rec.done) return `<a class="card ppcard" href="/party" data-nav="/party"><div class="label">🎉 Daily bonus</div><div class="pplogo">${PP_LOGO}</div>
     <div class="sub">You named <b style="color:#fff">${ppDudes(rec.hits.length, p)}</b> today.</div><span class="btn ghost" style="display:block">See your Pull Party</span></a>`;
   return `<a class="card ppcard" href="/party" data-nav="/party"><div class="label">🎉 Daily bonus</div><div class="pplogo">${PP_LOGO}</div>
-    <div class="sub">One category. 60 seconds. Name as many dudes as you can.</div><span class="btn" style="display:block">Play Pull Party</span></a>`;
+    <div class="sub">One category. 60 seconds. Go.</div><span class="btn" style="display:block">Play Pull Party</span></a>`;
 }
 function ppView(v){
   ["ppHome", "ppTitle", "ppPlay", "ppRes"].forEach(id => $(id).classList.toggle("hide", id !== v));
@@ -3166,7 +3166,7 @@ function openParty(anchor){
   // the category stays secret until they tap to play (Austin, Dec 28)
   $("ppCard").innerHTML = `<div class="card" style="border-color:var(--cyan,#12c4dc);text-align:center"><div class="label">Today's Pull Party · #${t}</div>
     <p class="sub" style="margin:10px 0 0">Tap play to see today's category. You get a few seconds to read it, then 3-2-1 and the clock starts.</p>
-    <div class="pprules"><span>⏱️ 60 seconds</span><span>One point per dude</span><span>Misses don't stop the clock</span></div>
+    <div class="pprules"><span>⏱️ 60 seconds</span><span>One point per pull</span><span>Misses don't stop the clock</span></div>
     <button class="btn" id="ppGo" style="margin-top:14px">Play Pull Party</button></div>`;
   $("ppGo").onclick = () => ppAsk(t);
 }
