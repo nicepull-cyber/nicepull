@@ -1000,7 +1000,7 @@
     <div class="missmsg" id="missMsg"></div>
     <div id="missList"></div>
     <button class="btn" id="lockBtn">Lock it in</button>
-    <p class="hint" id="hint">Wrong guesses don't end it. Keep naming guys until you hit one or the clock runs out. Spelling doesn't have to be perfect.</p>
+    <p class="hint" id="hint">Wrong guesses don't end it. Keep naming guys until you hit one or the clock runs out. Last names work, except the really common ones. Spelling doesn't have to be perfect.</p>
   </section>
 
   <!-- REVEAL -->
@@ -1227,6 +1227,36 @@ function matchOther(text){
 // "G · 2015–16" style label so same-name guys don't get mistaken for someone famous
 function tagOf(i){ const m = META[i]; if(!m) return ""; const [pos,a,b] = m.split("|"); return [pos, a === b ? a : a + "–" + b.slice(2)].filter(Boolean).join(" · "); }
 
+// The surname hack (Austin, Dec 28): typing just "Smith" or "Jones" used to land a Nice Pull or deeper on up to half of all questions.
+// These names do that blind on 15%+ of questions, so on their own they only count for a Chalk / Box Score Guy (the one everybody means).
+// Otherwise judge() says how:"which" and the game asks for the other half of the name: not a miss, clock keeps running.
+// It asks whether or not one of them fits, so the question gives nothing away. Every other last name still works alone.
+// List built by tools/common_names.js; re-run it after big bank changes.
+const COMMON = new Set("aaron adams alexander allen anderson andre anthony austin bailey baker barnes bell bennett blake bobby bradley brandon brian brooks brown bryant butler campbell carter chandler charles chris christian clark coleman collins cook cooper corey craig crawford curtis daniel daniels danny david davis dennis douglas eddie edwards ellis evans floyd ford foster frank garrett george gibson glenn gordon graham grant gray green griffin hall hamilton harper harris harrison hayes henderson henry hill howard hughes hunter jackson james jason jefferson jenkins jimmy johnson jones jordan joseph justin keith kelly kenny kevin king larry lee leonard lewis lucas marcus marshall martin mason michael miller mitchell moore morgan morris murphy murray nelson oliver parker patrick patterson perry phillips porter powell price reed reggie richard richardson robert roberts robinson rogers ross russell sanders scott simmons smith spencer steve stewart taylor terry thomas thompson travis tucker turner tyler vincent walker wallace ward warren washington watson white williams willis wilson wright young".split(" "));
+const firstGiven = p => /x_fn_[A-Z]/.test(p.id || "");   // "first name Andre" questions: the first name is already on screen
+const properName = s => s.charAt(0).toUpperCase() + s.slice(1);
+// the common name a guess leans on: "smith", "Smiht" (typo of one), "J Smith"
+function commonIn(text, m){
+  const k = norm(text), toks = text.trim().split(/\s+/);
+  if(toks.length === 1){
+    if(COMMON.has(k)) return k;
+    if(m && m.how === "lastspell") return LASTS[m.i].find(l => COMMON.has(l) && dist(k, l, 2) <= 2) || null;
+    return null;
+  }
+  const lk = lastOf(text);
+  return m && m.how === "spell" && toks.length === 2 && norm(toks[0]).length === 1 && COMMON.has(lk) ? lk : null;
+}
+// The next guess after "Which Smith?": "Rusty" means Rusty Smith (and "Redd" after "Which Michael?" means Michael Redd). Anything that isn't one of them is judged on its own.
+function judgeAfter(prompt, text, which){
+  const alone = () => judge(prompt, text);
+  if(!which || /\s/.test(text.trim())) return alone();
+  const full = text.trim() + " " + properName(which), k = norm(text), r = judge(prompt, full);
+  if(r.t >= 0 && (r.how === "exact" || (r.how === "nick" && (NICK_OF.has(k) || FIRSTS[r.i].some(f => f.startsWith(k)))))) return r;
+  const r2 = judge(prompt, properName(which) + " " + text.trim());   // "Which Michael?" "Redd"
+  if(r2.t >= 0 && r2.how === "exact") return r2;
+  const a = alone();
+  return a.t < 0 && BY_NORM.has(norm(full)) ? r : a;   // a real Joe Smith who doesn't fit: say so
+}
 function judge(prompt, text){
   const pool = prompt.t.flat();
   if(prompt.kind === "team"){   // a wheel answer is exact: "2016 Cleveland Cavaliers"
@@ -1260,6 +1290,10 @@ function judge(prompt, text){
     return {name: named ? NAMES[o.i][0] : text.trim(), t:-1, how: named ? "nickplayer" : "nick"};
   }
   const m = matchIn(text, pool, i => tier.get(i));
+  if(!firstGiven(prompt) && !(m && (m.how === "exact" || m.how === "alias" || tier.get(m.i) <= 1))){
+    const c = commonIn(text, m);
+    if(c) return {name:properName(c), t:-1, how:"which", which:c};
+  }
   if(m) return {...m, name:NAMES[m.i][0], t:tier.get(m.i)};
   // below the cut on big roster prompts
   if(prompt.x && prompt.x.length){ const tm = matchIn(text, prompt.x, () => 0); if(tm) return {name:NAMES[tm.i][0], t:-1, how:"trim"}; }
@@ -1595,9 +1629,9 @@ function nextPrompt(){
   $("sub").innerHTML = `${esc(scope)}` + (rule ? `<span class="rule">${esc(rule)}</span>` : "") + `<span class="count">${p.t.flat().length} valid answers</span>`;
   const team = p.kind === "team" && p.wheel;
   $("tlock").classList.toggle("hide", !team); $("whead").classList.toggle("hide", !(team && team.season)); $("decs").classList.toggle("hide", !team); $("inputwrap").classList.toggle("hide", !!team);
-  $("hint").textContent = team ? "45 seconds on this one. Spin both wheels, then lock it in. Wrong guesses don't end it." : "Wrong guesses don't end it. Keep naming guys until you hit one or the clock runs out. Spelling doesn't have to be perfect.";
+  $("hint").textContent = team ? "45 seconds on this one. Spin both wheels, then lock it in. Wrong guesses don't end it." : "Wrong guesses don't end it. Keep naming guys until you hit one or the clock runs out. Last names work, except the really common ones. Spelling doesn't have to be perfect.";
   if(team) setupWheels(p); else { YW = TW = null; }
-  $("answer").value = ""; misses = [];
+  $("answer").value = ""; misses = []; which = null; asked = false; $("answer").placeholder = "Name a guy…";
   $("missMsg").innerHTML = ""; $("missList").innerHTML = "";
   show("play");
   if(!team) setTimeout(()=>$("answer").focus(), 50);
@@ -1620,11 +1654,20 @@ $("answer").addEventListener("keydown", e => {
 $("answer").addEventListener("focus", () => setTimeout(() => { try { $("clock").scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch(e) {} }, 350));
 $("lockBtn").onclick = () => { if(YW && TW && cur() && cur().kind === "team"){ submit(teamAnswer()); return; } if($("answer").value.trim()) submit($("answer").value); else $("answer").focus(); };
 
-let misses = [];
+let misses = [], which = null, asked = false;   // which: the last name we just asked about; asked: they did guess, so running out isn't Ur a Bum
+const askWhich = r => `<b>Which ${esc(r.name)}?</b> Too common on its own. Add the rest of the name. Not a miss.`;
 function submit(raw){
   if(locked) return;
   const p = cur();
-  const r = raw ? judge(p, raw) : {name:null, t:-1, how:"timeout"};
+  const r = raw ? judgeAfter(p, raw, which) : {name:null, t:-1, how:"timeout"};
+  which = null; $("answer").placeholder = "Name a guy…";
+  if(raw && r.how === "which"){
+    which = r.which; asked = true;
+    logGuess(p, raw, r);
+    $("missMsg").innerHTML = askWhich(r);
+    $("answer").value = ""; $("answer").placeholder = `Which ${r.name}?`; $("answer").focus();
+    return;
+  }
   // wrong guess with time left: stay on the prompt and let them keep guessing
   if(raw && r.t < 0){
     misses.push(r.name);
@@ -1639,7 +1682,7 @@ function submit(raw){
   }
   locked = true;
   clearInterval(timerId);
-  const bum = !raw && misses.length === 0;
+  const bum = !raw && misses.length === 0 && !asked;
   const tier = r.t >= 0 ? TIERS[r.t] : BUM, m = multAt(round, idx), pts = tier.pts * m;
   results.push({q:p.q, s:p.s, d:p.d, name:r.name, tier, t:r.t, pts, m, timeout:!raw, misses:misses.length, bum});
 
@@ -3104,7 +3147,7 @@ function ppStart(n){
   $("ppSub").innerHTML = esc(scope || "") + (rule ? `<span class="rule">${esc(rule)}</span>` : "") + `<span class="count">${p.t.flat().length} valid answers</span>`;
   $("ppHits").innerHTML = ""; $("ppMsg").innerHTML = ""; $("ppRun").textContent = "0 dudes";
   $("ppSecs").textContent = PP_TIME; $("ppBar").style.width = "100%"; $("ppTimer").classList.remove("low");
-  const inp = $("ppIn"); inp.value = ""; inp.disabled = false;
+  const inp = $("ppIn"); inp.value = ""; inp.placeholder = "Name a guy…"; inp.disabled = false;
   try { inp.focus(); } catch(e) {}                 // inside the tap, so the phone keyboard comes up now
   const num = $("ppCdN"), steps = ["3", "2", "1", "GO!"], run = PP;
   const show_ = k => { num.textContent = steps[k]; num.classList.remove("tick", "go"); void num.offsetWidth; num.classList.add("tick"); if(k === 3) num.classList.add("go");
@@ -3118,7 +3161,7 @@ function ppGo(){
   ppPut(PP.n, { started: Date.now(), hits: [] });   // the run counts from here
   PP.counting = false; PP.running = true; PP.t0 = performance.now();
   $("ppPlay").classList.remove("counting");
-  const inp = $("ppIn"); inp.value = ""; try { inp.focus(); } catch(e) {}
+  const inp = $("ppIn"); inp.value = ""; inp.placeholder = "Name a guy…"; try { inp.focus(); } catch(e) {}
   const frame = () => {
     if(!PP || !PP.running) return;
     const t = (performance.now() - PP.t0) / 1000, left = Math.max(0, PP_TIME - t);
@@ -3137,7 +3180,9 @@ function ppGuess(){
   if(!PP || !PP.running) return;
   const inp = $("ppIn"), text = inp.value.trim(); if(!text) return;
   inp.value = "";
-  const r = judge(PP.p, text), wrap = $("ppWrap");
+  const r = judgeAfter(PP.p, text, PP.which), wrap = $("ppWrap");
+  PP.which = null; inp.placeholder = "Name a guy…";
+  if(r.how === "which"){ PP.which = r.which; $("ppMsg").innerHTML = askWhich(r); inp.placeholder = `Which ${r.name}?`; return; }
   const bump = () => { wrap.classList.remove("ppshake"); void wrap.offsetWidth; wrap.classList.add("ppshake"); };
   if(r.t >= 0 && r.i !== undefined){
     if(PP.seen.has(r.i)){ $("ppMsg").innerHTML = `Already got <b>${esc(r.name)}</b>.`; bump(); return; }
