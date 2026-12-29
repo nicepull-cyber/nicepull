@@ -885,6 +885,7 @@
       <div class="sharerow"><button class="btn" id="ppCopy">Copy results</button><button class="btn ghost" id="ppSend">Share ↗</button></div>
       <textarea id="ppShareText" rows="5" class="hide" readonly></textarea>
       <a class="btn ghost" href="/" data-nav="/" style="display:block;text-decoration:none;text-align:center">Back to Nice Pull</a>
+      <button class="btn hide" id="ppAgain" style="margin-top:10px">🔁 Play again (test link only)</button>
     </div>
     <div id="ppBoardWrap" style="scroll-margin-top:14px"><div class="card"><div class="label">🎉 Pull Party scoreboard</div><div id="ppBoard"></div></div></div>
   </section>
@@ -3075,8 +3076,9 @@ function ppCardHTML(n){
     <div class="sub">One category. 60 seconds. Name as many dudes as you can.</div><span class="btn" style="display:block">Play Pull Party</span></a>`;
 }
 function ppView(v){ ["ppHome", "ppPlay", "ppRes"].forEach(id => $(id).classList.toggle("hide", id !== v)); $("ppBoardWrap").classList.toggle("hide", v === "ppPlay"); if(v !== "ppPlay") ppRenderBoard(); }
+const ppDay = () => { const v = PREVIEW ? +new URLSearchParams(location.search).get("pp") : 0; return v && ppPrompt(v) ? v : todayGame(); };
 function openParty(anchor){
-  const t = todayGame(), p = t !== null ? ppPrompt(t) : null, rec = p ? ppGet(t) : null;
+  const t = ppDay(), p = t !== null ? ppPrompt(t) : null, rec = p ? ppGet(t) : null;
   if(PP && (PP.running || PP.counting)) return;
   show("party"); ppView("ppHome"); window.scrollTo(0, 0);
   if(anchor === "board") setTimeout(() => $("ppBoardWrap").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
@@ -3272,6 +3274,8 @@ function ppShowResults(n, fresh){
   $("ppShareText").classList.add("hide"); $("ppCopy").textContent = "Copy results"; $("ppSend").textContent = "Share ↗";
   $("ppStage").classList.remove("go");
   if(fresh) setTimeout(() => ppReveal(total), 120);
+  $("ppAgain").classList.toggle("hide", !PREVIEW);
+  $("ppAgain").onclick = () => { delete ppMem[n]; openParty(); };
 }
 $("ppCopy").onclick = async () => {
   const txt = $("ppShareText").value;
