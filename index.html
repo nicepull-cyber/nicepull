@@ -3055,6 +3055,7 @@ window.qpRenderBoard = qpRenderBoard;
 // ---------- PULL PARTY (Austin, Dec 27, 2026) ----------
 // One big category a day from the Nice Pull bank (data.json "party": game -> prompt id). 60 seconds to name as many as you can.
 // Score is a raw count: one per guy (Austin, Dec 27: "I just want a raw count to start"). Misses shake and the clock keeps running.
+const PP_READ = 3000;   // ms on the title card before 3-2-1
 const PP_TIME = 60, PP_KEY = "np-pullparty-v1";
 const PP_LOGO = `Pull <span>Party</span>`;
 const ppPrompt = n => { const id = (window.PARTY || {})[String(n)]; return id ? (BANK.find(p => p.id === id) || null) : null; };
@@ -3090,12 +3091,11 @@ function openParty(anchor){
       <div class="sub" style="margin:4px 0 10px">${rec.hits.length === 1 ? "dude" : "dudes"}</div><button class="btn ghost" id="ppSee">See your Pull Party</button></div>`;
     $("ppSee").onclick = () => ppShowResults(t); return;
   }
-  const [scope, rule] = (p.sub || "").split(" | ");
-  $("ppCard").innerHTML = `<div class="card" style="border-color:var(--cyan,#12c4dc)"><div class="label">Today's category · #${t}</div>
-    <div style="margin-top:10px">${p.s && SPORT[p.s] ? `<span class="schip s-${p.s}">${SPORT[p.s]}</span>` : ""}</div>
-    <div class="ppq">${esc(p.q)}</div>${scope ? `<div class="sub" style="margin:0">${esc(scope)}${rule ? `<span class="rule">${esc(rule)}</span>` : ""}</div>` : ""}
+  // the category stays secret until they tap to play (Austin, Dec 28)
+  $("ppCard").innerHTML = `<div class="card" style="border-color:var(--cyan,#12c4dc);text-align:center"><div class="label">Today's Pull Party · #${t}</div>
+    <p class="sub" style="margin:10px 0 0">Tap play to see today's category. You get a few seconds to read it, then 3-2-1 and the clock starts.</p>
     <div class="pprules"><span>⏱️ 60 seconds</span><span>One point per dude</span><span>Misses don't stop the clock</span></div>
-    <button class="btn" id="ppGo" style="margin-top:14px">Start the clock</button></div>`;
+    <button class="btn" id="ppGo" style="margin-top:14px">Play Pull Party</button></div>`;
   $("ppGo").onclick = () => ppStart(t);
 }
 function ppStart(n){
@@ -3118,8 +3118,8 @@ function ppStart(n){
   const show_ = k => { num.textContent = steps[k]; num.classList.remove("tick", "go"); void num.offsetWidth; num.classList.add("tick"); if(k === 3) num.classList.add("go");
     $("ppCdK").textContent = k === 3 ? "Name 'em" : "Read it. Clock starts in"; };
   num.textContent = ""; $("ppCdK").textContent = "Read it. Clock starts in";
-  steps.forEach((_, k) => setTimeout(() => { if(PP === run) show_(k); }, 1500 + k * 1000));
-  setTimeout(() => { if(PP === run) ppGo(); }, 1500 + 3 * 1000 + 350);
+  steps.forEach((_, k) => setTimeout(() => { if(PP === run) show_(k); }, PP_READ + k * 1000));
+  setTimeout(() => { if(PP === run) ppGo(); }, PP_READ + 3 * 1000 + 350);
 }
 function ppGo(){
   if(!PP || PP.running) return;
