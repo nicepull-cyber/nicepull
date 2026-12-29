@@ -164,7 +164,7 @@ Q = [
 ("NHL", "Who has the most career wins by a goalie?", "Martin Brodeur", ["Patrick Roy", "Marc-André Fleury", "Dominik Hasek"], "691, almost all with the Devils."),
 ("NHL", "Who scored the most goals in one NHL season?", "Wayne Gretzky", ["Brett Hull", "Mario Lemieux", "Alex Ovechkin"], "92 in 1981-82. Hull's best was 86."),
 ("NHL", "Who has the most goals in NHL history?", "Alex Ovechkin", ["Wayne Gretzky", "Gordie Howe", "Jaromír Jágr"], "He passed Gretzky's 894 in April 2025."),
-("Soccer", "Who has scored the most World Cup goals?", "Miroslav Klose", ["Ronaldo", "Lionel Messi", "Pelé"], "16 for Germany. Brazil's Ronaldo has 15."),
+("Soccer", "Who has scored the most World Cup goals?", "Kylian Mbappé", ["Ronaldo", "Lionel Messi", "Miroslav Klose"], "22 for France. He and Messi (21) both passed Klose's 16 at the 2026 World Cup."),
 ("Soccer", "Which country has won the most World Cups?", "Brazil", ["Germany", "Italy", "Argentina"], "Five. Germany and Italy have four."),
 ("Soccer", "Who won the first World Cup in 1930?", "Uruguay", ["Brazil", "Argentina", "Italy"], "They hosted it too, and beat Argentina in the final."),
 ("Tennis", "Who has won the most men's Grand Slam singles titles?", "Novak Djokovic", ["Rafael Nadal", "Roger Federer", "Pete Sampras"], "He passed Nadal and Federer for the record."),
