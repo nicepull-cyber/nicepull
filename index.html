@@ -784,6 +784,16 @@
   .ppshake{animation:qpShake .34s cubic-bezier(.36,.07,.19,.97) both}
   .pptiers{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px;font-size:15px}
   .ppstrip{font-size:22px;letter-spacing:2px;line-height:1.5;margin:8px 0 2px;word-break:break-all}
+  /* "Ready to party?" pop-up between the play button and the category (Austin, Dec 28) */
+  #ppAsk{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,2,8,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+  #ppAsk.hide{display:none}
+  #ppAsk .box{position:relative;width:100%;max-width:320px;box-sizing:border-box;text-align:center;padding:34px 20px 20px;border-radius:16px;border:1px solid var(--cyan,#12c4dc);
+    background:linear-gradient(180deg,#120a26,#05060f);box-shadow:0 0 0 1px rgba(255,31,142,.35),0 0 44px -6px rgba(18,196,220,.75);animation:ppAskIn .28s cubic-bezier(.2,1.5,.4,1)}
+  #ppAsk h2{font:italic 700 34px/1.05 'Chakra Petch',sans-serif;text-transform:uppercase;margin:6px 0 10px;color:#fff;text-shadow:0 0 14px var(--pink,#ff1f8e)}
+  #ppAsk p{margin:0;font-size:14px;line-height:1.45;color:var(--chalk)}
+  #ppAskX{position:absolute;top:4px;right:4px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--chalk);font-size:20px;line-height:44px;cursor:pointer}
+  @keyframes ppAskIn{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
+  @media (prefers-reduced-motion:reduce){#ppAsk .box{animation:none}}
   /* Pull Party title card + 3-2-1 before the clock starts (Austin, Dec 28: people want to read the whole question first) */
   #ppCd{display:none;text-align:center;margin:18px 0 6px}
   #ppPlay.counting #ppCd{display:block}
@@ -890,6 +900,14 @@
     </div>
     <div id="ppBoardWrap" style="scroll-margin-top:14px"><div class="card"><div class="label">🎉 Pull Party scoreboard</div><div id="ppBoard"></div></div></div>
   </section>
+
+  <div id="ppAsk" class="hide" role="dialog" aria-modal="true" aria-labelledby="ppAskT">
+    <div class="box"><button id="ppAskX" type="button" aria-label="Close">✕</button>
+      <div style="font-size:40px;line-height:1" aria-hidden="true">🎉</div>
+      <h2 id="ppAskT">Ready to party?</h2>
+      <p>You get one run a day. Once you see the category, you're in.</p>
+      <button class="btn" id="ppAskGo" type="button" style="margin-top:16px">Let's party</button></div>
+  </div>
 
   <!-- QUICK PULL bonus game -->
   <section id="bonus" class="hide">
@@ -3131,12 +3149,22 @@ function openParty(anchor){
     <p class="sub" style="margin:10px 0 0">Tap play to see today's category. You get a few seconds to read it, then 3-2-1 and the clock starts.</p>
     <div class="pprules"><span>⏱️ 60 seconds</span><span>One point per dude</span><span>Misses don't stop the clock</span></div>
     <button class="btn" id="ppGo" style="margin-top:14px">Play Pull Party</button></div>`;
-  $("ppGo").onclick = () => ppStart(t);
+  $("ppGo").onclick = () => ppAsk(t);
 }
+function ppAsk(n){
+  const m = $("ppAsk"), close = () => { m.classList.add("hide"); document.removeEventListener("keydown", key); };
+  const key = e => { if(e.key === "Escape") close(); };
+  m.classList.remove("hide"); document.addEventListener("keydown", key); $("ppAskGo").focus();
+  $("ppAskX").onclick = close;
+  m.onclick = e => { if(e.target === m) close(); };
+  $("ppAskGo").onclick = () => { close(); ppStart(n); };   // same tap, so the phone keyboard still opens
+}
+window.addEventListener("popstate", () => $("ppAsk").classList.add("hide"));
 function ppStart(n){
   const p = ppPrompt(n); if(!p) return;
   if(ppGet(n)) return openParty();
   // title card first: the category sits big on screen, then 3-2-1, then the 60 seconds start
+  ppPut(n, { started: Date.now(), hits: [] });       // they've said yes and are about to see the category: this is today's run
   PP = { n, p, hits: [], seen: new Set(), t0: 0, running: false, counting: true };
   show("party"); ppView("ppPlay"); window.scrollTo(0, 0);
   $("ppPlay").classList.add("counting");
@@ -3158,7 +3186,6 @@ function ppStart(n){
 }
 function ppGo(){
   if(!PP || PP.running) return;
-  ppPut(PP.n, { started: Date.now(), hits: [] });   // the run counts from here
   PP.counting = false; PP.running = true; PP.t0 = performance.now();
   $("ppPlay").classList.remove("counting");
   const inp = $("ppIn"); inp.value = ""; inp.placeholder = "Name a guy…"; try { inp.focus(); } catch(e) {}
