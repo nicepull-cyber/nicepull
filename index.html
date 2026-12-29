@@ -751,6 +751,8 @@
   .btile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 10px 14px;border-radius:14px;text-decoration:none;color:inherit;
     background:linear-gradient(180deg,rgba(14,8,30,.92),rgba(4,6,14,.92));border:1px solid var(--line)}
   .btile.qp{border-color:#ffc93a;box-shadow:0 0 0 1px rgba(255,201,58,.2),0 0 22px -8px rgba(255,201,58,.7)}
+  .btile.np{border-color:var(--pink,#ff1f8e);box-shadow:0 0 0 1px rgba(255,31,142,.2),0 0 22px -8px rgba(255,31,142,.7)}
+  .btile.np .bt{color:var(--pink,#ff1f8e);border:1px solid rgba(255,31,142,.6)}
   .btile.pp{border-color:var(--cyan,#12c4dc);box-shadow:0 0 0 1px rgba(18,196,220,.2),0 0 22px -8px rgba(18,196,220,.7)}
   .btile .qplogo{font:italic 700 21px 'Chakra Petch',sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 0 10px var(--pink,#ff1f8e)}
   .btile .pplogo{font-size:21px;margin:0}
@@ -853,7 +855,6 @@
       <h1 class="pplogo">Pull <span>Party</span></h1>
       <p class="tag" style="margin-top:8px">One category a day. 60 seconds. Name as many dudes as you can.</p>
       <div id="ppCard"></div>
-      <div id="ppMain"></div>
     </div>
     <div id="ppPlay" class="hide">
       <div class="top" style="margin-top:12px"><span id="ppNum">Pull Party</span><span class="score-pill" id="ppRun">0 dudes</span></div>
@@ -908,7 +909,6 @@
     <h1 class="qplogo qphero">Quick<svg class="qpbolt" viewBox="0 0 24 40" aria-hidden="true"><path d="M15 1 L3 22 H11 L8 39 L21 15 H13 Z"/></svg>Pull</h1>
     <p class="tag" style="margin-top:10px">Today's five-question sports trivia sprint. Tap 1 of 4, 15 seconds each. The faster you answer, the more you score.</p>
     <div id="qhGift"></div>
-    <div id="qhMain"></div>
     <div id="board" style="scroll-margin-top:14px"><div class="card"><div class="label">⚡ Quick Pull scoreboard</div><div id="qhBoard"></div></div></div>
   </section>
 
@@ -2888,7 +2888,7 @@ function qpShowResults(n, strike){
   $("qpShareText").value = `Nice Pull · Quick Pull 🎁 #${n}\nnicepull.io/quick?s=qs\n${grid}\n${qpFmt(rec.total)} pts`;
   $("qpShareText").classList.add("hide");
   $("qpCopy").textContent = "Copy results"; $("qpSend").textContent = "Share ↗";
-  $("qpMain").innerHTML = qpMainNudge();
+  $("qpMain").innerHTML = bonusTiles(n, "qp");
   show("bonusRes"); window.scrollTo(0, 0);
   if(strike) qpStrike($("qpTotal"));
 }
@@ -2957,15 +2957,6 @@ function qpLockCard(){
   return `<a class="card qplock" href="/quick" data-nav="/quick" style="display:block;text-decoration:none;color:inherit"><div class="label">🎁 Bonus game</div>
     <div class="qplogo">${QP_LOGO}</div><div class="sub" style="margin:0">🔒 Unlocks when you finish today's game.</div></a>`;
 }
-// after Quick Pull (and on its landing page): point anyone who hasn't played today's main game at it
-function qpMainNudge(){
-  const t = todayGame(); if(t === null) return "";
-  const rec = loadScores()[t];
-  if(rec) return "";
-  return `<div class="card" style="text-align:center;border-color:var(--accent)"><div class="label">Today's main game</div>
-    <h3 style="margin:6px 0 4px">Nice Pull #${t} is waiting</h3><p class="sub" style="margin:0 0 4px">Five prompts. Name a guy who fits. The deeper the pull, the bigger the points.</p>
-    <a class="btn" href="/" data-nav="/" style="display:block;text-decoration:none;text-align:center">Play today's Nice Pull</a></div>`;
-}
 // From Game #31 (Dec 26) the homepage shows Quick Pull open; it's still suggested (the gift) after the main game
 const QP_OPEN_FROM = 31;
 function qpOpenCard(t){
@@ -2974,17 +2965,20 @@ function qpOpenCard(t){
     <div class="qplogo">${QP_LOGO}</div><div class="sub" style="margin:0 0 10px">${done ? `You scored <b style="color:#fff">${qpFmt(rec.total)}</b> today. See the board.` : "5 questions. Tap 1 of 4. 15 seconds each."}</div>
     <span class="btn ghost" style="display:block">${done ? "Quick Pull scoreboard" : "Play Quick Pull"}</span></a>`;
 }
-// Quick Pull and Pull Party side by side, where the present used to be (Austin, Dec 27, 2026)
-function bonusTiles(n){
+// The other two games side by side. Each game's results screen shows the two you're not on; pregame screens show none (Austin, Dec 28).
+function bonusTiles(n, me){
   if(n === null || n === undefined) return "";
   const q = qpSet(n) ? qpGet(n) : null, hasQ = !!qpSet(n), qd = q && q.done;
   const pr = typeof ppPrompt === "function" && ppPrompt(n), p = pr ? ppGet(n) : null, pd = p && p.done;
+  const m = loadScores()[n];
   const tile = (cls, href, logo, line, btn) => `<a class="btile ${cls}" href="${href}" data-nav="${href}">${logo}<p>${line}</p><span class="bt">${btn}</span></a>`;
-  return `<div class="bonustiles">` +
-    tile("qp", "/quick", `<div class="qplogo">${QP_LOGO}</div>`, "Five sports questions, and the faster you tap, the more you score.",
-      !hasQ ? "Back tomorrow" : qd ? `⚡ ${qpFmt(q.total)} today` : "Play") +
-    tile("pp", "/party", `<div class="pplogo">${PP_LOGO}</div>`, "Name as many dudes as you can in 60 seconds.",
-      !pr ? "Back tomorrow" : pd ? `🎉 ${ppDudes(p.hits.length)}` : "Play") + `</div>`;
+  const T = {
+    np: () => tile("np", "/", `<div class="qplogo">Nice Pull</div>`, "Five prompts, and the deeper the pull, the bigger the points.", m ? `🎣 ${m.total} today` : "Play"),
+    qp: () => tile("qp", "/quick", `<div class="qplogo">${QP_LOGO}</div>`, "Five sports questions, and the faster you tap, the more you score.",
+      !hasQ ? "Back tomorrow" : qd ? `⚡ ${qpFmt(q.total)} today` : "Play"),
+    pp: () => tile("pp", "/party", `<div class="pplogo">${PP_LOGO}</div>`, "Name as many dudes as you can in 60 seconds.",
+      !pr ? "Back tomorrow" : pd ? `🎉 ${ppDudes(p.hits.length)}` : "Play") };
+  return `<div class="bonustiles">` + ["np", "qp", "pp"].filter(k => k !== (me || "np")).map(k => T[k]()).join("") + `</div>`;
 }
 // signed-in Quick Pull scores go to qp_plays (the Quick Pull scoreboard); local ones upload on the next visit
 async function qpCloudPush(n, rec){
@@ -3011,7 +3005,6 @@ function openQuick(anchor){
       <p class="sub" style="margin:8px 0 12px">5 questions. Tap 1 of 4. 15 seconds each.</p><button class="btn" id="qhGo">Start Quick Pull</button></div>`;
     $("qhGo").onclick = () => qpStart(t);
   }
-  $("qhMain").innerHTML = qpMainNudge();
   show("quickHome");
   if(anchor === "board") setTimeout(() => $("board").scrollIntoView({ behavior: "smooth", block: "start" }), 60); else window.scrollTo(0, 0);
   qpRenderBoard();
@@ -3083,7 +3076,6 @@ function openParty(anchor){
   if(PP && (PP.running || PP.counting)) return;
   show("party"); ppView("ppHome"); window.scrollTo(0, 0);
   if(anchor === "board") setTimeout(() => $("ppBoardWrap").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-  $("ppMain").innerHTML = typeof qpMainNudge === "function" ? qpMainNudge() : "";
   if(!p){ $("ppCard").innerHTML = `<div class="card" style="text-align:center"><p class="sub" style="margin:0">No Pull Party today. Check back tomorrow.</p></div>`; return; }
   if(rec && !rec.done){ ppFinish(t); return; }          // left in the middle of a run: the clock already ran out
   if(rec && rec.done){
@@ -3269,7 +3261,7 @@ function ppShowResults(n, fresh){
   [[5, 3], [4, 3], [3, 2]].forEach(([ti, k]) => { for(const i of (p.t[ti] || [])){ if(k <= 0) break; if(!got.has(i)){ miss.push([i, ti]); k--; } } });
   $("ppMissed").innerHTML = miss.length ? `<div class="label">Some you left out there</div><div class="ppmiss">${miss.map(([i]) => `<span>${esc(NAMES[i][0])}</span>`).join("")}</div>
       <p class="sub" style="margin:10px 0 0">${p.t.flat().length} valid answers in all.</p>` : "";
-  $("ppResMain").innerHTML = typeof qpMainNudge === "function" ? qpMainNudge() : "";
+  $("ppResMain").innerHTML = bonusTiles(n, "pp");
   $("ppShareText").value = `Nice Pull · Pull Party 🎉 #${n}\nnicepull.io/party?s=ps\n${ppDudes(total)} in 60 seconds`;
   $("ppShareText").classList.add("hide"); $("ppCopy").textContent = "Copy results"; $("ppSend").textContent = "Share ↗";
   $("ppStage").classList.remove("go");
