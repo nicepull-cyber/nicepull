@@ -2966,7 +2966,7 @@ function qpShowResults(n, strike){
   $("qpBreak").innerHTML = `<div class="label" style="margin-bottom:6px">Your answers</div>` + set.q.map((q, k) => { const a = rec.ans[k] || {ok:false, pts:0, pick:-1, timeout:true};
     return `<div class="qprow"><div><b>${esc(q.q)}</b><small>${a.ok ? `${esc(q.o[q.a])} · ${a.t.toFixed(2)}s` : `${a.timeout ? "Time's up" : "You said " + esc(q.o[a.pick])} · answer: ${esc(q.o[q.a])}`}</small></div>
       <div class="r">${qpSpeed(a).e} ${a.ok ? qpFmt(a.pts) : "0"}</div></div>`; }).join("");
-  $("qpShareText").value = `Quick Pull #${n}\nnicepull.io/quick?s=qs\n${grid}\n${qpFmt(rec.total)} pts`;
+  $("qpShareText").value = `Quick Pull ⚡ #${n}\nnicepull.io/quick?s=qs\n${grid}\n${qpFmt(rec.total)} pts`;
   $("qpShareText").classList.add("hide");
   $("qpCopy").textContent = "Copy results"; $("qpSend").textContent = "Share ↗";
   $("qpMain").innerHTML = bonusTiles(n, "qp");
