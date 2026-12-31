@@ -761,6 +761,17 @@
   .btile.qp .bt{color:#ffc93a;border:1px solid rgba(255,201,58,.6)}
   .btile.pp .bt{color:var(--cyan,#12c4dc);border:1px solid rgba(18,196,220,.6)}
   @media (max-width:340px){.btile .qplogo,.btile .pplogo{font-size:18px}.btile p{font-size:12px}}
+  /* home page: all three games on one phone screen, no scrolling (Austin, Dec 30) */
+  #start .sportrow{margin-top:34px}
+  #start .tag{margin:10px 0 0}
+  #start #playBtn{margin-top:16px}
+  #start #gameBtns .hint{font-size:14px;margin:10px 0 0}
+  #start .bonustiles{margin-top:12px}
+  #start .btile{gap:7px;padding:13px 10px 12px}
+  #homeLinks .btn{margin-top:12px}
+  .linkrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .linkrow .btn{padding-left:6px;padding-right:6px;font-size:13px;letter-spacing:.06em;white-space:nowrap}
+  @media (max-height:600px){#start .sportrow{display:none}#start .tag{margin-top:26px;font-size:14px;line-height:1.35}#start #playBtn{margin-top:12px;padding-top:13px;padding-bottom:13px}#start .btile{gap:5px;padding:10px 8px}#start .btile p{font-size:12px;line-height:1.3}}
   .qplock .qplogo{font-size:26px;margin:6px 0 4px}
   .tile.lock{opacity:.4}
 </style>
@@ -964,12 +975,13 @@
     
     <h1 class="logo"><b>Nice</b><br><span>Pull</span></h1>
     <h2 class="kicker">Daily sports trivia for guys to name dudes</h2>
-    <div class="label" style="text-align:center;font-size:12px;white-space:nowrap;margin-top:56px">🏈 🏀 🏟️ ⚾ ⛳ 🏅 🎾</div>
+    <div class="label sportrow" style="text-align:center;font-size:12px;white-space:nowrap">🏈 🏀 🏟️ ⚾ ⛳ 🏅 🎾</div>
     <p class="tag">Five prompts. One answer each. The deeper the pull, the bigger the points. <b style="color:var(--gold,#ffc93a)">Prompt 4 counts double. Prompt 5 counts triple.</b></p>
     <button class="btn" id="playBtn" disabled>Play today's game</button>
     <div style="display:flex;flex-direction:column;gap:6px" id="gameBtns"></div>
     <div id="giftStart"></div>
     <div id="ppStart"></div>
+    <div id="homeLinks"></div>
     <div id="inviteCard"></div>
     <details class="card fold" id="howTo">
       <summary class="label"><h2 class="sh">How it works</h2><i class="tog" aria-hidden="true"></i></summary>
@@ -1466,20 +1478,20 @@ function renderStart(){
   const streak = streakNow();
   if(rec){
     $("playBtn").textContent = `See today's results · #${t}`;
-    $("gameBtns").innerHTML = `<p class="hint" style="font-size:14px;margin-top:14px">You played today's game: <b>${rec.total}</b>${streak >= 2 ? ` · 🔥 ${streak}-day streak` : ""}<br>Next game in <b id="nextIn"></b></p>`;
+    $("gameBtns").innerHTML = `<p class="hint">You played today's game: <b>${rec.total}</b>${streak >= 2 ? ` · 🔥 ${streak}-day streak` : ""}<br>Next game in <b id="nextIn"></b></p>`;
   } else {
     $("playBtn").textContent = `Play today's game · #${t}`;
-    $("gameBtns").innerHTML = `<p class="hint" style="font-size:14px;margin-top:14px">${streak >= 1
+    $("gameBtns").innerHTML = `<p class="hint">${streak >= 1
       ? `🔥 You're on a ${streak}-day streak. Play today to keep it going.` : "One game a day. One shot at it."}</p>`;
   }
   const y = t - 1, yrec = loadScores()[y];
-  if(rec && y >= 0) $("gameBtns").insertAdjacentHTML("beforeend",
-    `<button class="btn ghost" id="yBtn" style="margin-top:6px">${yrec ? (y === 0 ? "See bonus game results" : "See yesterday's results") : (y === 0 ? "Play the bonus game" : "Play yesterday's game")}${isSignedIn() ? "" : " 🔒"}</button>` +
+  $("homeLinks").innerHTML = "";   // under the other games' tiles, so all three games fit on one screen (Austin, Dec 30)
+  if(rec && y >= 0) $("homeLinks").insertAdjacentHTML("beforeend",
+    `<button class="btn ghost" id="yBtn">${yrec ? (y === 0 ? "See bonus game results" : "See yesterday's results") : (y === 0 ? "Play the bonus game" : "Play yesterday's game")}${isSignedIn() ? "" : " 🔒"}</button>` +
     `<p class="hint hide" id="yMsg" style="font-size:13px">${extraMsg(y)}</p>`);
   if($("yBtn")) $("yBtn").onclick = () => playYesterday("yMsg");
-  $("gameBtns").insertAdjacentHTML("beforeend", `<button class="btn ghost" id="statsBtn" style="margin-top:6px">Your stats 📊${isSignedIn() ? "" : " 🔒"}</button>`);
+  $("homeLinks").insertAdjacentHTML("beforeend", `<div class="linkrow"><button class="btn ghost" id="statsBtn">Your stats${isSignedIn() ? " 📊" : " 🔒"}</button><button class="btn ghost" id="boardsBtn">Scoreboard${isSignedIn() ? " 🏆" : " 🔒"}</button></div>`);
   $("statsBtn").onclick = () => { if(typeof openStats === "function") openStats(); };
-  $("gameBtns").insertAdjacentHTML("beforeend", `<button class="btn ghost" id="boardsBtn" style="margin-top:6px">Scoreboard 🏆${isSignedIn() ? "" : " 🔒"}</button>`);
   $("boardsBtn").onclick = () => openBoards();
   clearInterval(cdTimer); tick(); cdTimer = setInterval(tick, 30000);
   // deferred: renderStart can run while the game code is still loading, before Quick Pull's helpers exist
