@@ -314,7 +314,7 @@
 
   /* sign */
   .logo span{animation:flicker 7s infinite}
-  @keyframes flicker{0%,18%,21%,23%,62%,64%,100%{opacity:1}19%,22%{opacity:.35}63%{opacity:.6}}
+  @keyframes flicker{0%,18.9%,20.1%,23.7%,25%,62%,64%,100%{opacity:1}19%,20%,23.8%,24.9%{opacity:.35}63%{opacity:.6}}
   .logo b{-webkit-text-stroke:.6px rgba(210,235,255,.55)}
   #start > .label{display:flex;align-items:center;justify-content:center;gap:12px;letter-spacing:.32em}
   #start > .label::before,#start > .label::after{content:"";flex:1;max-width:70px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan));box-shadow:0 0 6px var(--cyan)}
@@ -719,7 +719,7 @@
   .qpstorm{position:fixed;inset:0;z-index:60;pointer-events:none}
   .qpcloud{position:absolute;overflow:visible;transform-origin:50% 70%;transform:scale(.15);opacity:0}
   .qpcloud .glow{opacity:0}
-  .qpstorm.on .qpcloud{animation:qpCloud .96s cubic-bezier(.3,0,.6,1) forwards}
+  .qpstorm.on .qpcloud{animation:qpCloud var(--sw,2s) cubic-bezier(.3,0,.6,1) forwards}
   @keyframes qpCloud{0%{transform:scale(.15) translateY(14px);opacity:0;filter:brightness(1.5)}
     15%{opacity:1}55%{transform:scale(.8) translate(-2px,0)}62%{transform:scale(.84) translate(2px,-1px)}
     70%{transform:scale(.9) translate(-3px,1px)}78%{transform:scale(.95) translate(3px,0)}86%{transform:scale(.98) translate(-3px,-1px)}
@@ -732,11 +732,11 @@
   .qpbig{position:absolute;inset:0;overflow:visible;opacity:0;clip-path:inset(0 0 100% 0)}
   .qpbig .b{fill:#ffc93a;stroke:#fff6c8;stroke-width:1.1;stroke-linejoin:round;filter:drop-shadow(0 0 8px #ffc93a) drop-shadow(0 0 26px #ff8a1f)}
   .qpbig .c{fill:#fff}
-  .qpstorm.hit .qpbig{opacity:1;animation:qpDrop .07s linear forwards}
+  .qpstorm.hit .qpbig{opacity:1;animation:qpDrop .07s linear forwards,qpRe .9s .07s linear forwards}@keyframes qpRe{0%,16%{opacity:1}20%{opacity:.25}26%,40%{opacity:1}46%{opacity:.15}54%,64%{opacity:.9}74%{opacity:.2}80%{opacity:.6}100%{opacity:.35}}
   @keyframes qpDrop{to{clip-path:inset(0 0 0 0)}}
   .qpstorm.out .qpbig{opacity:0;transition:opacity .3s}
   .qpflash{position:absolute;inset:0;background:#fff;opacity:0}
-  .qpstorm.hit .qpflash{animation:qpFlash .18s ease-out forwards}
+  .qpstorm.hit .qpflash{animation:qpFlash .18s ease-out forwards,qpFlash2 .9s .18s linear forwards}@keyframes qpFlash2{0%,10%{opacity:0}14%{opacity:.32}24%,40%{opacity:0}44%{opacity:.18}54%,100%{opacity:0}}
   @keyframes qpFlash{0%{opacity:.6}100%{opacity:0}}
   .qppts.qpwait{opacity:0}
   .qppts.qppunch{animation:qpPunch .42s cubic-bezier(.2,1.6,.4,1) both}
@@ -774,6 +774,36 @@
   @media (max-height:600px){#start .sportrow{display:none}#start .tag{margin-top:26px;font-size:14px;line-height:1.35}#start #playBtn{margin-top:12px;padding-top:13px;padding-bottom:13px}#start .btile{gap:5px;padding:10px 8px}#start .btile p{font-size:12px;line-height:1.3}}
   .qplock .qplogo{font-size:26px;margin:6px 0 4px}
   .tile.lock{opacity:.4}
+
+  /* ---- sound release (Jan 1, 2027): animations that changed to match the sounds ---- */
+  .bobr{position:absolute;left:50%;top:0;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;z-index:7;pointer-events:none;background:linear-gradient(#ff3b5c 0 50%,#f3f6fa 50%);box-shadow:0 0 10px rgba(255,59,92,.7)}
+  .badge.ign-fish .w2{animation:pullOn .45s 2.97s steps(1,end) forwards}
+  .slk{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3;transition:opacity .22s}
+  .slk path{fill:none;stroke:rgba(235,242,250,.9);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 4px #12c4dc)}
+  .brip{position:absolute;left:50%;width:30px;height:8px;margin:-4px 0 0 -15px;border:1.5px solid rgba(120,230,250,.85);border-radius:50%;z-index:6;pointer-events:none;animation:brip .85s ease-out both}
+  .brip.big{border-width:2px}
+  @keyframes brip{from{transform:scale(.4);opacity:.95}to{transform:scale(4.2,2.2);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.bobr,.brip,.slk{display:none}}
+  .badge.ign-chalkw{width:212px;height:92px;transform:none!important;filter:none!important}
+  .badge .chalkw .hand path{fill:none;stroke:#f3f5f8;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
+  .qpstorm.one.hit .qpbig{animation:qpDrop .07s linear forwards}
+  .qpstorm.one.out .qpbig{opacity:1;transition:none}
+  .qplogo.qpwait{opacity:0}
+  .qplogo.qppunch{animation:qpLand .55s cubic-bezier(.2,1.5,.4,1) both}
+  @keyframes qpLand{0%{transform:scale(2.3);opacity:0;filter:brightness(3)}14%{opacity:1}55%{filter:brightness(1.6)}100%{transform:scale(1);filter:none}}
+  @media (prefers-reduced-motion:reduce){.qplogo.qppunch{animation:none}}
+  .logo span.stut{animation:stut .8s steps(1,end)!important}
+  @keyframes stut{0%{opacity:1}13%{opacity:.2}22%{opacity:.8}31%{opacity:.15}45%,100%{opacity:1}}
+  .logo span.blip{animation:blip .56s steps(1,end)!important}
+  @keyframes blip{0%{opacity:.35}14%{opacity:1}60%{opacity:.35}75%,100%{opacity:1}}
+  #npKb{position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none}
+  #bonus{position:relative}
+  .zb{position:absolute;left:0;top:0;width:18px;height:30px;overflow:visible;z-index:9;pointer-events:none;opacity:0;fill:#ffc93a;stroke:#fff6c8;stroke-width:1.2;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffc93a) drop-shadow(0 0 12px #ff8a1f);will-change:transform}
+  #ztrail{position:absolute;left:0;top:0;height:5px;width:0;z-index:8;pointer-events:none;border-radius:3px;background:linear-gradient(90deg,transparent,#ffc93a 65%,#fff);box-shadow:0 0 10px #ffc93a;opacity:0}
+  #bonus #qpNum{padding-left:34px}
+  .qpo.pre{opacity:0}.qpo.lit{animation:zon .24s steps(1,end) both}@keyframes zon{0%{opacity:.25}30%{opacity:1}50%{opacity:.4}70%,100%{opacity:1}}
+  #qpIntro{text-align:center;min-height:62vh}#qpIntro .qphero{margin-top:26vh}
+  @media (prefers-reduced-motion:reduce){.zb,#ztrail{display:none}}
 </style>
 
 <style id="pullparty">
@@ -868,6 +898,8 @@
     <a href="/#how" data-nav="#how">📖 How to play</a>
     <a href="/blog">📝 Blog</a>
     <a href="/about">ℹ️ About</a>
+    <div class="npdlabel">Sound</div>
+    <a href="#" id="npSound" role="button" aria-pressed="true">🔊 Sound is on</a>
   </nav>
 </aside>
 <div class="wrap">
@@ -933,6 +965,9 @@
 
   <!-- QUICK PULL bonus game -->
   <section id="bonus" class="hide">
+    <svg class="zb" id="zb" viewBox="0 0 24 40" aria-hidden="true"><path d="M15 1 L3 22 H11 L8 39 L21 15 H13 Z"/></svg><i id="ztrail"></i>
+    <div id="qpIntro" class="hide"><h1 class="qplogo qphero" id="qpIntroLogo">Quick<svg class="qpbolt" viewBox="0 0 24 40" aria-hidden="true"><path d="M15 1 L3 22 H11 L8 39 L21 15 H13 Z"/></svg>Pull</h1></div>
+    <div id="qpPlay">
     <div class="top"><span id="qpNum">Quick Pull · 1 of 5</span><span class="score-pill" id="qpRun">0 pts</span></div>
     <div class="qpdots" id="qpDots"></div>
     <div id="qpChip" style="margin-top:14px"></div>
@@ -941,6 +976,7 @@
     <div class="qpopts" id="qpOpts"></div>
     <div class="qpverdict" id="qpVerdict"></div>
     <button class="btn hide" id="qpNext">Next question</button>
+    </div>
   </section>
 
   <!-- QUICK PULL landing: nicepull.io/quick -->
@@ -969,6 +1005,7 @@
   </section>
 
   <!-- START -->
+  <input id="npKb" inputmode="none" autocomplete="off" tabindex="-1" aria-hidden="true">
   <section id="start">
     <button class="npmenubtn" data-drawer aria-label="Open menu" aria-controls="npDrawer">☰ Menu</button>
     <div id="acct"></div>
@@ -1410,6 +1447,48 @@ const isSignedIn = () => !!window.NP_USER;
 // ---------- UI ----------
 let round = [], gameLabel = "", gameNo = 0, idx = 0, results = [], timerId = null, endsAt = 0, locked = false;
 const $ = id => document.getElementById(id);
+
+// ---------- sound (Jan 1, 2027) ----------
+// Every sound lives in /sfx.js, which loads after the game is up. Nothing here can break the game: each call does nothing until that file has loaded,
+// while sound is switched off (menu, remembered on this device), or if anything inside it throws. SND holds Austin's picks from the sound boards.
+const SND = {play:"A", home:"A", wrong:"B", tick:"A", chalk:"A", flap:"A", nice:"B", deep:"B", beast:"B", miss:"A", mult:"B", final:"B", count:"B",
+  qpstart:"B", qpzip:"C", qptick:"A", qpright:"B", qpbuzz:"C", qpout:"A", storm:"A", "storm:strike":"A", ppcount:"A", pphit:"A"};
+let npSndMem = null, npTickSec = -1, npBlipped = false;
+const npSoundOn = () => { if(npSndMem !== null) return npSndMem; try { return localStorage.getItem("np-sound") !== "off"; } catch(e) { return true; } };
+const npStill = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) { return false; } };
+const snd = (() => {
+  const safe = f => (...a) => { try { if(window.SFX && npSoundOn()) return f(...a); } catch(e) {} };
+  return { start: safe((k, ...a) => SFX.start(k, SND[k], ...a)), also: safe((k, ...a) => SFX.also(k, SND[k], ...a)), ev: safe((n, ...a) => SFX.ev(n, ...a)),
+    cut: safe(ms => SFX.cut(ms)), unlock: safe(() => SFX.unlock()),
+    live: () => { try { return !!(window.SFX && npSoundOn() && SFX.state === "running"); } catch(e) { return false; } } };
+})();
+window.NP_COUNT = (a, b, ms) => snd.also("count", a, b, ms);
+// browsers only allow sound after a tap or key press, and phones pause it when the page is put away: wake it on every one
+["pointerdown", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, () => snd.unlock(), { capture: true, passive: true }));
+(() => { const s = document.createElement("script"); s.src = "/sfx.js?v=1"; s.async = true; document.head.appendChild(s); })();
+// the switch in the menu
+const npSoundPaint = () => { const a = $("npSound"); if(!a) return; const on = npSoundOn(); a.textContent = on ? "🔊 Sound is on" : "🔇 Sound is off"; a.setAttribute("aria-pressed", String(on)); };
+npSoundPaint();
+$("npSound").onclick = e => { e.preventDefault(); const on = !npSoundOn(); npSndMem = on; try { localStorage.setItem("np-sound", on ? "on" : "off"); } catch(err) {}
+  npSoundPaint(); if(on){ snd.unlock(); snd.also("tick", 3); } else { try { window.SFX && SFX.cut(); } catch(err) {} } };
+// homepage: the PULL sign blinks with a buzz, once a visit, and only once sound is already awake (so never on arrival)
+function npHomeBlip(){
+  if(npBlipped || npStill() || !snd.live()) return;
+  const sp = document.querySelector("#start .logo span"); if(!sp) return; npBlipped = true;
+  setTimeout(() => { if($("start").classList.contains("hide")) return; sp.classList.remove("stut", "blip"); void sp.offsetWidth; sp.classList.add("blip"); snd.start("home");
+    setTimeout(() => sp.classList.remove("blip"), 700); }, 650);
+}
+// Play button: PULL stutters with the buzz, the sign catches, then the game opens. An invisible no-keyboard field holds the tap so the phone keyboard still opens for the first prompt
+function npPlayIntro(go){
+  const sp = document.querySelector("#start .logo span"), kb = $("npKb"), btn = $("playBtn");
+  snd.start("play");
+  if(!sp || npStill()) return go();
+  try { kb.focus({ preventScroll: true }); } catch(e) {}
+  btn.disabled = true; sp.classList.remove("stut", "blip"); void sp.offsetWidth; sp.classList.add("stut");
+  setTimeout(() => { sp.classList.remove("stut"); btn.disabled = false;
+    try { go(); } finally { setTimeout(() => { try { if(document.activeElement === kb) kb.blur(); } catch(e) {} }, 500); } }, 800);
+}
+$("npKb").addEventListener("input", e => { e.target.value = ""; });
 // Stale tabs (Dec 14): phones bring a frozen tab back days later with old questions. When the page comes back into view,
 // or Play is pressed, and the questions were loaded on an earlier day or 6+ hours ago, reload first. Never mid-game.
 const NP_LOADED = { at: Date.now(), day: new Date().toDateString() };
@@ -1419,7 +1498,7 @@ function npFreshen(){ try { if(!PREVIEW && npStale() && !npMidGame()){ location.
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") npFreshen(); });
 window.addEventListener("pageshow", e => { if(e.persisted) npFreshen(); });
 window.addEventListener("focus", () => npFreshen());
-const show = id => { ["start","archive","play","reveal","results","stats","boards","bonus","bonusRes","quickHome","party"].forEach(s => $(s).classList.toggle("hide", s!==id)); if(typeof npSync === "function") npSync(id); };
+const show = id => { snd.cut(90); ["start","archive","play","reveal","results","stats","boards","bonus","bonusRes","quickHome","party"].forEach(s => $(s).classList.toggle("hide", s!==id)); if(typeof npSync === "function") npSync(id); if(id === "start") npHomeBlip(); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 $("ladder").innerHTML = TIERS.filter(t => !t.retired).reverse().concat([BUM]).map(t =>
@@ -1524,7 +1603,7 @@ $("archGrid").onclick = e => { const b = e.target.closest(".tile"); if(!b) retur
   if(n === t - 1){ if(!isSignedIn()){ $("archInfo").innerHTML = extraMsg(n); return; } playGame(n); return; }
   $("archInfo").innerHTML = "Older games you didn't play aren't open yet. You can play today's game and yesterday's (free with sign-in)."; };
 $("archBack").onclick = () => { renderStart(); show("start"); };
-$("playBtn").onclick = () => { if(npFreshen()) return; if(PREVIEW){ const g = +new URLSearchParams(location.search).get("g"); if(g){ playGame(g); return; } } const t = todayGame(); if(t === null) return; if(!showSaved(t)) playGame(t); };
+$("playBtn").onclick = () => { if(npFreshen()) return; if(PREVIEW){ const g = +new URLSearchParams(location.search).get("g"); if(g){ playGame(g); return; } } const t = todayGame(); if(t === null) return; if(!showSaved(t)) npPlayIntro(() => playGame(t)); };
 renderStart();
 $("poolNote").textContent = `${N_GAMES} games · ${BANK.length} prompts · ${NAMES.length.toLocaleString()} players across football, basketball, baseball, golf and the Olympics`;
 
@@ -1686,6 +1765,7 @@ function tick(){
   $("bar").style.width = (left/(curTime*1000)*100) + "%";
   $("secs").textContent = Math.ceil(left/1000);
   $("timer").classList.toggle("low", left < 6000);
+  { const s = Math.ceil(left / 1000); if(s !== npTickSec){ npTickSec = s; if(s >= 1 && s <= 5 && !locked && !$("play").classList.contains("hide")) snd.also("tick", s); } }
   if(left <= 0) submit(null);
 }
 $("answer").addEventListener("keydown", e => {
@@ -1717,7 +1797,7 @@ function submit(raw){
     $("missMsg").innerHTML = `<b>${r.how === "team" || r.how === "nick" || r.how === "nickplayer" || r.how === "place" ? "Nope" : "Not a Guy"}:</b> ${esc(r.name)}. ${why} Keep going.`;
     $("missList").innerHTML = misses.map(m=>`<span class="chip miss">${esc(m)}</span>`).join("");
     $("answer").value = "";
-    $("answer").classList.remove("shake"); void $("answer").offsetWidth; $("answer").classList.add("shake");
+    $("answer").classList.remove("shake"); void $("answer").offsetWidth; $("answer").classList.add("shake"); snd.also("wrong");
     if(!(p.kind === "team")) $("answer").focus();
     return;
   }
@@ -1755,6 +1835,7 @@ function submit(raw){
   const nm = multAt(round, idx + 1);
   $("nextBtn").textContent = idx === round.length-1 ? "See results" : nm === 2 ? "Next: ×2 double points" : nm === 3 ? "Final: ×3 triple points" : "Next prompt";
   show("reveal");
+  if(!npStill()) snd.start({0: "chalk", 1: "flap", 3: "nice", 4: "deep", 5: "beast"}[r.t] || (r.t < 0 ? "miss" : ""));
   FX.reveal(tier, r.t, pts, tier.pts, m);
   setTimeout(()=>$("nextBtn").focus(), 50);
 }
@@ -1808,7 +1889,7 @@ const FX = (() => {
   // Ur a Beast: the stamp hovers out of frame for this long (effect-time ms) while its shadow grows and lines up,
   // then the same fast 0.42 s drop and slam as before (Austin, Dec 5: keep the slam fast, put the extra second in the shadow).
   const STAMP_HOVER = 950;
-  const IGN = { 0: ["ign-chalkw", 1150], 1: ["ign-flap", 900], 3: ["ign-fish", 1380], 4: ["ign-sonar", 1700], 5: ["ign-beast", 900 + STAMP_HOVER] };
+  const IGN = { 0: ["ign-chalkw", 1210], 1: ["ign-flap", 900], 3: ["ign-fish", 1720], 4: ["ign-sonar", 1700], 5: ["ign-beast", 900 + STAMP_HOVER] };
   const letters = (name, rand) => [...name].map((c, i) => `<span style="--i:${rand ? Math.floor(Math.random() * name.length) : i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
   // Ur a Beast: a giant rubber stamp. Its shadow grows on the card as it comes down, then it hits:
   // an impact burst of lines, ink splatter flung from under it, the card shakes, the phone buzzes.
@@ -1825,7 +1906,7 @@ const FX = (() => {
     const impact = () => {
       hit = true; shadow.remove(); svg.style.zIndex = "2";
       card.classList.remove("fxjolt", "fxshake"); void card.offsetWidth; card.classList.add("fxshake");
-      try { navigator.vibrate && navigator.vibrate([45, 30, 25]); } catch(e) {}
+      snd.ev("slam"); try { navigator.vibrate && navigator.vibrate([45, 30, 25]); } catch(e) {}
       for(let k = 0; k < 16; k++){ const a = (k / 16) * Math.PI * 2 + Math.random() * .2;
         lines.push({a, el: mk("line", {stroke: k % 2 ? "#fff" : color, "stroke-width": 2.2, "stroke-linecap": "round", filter: "url(#fxInk)"}), rx: bw * .62, ry: bh * .9}); }
       for(let k = 0; k < 22; k++){ const a = Math.random() * Math.PI * 2, sp = 140 + Math.random() * 260, r = 1.2 + Math.random() * (k < 5 ? 5 : 2.6);
@@ -1904,7 +1985,7 @@ const FX = (() => {
       const crossed = Math.floor((a - target) / 360) + 1;
       if(crossed > pass){ pass = crossed;
         if(pass === 1) blip(bx, by, false, t);
-        if(pass === 2){ ct = t; ro.textContent = "PING..."; } }
+        if(pass === 2){ ct = t; ro.textContent = "PING..."; snd.ev("ping"); } }
       if(ct >= 0){
         // the contact ping travels out from the sonar; where it passes over the sign, the sign shows up in sonar green
         const r = (t - ct) * .32;                                        // px per ms
@@ -1912,7 +1993,7 @@ const FX = (() => {
         const clip = `circle(${Math.max(0, r).toFixed(1)}px at ${(ox - bl).toFixed(1)}px ${(oy - bt).toFixed(1)}px)`;
         b.style.clipPath = clip; b.style.webkitClipPath = clip;
         if(r > near && !locked){ locked = true; blip(bx, by, true, t); ro.textContent = "CONTACT · DEEP CUT";
-          try { navigator.vibrate && navigator.vibrate([12, 40, 12]); } catch(e) {} }
+          snd.ev("contact"); try { navigator.vibrate && navigator.vibrate([12, 40, 12]); } catch(e) {} }
         // once the ping has passed the whole sign, it locks on, then turns into the real sign as the sonar screen fades
         if(r > far && !recolored && t - ct > (far / .32) + 260){ recolored = true; b.style.clipPath = b.style.webkitClipPath = "";
           b.classList.remove("echoing"); b.classList.add("contact"); }
@@ -1949,121 +2030,130 @@ const FX = (() => {
     };
     requestAnimationFrame(frame);
   }
-  // Chalk: the word gets scrawled on the sign in chalk, stroke by stroke, a chalk stick dragging across with dust falling off it
-  function chalkWrite(badge, name, my){
-    const NS = "http://www.w3.org/2000/svg", r = badge.getBoundingClientRect(), W = badge.clientWidth, H = badge.clientHeight;
-    const cs = getComputedStyle(badge), word = name.toUpperCase();
+  // Chalk: someone writes CHALK on a small chalkboard the way you would by hand, one real stroke at a time
+  // (C, then the three strokes of H, and so on), lifting between strokes, then underlines it.
+  // Each stroke tells the sound when the chalk touches down and how long it stays on the board.
+  const CHALK = (() => {
+    const line = (...p) => { const out = []; for(let s = 0; s < p.length - 1; s++){ const [a, b] = [p[s], p[s + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), bow = .018 * L;
+      for(let i = s ? 1 : 0; i <= 14; i++){ const u = i / 14, w = Math.sin(Math.PI * u) * bow; out.push([a[0] + (b[0] - a[0]) * u - (b[1] - a[1]) / L * w, a[1] + (b[1] - a[1]) * u + (b[0] - a[0]) / L * w]); } } return out; };
+    const arc = Array.from({length: 31}, (_, i) => { const a = -.8 - 4.6 * i / 30; return [.4 + .4 * Math.cos(a), .5 + .52 * Math.sin(a)]; });
+    const at = (x, y, pts) => pts.map(p => [p[0] + x, p[1] + y]);
+    const S = [ at(0, 0, arc),
+      at(1.08, 0, line([.05, .02], [.02, 1])), at(1.08, 0, line([.7, -.03], [.67, .99])), at(1.08, 0, line([.03, .52], [.69, .47])),
+      at(2.06, .01, line([.43, 0], [0, 1])), at(2.06, .01, line([.43, 0], [.84, .99])), at(2.06, 0, line([.15, .68], [.7, .65])),
+      at(3.16, 0, line([.06, 0], [.04, .98], [.58, .95])),
+      at(3.98, 0, line([.06, -.02], [.05, 1])), at(3.98, 0, line([.66, 0], [.07, .55], [.72, 1.01])),
+      line([-.02, 1.34], [4.72, 1.25]) ];
+    let t = 120, prev = null;                                     // times in ms on the player's clock
+    return S.map((pts, i) => { let len = 0; for(let k = 1; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+      const last = i === S.length - 1, hop = prev ? Math.hypot(pts[0][0] - prev[0], pts[0][1] - prev[1]) : 0;
+      t += prev ? (last ? 190 : 48 + hop * 34) : 0; const dur = last ? 300 : 42 + len * 66, st = {pts, len, t, dur}; t += dur; prev = pts[pts.length - 1]; return st; });
+  })();
+  const CHALK_END = CHALK[CHALK.length - 1].t + CHALK[CHALK.length - 1].dur;
+  function chalkWrite(badge, name, my, still){
+    const NS = "http://www.w3.org/2000/svg", W = badge.clientWidth, H = badge.clientHeight, sx = W * .155, sy = H * .46, ox = (W - 4.7 * sx) / 2, oy = H * .17;
+    const P = p => [ox + p[0] * sx, oy + p[1] * sy], D = pts => "M" + pts.map(p => P(p).map(v => v.toFixed(1)).join(" ")).join("L");
     const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "chalkw"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.innerHTML = `<defs><filter id="fxChalk" x="-10%" y="-30%" width="120%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="n"/>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/><feComposite in="d" in2="n" operator="arithmetic" k1="0" k2="1" k3="-.35" k4="0"/></filter></defs>
-      <text class="cw" x="${W / 2}" y="${H / 2}" text-anchor="middle" dominant-baseline="central" filter="url(#fxChalk)"
-        style="font:${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily};letter-spacing:${cs.letterSpacing}">${esc(word)}</text>
-      <path class="under" d="" filter="url(#fxChalk)"/>
-      <rect class="stick" width="20" height="7" rx="2.5"/>`;
-    badge.appendChild(svg);
-    const txt = svg.querySelector(".cw"), stick = svg.querySelector(".stick");
-    let bb; try { bb = txt.getBBox(); } catch(e) { bb = {x: W * .2, y: H * .3, width: W * .6, height: H * .4}; }
-    const dust = [], t0 = performance.now(); let last = t0, done = false;
-    // a lazy double underline once the word is written
-    const ux0 = bb.x + 2, ux1 = bb.x + bb.width - 2, uy = bb.y + bb.height + 3;
-    svg.querySelector(".under").setAttribute("d", `M ${ux0} ${uy} Q ${(ux0 + ux1) / 2} ${uy + 3} ${ux1} ${uy - 1} M ${ux0 + 8} ${uy + 4} L ${ux1 - 14} ${uy + 4.5}`);
-    const puff = (x, y, n, up) => { for(let k = 0; k < n; k++){ const c = document.createElementNS(NS, "circle");
-      c.setAttribute("r", (.7 + Math.random() * 1.5).toFixed(1)); c.setAttribute("fill", "#e9edf2"); svg.appendChild(c);
-      dust.push({x, y, vx: (Math.random() - .5) * (up ? 70 : 24), vy: up ? -(20 + Math.random() * 50) : 10 + Math.random() * 30, a: .9, el: c}); } };
+    svg.innerHTML = `<defs><filter id="fxChalk" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" result="d"/><feComposite in="d" in2="n" operator="arithmetic" k1="1.5" k2=".35" k3="0" k4="0"/></filter></defs>
+      <g class="hand" filter="url(#fxChalk)"><rect width="${W}" height="${H}" fill="none"/>${CHALK.map(s => `<path d="${still ? D(s.pts) : ""}"/>`).join("")}</g><g class="stickg" opacity="0"><rect class="stick" x="-1" y="-4" width="25" height="7.5" rx="2.5"/></g>`;
+    badge.appendChild(svg); if(still) return;
+    const paths = [...svg.querySelectorAll(".hand path")], stick = svg.querySelector(".stickg"), dust = [], t0 = performance.now(); let last = t0, on = -1, dropped = 0, pos = P(CHALK[0].pts[0]);
+    const puff = (x, y, n) => { for(let k = 0; k < n; k++){ const c = document.createElementNS(NS, "circle"); c.setAttribute("r", (.5 + Math.random() * .9).toFixed(1)); c.setAttribute("fill", "#e9edf2"); svg.appendChild(c);
+      dust.push({x, y, vx: (Math.random() - .5) * 18, vy: 6 + Math.random() * 18, a: .7, el: c}); } };
     const frame = now => {
       if(my !== token || !svg.isConnected){ svg.remove(); return; }
-      const t = (now - t0) / FXS, dt = Math.min(.05, (now - last) / 1000 / FXS); last = now;
-      const k = Math.max(0, Math.min(1, (t - 60) / 760));            // writing progress
-      const u = Math.max(0, Math.min(1, (t - 840) / 170));           // underline progress
-      let sx = bb.x + bb.width * k, sy = bb.y + bb.height * (.62 + Math.sin(k * 26) * .22);
-      if(t >= 820){ sx = u < .5 ? ux0 + (ux1 - ux0) * u * 2 : ux1 - 14 - (ux1 - 22 - ux0) * (u - .5) * 2; sy = uy + (u < .5 ? 1 : 4); }
-      if(t < 1020){ stick.setAttribute("x", (sx - 3).toFixed(1)); stick.setAttribute("y", (sy - 3).toFixed(1));
-        stick.setAttribute("transform", `rotate(-28 ${sx.toFixed(1)} ${sy.toFixed(1)})`); stick.setAttribute("opacity", Math.min(1, t / 80).toFixed(2));
-        if(t > 60 && Math.random() < .8) puff(sx, sy + 2, 1 + (Math.random() < .3), false); }
-      else if(!done){ done = true; puff(sx, sy, 12, true);
-        stick.style.transition = "transform .4s ease-in, opacity .4s"; stick.setAttribute("transform", `translate(14 ${H}) rotate(70 ${sx} ${sy})`); stick.setAttribute("opacity", "0"); }
-      for(let i = dust.length - 1; i >= 0; i--){ const p = dust[i]; p.vy += 140 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a -= .9 * dt;
-        p.el.setAttribute("cx", p.x.toFixed(1)); p.el.setAttribute("cy", p.y.toFixed(1)); p.el.setAttribute("opacity", Math.max(0, p.a).toFixed(2));
-        if(p.a <= 0){ p.el.remove(); dust.splice(i, 1); } }
-      if(t < 1500 || dust.length) requestAnimationFrame(frame);
+      const t = now - t0, dt = Math.min(.05, (now - last) / 1000); last = now; let lift = 0;
+      CHALK.forEach((s, i) => {
+        if(t < s.t) return;
+        if(on < i){ on = i; snd.ev("stroke", {dur: s.dur / 1000, len: s.len, last: i === CHALK.length - 1}); puff(...P(s.pts[0]), 2); }
+        const u = Math.min(1, (t - s.t) / s.dur), e = .35 * u + .65 * u * u * (3 - 2 * u), q = e * (s.pts.length - 1), n = Math.floor(q), a = s.pts[n], b = s.pts[Math.min(n + 1, s.pts.length - 1)], tip = [a[0] + (b[0] - a[0]) * (q - n), a[1] + (b[1] - a[1]) * (q - n)];
+        if(i === on){ paths[i].setAttribute("d", D(s.pts.slice(0, n + 1).concat([tip]))); pos = P(tip); if(u < 1 && Math.random() < .25) puff(pos[0], pos[1] + 1, 1); }
+        const nx = CHALK[i + 1]; if(u >= 1 && nx && t < nx.t){ const g = (t - s.t - s.dur) / (nx.t - s.t - s.dur), h = g * g * (3 - 2 * g), A = P(s.pts[s.pts.length - 1]), B = P(nx.pts[0]); pos = [A[0] + (B[0] - A[0]) * h, A[1] + (B[1] - A[1]) * h]; lift = Math.sin(Math.PI * g) * 5; }
+      });
+      const out = Math.max(0, (t - CHALK_END - 60) / 260);
+      stick.setAttribute("opacity", Math.max(0, Math.min(1, t / 90) * (1 - out)).toFixed(2));
+      stick.setAttribute("transform", `translate(${(pos[0] + lift * .5 + out * 16).toFixed(1)} ${(pos[1] - lift - out * 8).toFixed(1)}) rotate(-38)`);
+      for(let i = dust.length - 1; i >= 0; i--){ const p = dust[i]; p.vy += 110 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a -= 1.1 * dt;
+        p.el.setAttribute("cx", p.x.toFixed(1)); p.el.setAttribute("cy", p.y.toFixed(1)); p.el.setAttribute("opacity", Math.max(0, p.a).toFixed(2)); if(p.a <= 0){ p.el.remove(); dust.splice(i, 1); } }
+      if(t < CHALK_END + 400 || dust.length) requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
   }
   // Nice Pull: a neon rod and line hook "PULL" out of a glowing waterline and land it in the sign (Austin's idea).
   // Drawn in one SVG over the card; the line follows the word every frame, the rod bends with the fight,
   // and the word throws a splash and drips when it breaks the surface.
+  // In and out of the water, used by the Nice Pull tier and the final score (Austin, Jan 1: equal in both directions, like a trampoline or rubber band).
+  // The bobber drops from where the word will end up, and the word comes back up the very same path: same distance, same time, same speeds, mirrored.
+  //   AIR    falling, slow then fast
+  //   UNDER  the surface gives, slows it to a hang at the bottom, and throws it back
+  //   AIR    rising, fast then slow, and the reel's bail snaps as it comes to rest
+  const DIVE = (() => { const AIR = 500, UNDER = 1590, SNAP = 265, TOP = 1.09, A = 1 / (1 + Math.sqrt(1 - 1 / TOP));      // real ms. TOP: both trips hop a little past home
+    // the way out: flung up faster than the line can be reeled, so it sails past its spot with the line slack, then drops into place and the line pulls tight
+    const OUT = 600, HI = 1.34, B = 1 / (1 + Math.sqrt(1 - 1 / HI)), fling = u => HI * (1 - Math.pow(1 - u / B, 2));
+    const arc = u => TOP * (1 - Math.pow(1 - u / A, 2));                                  // leaves the water fast, tops out just above home, drops into place
+    // under the surface: one smooth drop that slows the whole way down as the tension builds (no quiver, no tug), then it lets go and snaps back up
+    const UP = 330, band = u => { const x = u * UNDER, D = UNDER - UP; return x < D ? 1 - Math.pow(1 - x / D, 3) : 1 - Math.pow((x - D) / UP, 1.9); };
+    return { AIR, UNDER, UP, OUT, LEN: AIR + UNDER + OUT,
+      // how loose the line is, 0 taut to 1: opens as the catch outruns it, gone the moment it lands
+      slack(ms){ const u = (ms - AIR - UNDER) / OUT; return u <= 0 || u >= 1 ? 0 : Math.pow(Math.sin(Math.PI * Math.pow(u, .85)), 1.25); },
+      // the line from the rod tip to the catch: straight when taut, a loose drooping loop when slack, a quick twang when it catches
+      rope(x0, y0, x1, y1, s, size, over){ const tw = over > 0 ? 5 * Math.sin(over / 9) * Math.exp(-over / 75) : 0, k = s * size, P = [[x0, y0], [x0 - k * 1.1 + tw, y0 + (y1 - y0) * .33 + k * .75], [x1 + k * 1.25 + tw, y0 + (y1 - y0) * .66 + k * .95], [x1, y1]];
+        return {d: `M${P[0].map(v => v.toFixed(1))}C${P.slice(1).map(p => p.map(v => v.toFixed(1)).join(" ")).join(" ")}`, at: t => [0, 1].map(i => (1 - t) ** 3 * P[0][i] + 3 * (1 - t) ** 2 * t * P[1][i] + 3 * (1 - t) * t * t * P[2][i] + t ** 3 * P[3][i])}; },
+      at(ms){ if(ms < AIR){ const u = Math.max(0, ms) / AIR; return {leg: "in", h: arc(1 - u), d: 0}; }                       // the way out, run backwards. h: height above the water, 1 = home
+        if(ms < AIR + UNDER) return {leg: "under", h: 0, d: band((ms - AIR) / UNDER)};                // d: depth, 1 = the bottom
+        const u = Math.min(1, (ms - AIR - UNDER) / OUT), over = ms - AIR - UNDER - OUT;
+        return u < 1 ? {leg: "out", h: fling(u), d: 0} : {leg: "top", h: 1 - .07 * Math.sin(over / 32) * Math.exp(-over / 85), d: 0}; },      // lands with a quick springy settle
+      // the fight: how hard it's thrashing, -1 to 1. Strongest as it breaks the surface, gone by the time it lands
+      fight(ms){ const x = ms - AIR - UNDER, L = OUT; if(x < 0 || x > L) return 0; const k = x / L; return (Math.sin(x / 21) * .65 + Math.sin(x / 13.3 + 1) * .35) * Math.sin(Math.PI * Math.min(1, k * 1.15)) ; },
+      // how far the surface is stretched: down while it holds the weight, then the same amount up as it lets go, then it settles
+      dent(ms){ const x = ms - AIR; if(x < 0) return 0; if(x < UNDER) return band(x / UNDER); const y = (x - UNDER) / SNAP; return -Math.sin(Math.PI * y) * Math.exp(-y * .9); } }; })();
   function fishing(card, badge, word, color, my){
-    const NS = "http://www.w3.org/2000/svg", W = card.clientWidth, H = card.clientHeight;
+    const NS = "http://www.w3.org/2000/svg", W = card.clientWidth, H = card.clientHeight, START = 300, cyan = "#12c4dc", DEEP = 54;
     const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "fishfx"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("preserveAspectRatio", "xMinYMin meet"); svg.style.width = W + "px"; svg.style.height = H + "px";
+    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.width = W + "px"; svg.style.height = H + "px";
     const mk = (tag, attrs) => { const el = document.createElementNS(NS, tag); for(const k in attrs) el.setAttribute(k, attrs[k]); svg.appendChild(el); return el; };
-    const cr = card.getBoundingClientRect(), br = badge.getBoundingClientRect();
-    const waterY = br.bottom - cr.top + 36, cyan = "#12c4dc";
-    const glow = mk("defs", {}); glow.innerHTML = `<filter id="fxGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-    const rod = mk("path", {class: "rod", stroke: color, "stroke-width": 3.6, opacity: 0, filter: "url(#fxGlow)"});
-    const line = mk("path", {class: "fline", opacity: 0});
-    const hook = mk("path", {fill: "none", stroke: "#fff", "stroke-width": 1.8, "stroke-linecap": "round", opacity: 0, filter: "url(#fxGlow)"});
-    // opaque water: "PULL" (and the line below the surface) can't be seen until it's pulled out (Austin)
-    glow.innerHTML += `<linearGradient id="fxDeep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3140"/><stop offset=".25" stop-color="#071621"/><stop offset="1" stop-color="#05080f"/></linearGradient>`;
-    const deep = mk("path", {fill: "url(#fxDeep)", opacity: 0});
-    const water2 = mk("path", {class: "water", stroke: cyan, "stroke-width": 1, opacity: 0, filter: "url(#fxGlow)"});
-    const water = mk("path", {class: "water", stroke: cyan, "stroke-width": 2, opacity: 0, filter: "url(#fxGlow)"});
-    const bob = mk("circle", {r: 4.5, fill: "#ff3b5c", opacity: 0, filter: "url(#fxGlow)"});
+    mk("defs", {}).innerHTML = `<filter id="fxGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <linearGradient id="fxDeep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3140"/><stop offset=".25" stop-color="#071621"/><stop offset="1" stop-color="#05080f"/></linearGradient>`;
+    const G = {filter: "url(#fxGlow)"}, line = mk("path", {class: "fline"}), hook = mk("path", {fill: "none", stroke: "#fff", "stroke-width": 1.8, "stroke-linecap": "round", ...G});
+    // opaque water: the word can't be seen until it comes out (Austin)
+    const deep = mk("path", {fill: "url(#fxDeep)"}), water2 = mk("path", {class: "water", stroke: cyan, "stroke-width": 1, ...G}), water = mk("path", {class: "water", stroke: cyan, "stroke-width": 2, ...G});
+    const bob = mk("g", {...G}); bob.innerHTML = `<circle r="6.5" fill="#f3f6fa"/><path d="M-6.5 0A6.5 6.5 0 0 1 6.5 0Z" fill="#ff3b5c"/>`;
     card.appendChild(svg);
-    const base = {x: W - 2, y: -4};
-    let ripples = [], drops = [], broke = false, t0 = performance.now(), last = t0;
-    const wave = (ph, amp, k) => { let d = `M -10 ${waterY}`; for(let x = -10; x <= W + 10; x += 12) d += ` L ${x} ${(waterY + Math.sin(x * k + ph) * amp).toFixed(1)}`; return d; };
-    const ripple = (x, big) => ripples.push({x, r: 4, a: big ? .9 : .6, el: mk("ellipse", {cx: x, cy: waterY, rx: 4, ry: 1.5, fill: "none", stroke: cyan, "stroke-width": 1.5, filter: "url(#fxGlow)"})});
-    const splash = (x0, x1) => { for(let k = 0; k < 16; k++){ const x = x0 + Math.random() * (x1 - x0);
-      drops.push({x, y: waterY, vx: (Math.random() - .5) * 120, vy: -(90 + Math.random() * 170), el: mk("circle", {r: 1.6 + Math.random() * 1.8, fill: k % 3 ? cyan : "#fff", filter: "url(#fxGlow)"})}); } };
-    const ease = k => k < 0 ? 0 : k > 1 ? 1 : 1 - Math.pow(1 - k, 3);
+    word.style.opacity = 0;
+    let loose = 0, ripples = [], drops = [], leg = "", t0 = performance.now(), last = t0;
+    const ripple = (x, y) => ripples.push({r: 5, a: .9, el: mk("ellipse", {cx: x, cy: y, fill: "none", stroke: cyan, "stroke-width": 1.5, ...G})});
+    // the same crown of water going in and coming out
+    const crown = (x, y) => { for(let k = 0; k < 14; k++){ const s = k / 13 * 2 - 1; drops.push({x: x + s * 16, y, vx: s * 95, vy: -(190 - Math.abs(s) * 90) * (.85 + Math.random() * .3), el: mk("circle", {r: 1.4 + Math.random() * 1.4, fill: k % 3 ? cyan : "#fff", ...G})}); }
+      ripple(x, y); later(() => ripple(x, y), 90); try { navigator.vibrate && navigator.vibrate(15); } catch(e) {} };
     const frame = now => {
-      if(my !== token || !svg.isConnected){ svg.remove(); return; }
-      const t = (now - t0) / FXS, dt = Math.min(.05, (now - last) / 1000 / FXS); last = now;
-      // waterline: fades in, ripples along, fades out after the landing
-      const wa = t < 250 ? t / 250 : t > 1250 ? Math.max(0, 1 - (t - 1250) / 300) : 1;
-      const surf = wave(t / 140, 2.2, .045);
-      water.setAttribute("d", surf); water.setAttribute("opacity", (.9 * wa).toFixed(2));
-      deep.setAttribute("d", `${surf} L ${W + 10} ${H + 10} L -10 ${H + 10} Z`);
-      deep.setAttribute("opacity", (t < 250 ? 1 : wa).toFixed(2));
-      water2.setAttribute("d", wave(-t / 190 + 1.7, 1.6, .06)); water2.setAttribute("opacity", (.35 * wa).toFixed(2));
-      // the hook point follows the top of the word
-      // measured every frame (the page can shift when the phone keyboard closes); the hook bites into the top of the letters
-      const cr2 = card.getBoundingClientRect(), wr = word.getBoundingClientRect();
-      const hx = wr.left - cr2.left + wr.width / 2, hy = wr.top - cr2.top + wr.height * .3;
-      // rod swings in from the corner, bends hard during the fight, snaps back after the landing
-      const swing = ease((t - 120) / 260), fight = t > 500 && t < 1220 ? (t < 760 ? .9 + Math.sin(t / 45) * .25 : .75 - (t - 760) / 1000) : t >= 1220 ? Math.max(0, .3 - (t - 1220) / 500) : 0;
-      // the rod tip hangs right above the word, so the line drops straight down (Austin: pure vertical)
-      const tip = {x: hx + (1 - swing) * 130, y: 12 - (1 - swing) * 60 + fight * 16};
-      const ctrl = {x: (base.x + tip.x) / 2 + 10 - fight * 8, y: Math.min(base.y, tip.y) - 10 + fight * 18};
-      rod.setAttribute("d", `M ${base.x} ${base.y} Q ${ctrl.x.toFixed(1)} ${ctrl.y.toFixed(1)} ${tip.x.toFixed(1)} ${tip.y.toFixed(1)}`);
-      rod.setAttribute("opacity", (swing * (t > 1300 ? Math.max(0, 1 - (t - 1300) / 250) : 1)).toFixed(2));
-      // line: drops straight down from the tip to the word, rides up with it, then fades after the landing
-      const cast = ease((t - 260) / 220), ey = tip.y + (hy - tip.y) * cast;
-      // the line stops at the hook's eye; the hook curls down into the word
-      const eye = ey - 9;
-      line.setAttribute("d", `M ${tip.x.toFixed(1)} ${tip.y.toFixed(1)} L ${tip.x.toFixed(1)} ${Math.max(tip.y, eye).toFixed(1)}`);
-      hook.setAttribute("d", `M ${tip.x.toFixed(1)} ${eye.toFixed(1)} L ${tip.x.toFixed(1)} ${(ey - 1).toFixed(1)} Q ${tip.x.toFixed(1)} ${(ey + 4).toFixed(1)} ${(tip.x - 4).toFixed(1)} ${(ey + 3).toFixed(1)} L ${(tip.x - 5).toFixed(1)} ${(ey - 1).toFixed(1)}`);
-      const lo = (t < 260 ? 0 : t > 1250 ? Math.max(0, .85 - (t - 1250) / 250) : .85).toFixed(2);
-      line.setAttribute("opacity", lo); hook.setAttribute("opacity", lo);
-      bob.setAttribute("cx", tip.x.toFixed(1)); bob.setAttribute("cy", Math.min(ey, waterY - 1).toFixed(1));
-      bob.setAttribute("opacity", (t < 300 ? 0 : t < 500 ? .95 : Math.max(0, .95 - (t - 500) / 200)).toFixed(2));
-      // the bite: ripples where the line meets the water
-      if(t > 500 && !ripples.bit){ ripples.bit = true; ripple(hx, false); ripple(hx, false); try { navigator.vibrate && navigator.vibrate(15); } catch(e) {} }
-      // the word breaks the surface: splash and a big ripple
-      if(!broke && wr.top - cr2.top < waterY - 4 && t > 600){ broke = true; splash(wr.left - cr2.left, wr.right - cr2.left); ripple(hx, true);
-        try { navigator.vibrate && navigator.vibrate(20); } catch(e) {} }
-      // drips off the word while it's still near the water
-      if(broke && t < 1150 && Math.random() < .35){ const x = wr.left - cr2.left + 6 + Math.random() * (wr.width - 12);
-        drops.push({x, y: wr.bottom - cr2.top - 4, vx: 0, vy: 20, el: mk("circle", {r: 1.4, fill: cyan, filter: "url(#fxGlow)"})}); }
-      ripples = ripples.filter(r => { r.r += 70 * dt; r.a -= .9 * dt; r.el.setAttribute("rx", r.r.toFixed(1)); r.el.setAttribute("ry", (r.r / 4.5).toFixed(1));
-        r.el.setAttribute("opacity", Math.max(0, r.a).toFixed(2)); if(r.a <= 0){ r.el.remove(); return false; } return true; });
-      ripples.bit = ripples.bit || t > 500;
-      drops = drops.filter(p => { p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.el.setAttribute("cx", p.x.toFixed(1)); p.el.setAttribute("cy", p.y.toFixed(1));
-        if(p.y > waterY + 3 && p.vy > 0){ p.el.remove(); return false; } return true; });
-      if(t < 1650) requestAnimationFrame(frame); else svg.remove();
+      if(my !== token || !svg.isConnected){ svg.remove(); word.style.transform = word.style.opacity = ""; return; }
+      const t = now - t0, ms = t - START, dt = Math.min(.05, (now - last) / 1000); last = now;
+      // measured every frame: the page can shift when a phone's keyboard closes
+      word.style.transform = "none"; const cr = card.getBoundingClientRect(), br = badge.getBoundingClientRect(), wr = word.getBoundingClientRect();
+      const waterY = br.bottom - cr.top + 40, hx = wr.left - cr.left + wr.width / 2, home = wr.top - cr.top + wr.height * .2, span = waterY - home, p = DIVE.at(ms), over = Math.max(0, ms - DIVE.LEN);
+      const fight = DIVE.fight(ms), out = p.leg === "out" || p.leg === "top"; word.style.transform = out ? `translateY(${(span * (1 - p.h)).toFixed(1)}px) translateX(${(fight * 3).toFixed(1)}px) rotate(${(fight * 11).toFixed(1)}deg)` : `translateY(${span + 14}px)`;
+      word.style.opacity = out ? 1 : 0;
+      if(p.leg !== leg){ if(leg && p.leg === "under") crown(hx, waterY); if(leg === "under") crown(hx, waterY); leg = p.leg; }
+      const fade = Math.max(0, 1 - over / 300), wa = Math.min(1, t / 220) * fade, dent = DIVE.dent(ms) * 17, tau = now / 260;
+      const wave = (ph, amp, k) => { let d = ""; for(let x = -10; x <= W + 10; x += 9) d += `${d ? "L" : "M"}${x} ${(waterY + Math.sin(x * k + ph) * amp + dent * Math.exp(-Math.pow((x - hx) / 52, 2))).toFixed(1)}`; return d; };
+      const surf = wave(tau, 2, .045); water.setAttribute("d", surf); water.setAttribute("opacity", (.9 * wa).toFixed(2)); deep.setAttribute("d", `${surf}L${W + 10} ${H + 10}L-10 ${H + 10}Z`); deep.setAttribute("opacity", fade.toFixed(2));
+      water2.setAttribute("d", wave(-tau * .7 + 1.7, 1.5, .06)); water2.setAttribute("opacity", (.35 * wa).toFixed(2));
+      // the line hangs from a rod tip that's never drawn (Austin: line only); the tip dips and springs back with the load
+      const y = waterY - span * p.h + DEEP * p.d, sw = Math.min(1, t / 260), swing = 1 - Math.pow(1 - sw, 3), load = p.d + (p.leg === "out" ? .5 * Math.max(0, 1 - p.h) * (1 - DIVE.slack(ms)) : 0);
+      const tip = {x: hx + (1 - swing) * 130, y: 10 - (1 - swing) * 60 + load * 15}, yy = y - (1 - swing) * 60;
+      const s = DIVE.slack(ms), rope = DIVE.rope(tip.x, tip.y, tip.x + fight * 3, Math.max(tip.y, yy), s, 34, ms - DIVE.LEN); line.setAttribute("d", rope.d);
+      hook.setAttribute("d", `M${tip.x.toFixed(1)} ${yy.toFixed(1)}v8q0 5 -4 4l-1 -4`);
+      const lo = (.85 * swing * fade).toFixed(2); line.setAttribute("opacity", lo); hook.setAttribute("opacity", p.leg === "under" ? 0 : lo);
+      loose = Math.max(loose, s); const bp = rope.at(1 - .58 * loose); bob.setAttribute("transform", `translate(${bp[0].toFixed(1)} ${(p.leg === "under" ? yy : bp[1]).toFixed(1)})`);      // the bobber slides up the loose line and stays there, clear of the word
+      bob.setAttribute("opacity", (swing * (1 - .8 * p.d) * Math.max(0, 1 - over / 160)).toFixed(2));
+      if(p.leg === "out" && Math.random() < .5) drops.push({x: hx + (Math.random() - .5) * wr.width * .8, y: y + wr.height * .7, vx: fight * 90, vy: -20 - Math.random() * 40, el: mk("circle", {r: 1.4, fill: cyan, ...G})});
+      ripples = ripples.filter(r => { r.r += 75 * dt; r.a -= 1 * dt; r.el.setAttribute("rx", r.r.toFixed(1)); r.el.setAttribute("ry", (r.r / 4.5).toFixed(1)); r.el.setAttribute("opacity", Math.max(0, r.a).toFixed(2)); if(r.a <= 0){ r.el.remove(); return false; } return true; });
+      drops = drops.filter(d => { d.vy += 560 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.el.setAttribute("cx", d.x.toFixed(1)); d.el.setAttribute("cy", d.y.toFixed(1)); if(d.y > waterY + 3 && d.vy > 0){ d.el.remove(); return false; } return true; });
+      if(over < 320) requestAnimationFrame(frame); else { svg.remove(); word.style.transform = word.style.opacity = ""; }
     };
     requestAnimationFrame(frame);
+    later(() => { if(my === token) snd.ev("dive", {air: DIVE.AIR / 1000, out: DIVE.OUT / 1000, under: DIVE.UNDER / 1000, up: DIVE.UP / 1000}); }, START / FXS);
   }
   // tier = landed tier object, t = its index (-1 for a miss), pts = points scored, base = tier points, m = multiplier
   function reveal(tier, t, pts, base, m){
@@ -2085,11 +2175,12 @@ const FX = (() => {
       const tap = card.querySelector(".fxtap"); if(tap) tap.remove();
       card.querySelectorAll(".fishfx, .chalkw, .beastfx").forEach(x => x.remove()); card.classList.remove("fxjolt");
       badge.style.clipPath = badge.style.webkitClipPath = "";
+      if(t === 0 && !reduced()){ badge.className = "badge ign-chalkw"; chalkWrite(badge, tier.name, my, true); }
     };
     if(reduced()){ final(); return; }
     rest.concat([plus]).forEach(el => { el.classList.remove("fxshow"); el.classList.add("fxwait"); });
     const tap = document.createElement("span"); tap.className = "fxtap"; tap.textContent = "tap to skip"; card.appendChild(tap);
-    skip = () => { if(my !== token) return; token++; stop(); final(); };
+    skip = () => { if(my !== token) return; token++; stop(); snd.cut(); final(); };
     badge.className = "badge " + ign;
     if(ign === "ign-letters") badge.innerHTML = letters(tier.name, false);
     if(ign === "ign-chalkw") chalkWrite(badge, tier.name, my);
@@ -2114,10 +2205,10 @@ const FX = (() => {
         later(() => {
           if(my !== token) return;
           plus.innerHTML = "+" + base + ` <span class="slam">×${m}</span>`;
-          try { navigator.vibrate && navigator.vibrate(30); } catch(e) {}
-          later(() => roll(plus, base, pts, 520, v => "+" + v + ` <span class="slam" style="animation:none">×${m}</span><span class="math">${base} × ${m}</span>`, my), 330);
+          snd.also("mult"); try { navigator.vibrate && navigator.vibrate(30); } catch(e) {}
+          later(() => (window.NP_COUNT && NP_COUNT(base, pts, 520 * FXS), 0) || roll(plus, base, pts, 520, v => "+" + v + ` <span class="slam" style="animation:none">×${m}</span><span class="math">${base} × ${m}</span>`, my), 330);
         }, 260);
-      } else roll(plus, 0, pts, 380, v => "+" + v, my);
+      } else window.NP_COUNT && NP_COUNT(0, pts, 380 * FXS), roll(plus, 0, pts, 380, v => "+" + v, my);
       later(() => { if(my === token){ const tp = card.querySelector(".fxtap"); if(tp) tp.remove(); skip = null; } }, 1300);
     }, wait);
   }
@@ -2138,7 +2229,7 @@ const FX = (() => {
   function reel(el, to, n){
     const my = ++token; fxk(1); stop();
     const card = $("resCard"), rod = $("rod"), ln = $("rodLn"), wat = $("water"), cols = [...$("grid").querySelectorAll(".gc")];
-    const clean = () => { card.querySelectorAll(".drip,.spray,.crackfx").forEach(d => d.remove()); };
+    const clean = () => { card.querySelectorAll(".drip,.spray,.crackfx,.bobr,.brip,.slk").forEach(d => d.remove()); };
     const done = () => { clean(); rod.classList.remove("on"); ln.style.transition = "none"; ln.style.height = "0px"; wat.classList.remove("splash");
       el.classList.remove("under", "wet", "shake"); el.style.transform = ""; el.style.clipPath = ""; rod.style.clipPath = ""; el.textContent = String(to);
       cols.forEach(c => { c.classList.remove("go"); c.style.opacity = 1; }); };
@@ -2155,45 +2246,47 @@ const FX = (() => {
     el.style.transform = `translateY(${under}px) scale(.8)`;
     const T = 150;
     const lineTo = y => Math.max(0, homeTop + y - 8 + 4);   // the hook rides the top of the score
-    // drop the line into the water
-    later(() => { if(my !== token) return; rod.classList.add("on");
-      ln.style.transition = "height .42s cubic-bezier(.3,.7,.4,1)"; ln.style.height = lineTo(under) + "px"; }, T);
-    // bite
-    later(() => { if(my !== token) return; ln.classList.remove("tug"); void ln.offsetWidth; ln.classList.add("tug"); wat.classList.add("splash"); }, T + 470);
-    // reel it up, dripping
-    later(() => { if(my !== token) return;
-      el.classList.remove("under"); el.classList.add("wet"); ln.style.transition = "none";
-      const t0 = performance.now(), D = 900 * FXS; let lastDrip = 0;
-      const step = now => { if(my !== token) return;
-        const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3), y = under * (1 - e), sc = .8 + .2 * e;
-        el.style.transform = `translateY(${y}px) scale(${sc})`; ln.style.height = lineTo(y) + "px"; sink(y);
-        el.textContent = String(Math.round(to * e));
-        if(now - lastDrip > 55 && k < .95 && homeTop + y + el.offsetHeight * .8 < surf - 14){ lastDrip = now; const d = document.createElement("i"); d.className = "drip";
-          d.style.left = (el.offsetLeft + el.offsetWidth / 2 + (Math.random() - .5) * 70) + "px"; d.style.top = (homeTop + y + el.offsetHeight * .8) + "px"; card.appendChild(d); setTimeout(() => d.remove(), 600); }
-        if(k < 1) requestAnimationFrame(step); else { el.style.transform = ""; el.style.clipPath = ""; el.textContent = String(to); wat.classList.remove("splash"); } };
-      requestAnimationFrame(step); }, T + 760);
-    // unhook: the line snaps back up, the score shakes the water off
-    later(() => { if(my !== token) return;
-      ln.style.transition = "height .22s ease-in"; ln.style.height = "0px";
+    // the bobber falls into the water and the score comes back out along the same path (see DIVE)
+    const START = T + 130, END = START + DIVE.LEN, rodSvg = rod.querySelector("svg"), bob = document.createElement("i"); bob.className = "bobr"; card.appendChild(bob);
+    const fxs = (cls, n, f) => { for(let k = 0; k < n; k++){ const s2 = document.createElement("i"); s2.className = cls; f(s2, k); card.appendChild(s2); setTimeout(() => s2.remove(), cls === "brip" ? 850 : 550); } };
+    const crown = () => { wat.classList.add("splash"); later(() => wat.classList.remove("splash"), 380);                // same splash both ways
+      fxs("spray", 12, (s2, k) => { const s = k / 11 * 2 - 1; s2.style.left = (card.clientWidth / 2 + s * 16) + "px"; s2.style.top = (surf - 3) + "px"; s2.style.setProperty("--dx", s * 46 + "px"); s2.style.setProperty("--dy", -(40 - Math.abs(s) * 22) + "px"); });
+      fxs("brip", 2, (r, k) => { r.style.top = surf + "px"; r.style.animationDelay = k * 110 + "ms"; }); try { navigator.vibrate && navigator.vibrate(15); } catch(e) {} };
+    ln.style.opacity = 0; const slk = document.createElementNS("http://www.w3.org/2000/svg", "svg"); slk.setAttribute("class", "slk"); slk.innerHTML = "<path/>"; card.appendChild(slk); let leg = "", lastDrip = 0, loose = 0, count = 0; const r0 = performance.now(); rod.classList.add("on");
+    const path = now => { if(my !== token){ wat.style.transform = rodSvg.style.transform = ""; ln.style.top = ""; return; }
+      const ms = now - r0 - START, p0 = DIVE.at(ms), p = {...p0, h: p0.h > 1 ? 1 + (p0.h - 1) * (p0.leg === "in" ? .35 : .2) : p0.h}, fight = DIVE.fight(ms), out = p.leg === "out" || p.leg === "top";
+      if(p.leg !== leg){ if(leg && p.leg === "under") crown(); if(leg === "under"){ crown(); el.classList.remove("under"); el.classList.add("wet"); } leg = p.leg; }
+      const load = p.d + (p.leg === "out" ? .5 * Math.max(0, 1 - p.h) * (1 - DIVE.slack(ms)) : 0) - (p.leg === "in" ? Math.max(0, p.h - 1) * 9 : 0), tip = load * 12, y = out ? under * (1 - p.h) : under;
+      rodSvg.style.transformOrigin = "100% 100%"; rodSvg.style.transform = `rotate(${(-load * 3.6).toFixed(2)}deg)`; wat.style.transform = `translateY(${(DIVE.dent(ms) * 6).toFixed(1)}px)`;
+      const at = out ? homeTop + y : homeTop + (surf - homeTop) * (1 - p.h) + 24 * p.d;                                   // where the hook is
+      // the line is drawn as a curve so it can go slack (see DIVE.rope); the bobber rides it
+      const cx0 = card.clientWidth / 2, s = DIVE.slack(ms), rope = DIVE.rope(cx0, 8 + tip, cx0 + fight * 3, Math.max(8 + tip, Math.min(at - 4, surf + 8)), s, 40, ms - DIVE.LEN), bp = rope.at(1 - .58 * (loose = Math.max(loose, s)));
+      slk.firstChild.setAttribute("d", rope.d); bob.style.transform = `translate(${(bp[0] - cx0).toFixed(1)}px,${((p.leg === "under" ? at : bp[1]) - 8).toFixed(1)}px)`; bob.style.opacity = ((1 - .85 * p.d) * (1 - .9 * Math.min(1, loose * Math.max(0, p.h) ** 3))).toFixed(2);
+      if(out){ el.style.transform = `translateY(${y.toFixed(1)}px) scale(${(.8 + .2 * Math.min(1, p.h)).toFixed(3)}) rotate(${(fight * 7).toFixed(1)}deg)`; sink(y); count = Math.max(count, Math.round(to * Math.min(1, p.h))); el.textContent = String(count);
+        if(now - lastDrip > 55 && p.h < .95 && at + el.offsetHeight * .8 < surf - 14){ lastDrip = now; fxs("drip", 1, d => { d.style.left = (el.offsetLeft + el.offsetWidth / 2 + (Math.random() - .5) * 70) + "px"; d.style.top = (at + el.offsetHeight * .8) + "px"; }); } }
+      if(ms < DIVE.LEN + 420) requestAnimationFrame(path); else wat.style.transform = rodSvg.style.transform = ln.style.top = "";
+    };
+    requestAnimationFrame(path);
+    later(() => { if(my === token) snd.ev("dive", {air: DIVE.AIR / 1000, out: DIVE.OUT / 1000, under: DIVE.UNDER / 1000, up: DIVE.UP / 1000}); }, START / FXS);
+    // at rest: the bail snaps, the line lets go, the score shakes the water off
+    later(() => { if(my !== token) return; bob.remove(); slk.style.opacity = 0; el.style.transform = ""; el.style.clipPath = ""; el.textContent = String(to);
       el.classList.add("shake"); el.classList.remove("wet");
       const cx = el.offsetLeft + el.offsetWidth / 2, cy = homeTop + el.offsetHeight / 2;
-      for(let k = 0; k < 14; k++){ const a = (k / 14) * Math.PI * 2 + Math.random() * .4, d = 40 + Math.random() * 60, s2 = document.createElement("i");
-        s2.className = "spray"; s2.style.left = (cx + Math.cos(a) * el.offsetWidth * .35) + "px"; s2.style.top = (cy + Math.sin(a) * 18) + "px";
-        s2.style.setProperty("--dx", Math.cos(a) * d + "px"); s2.style.setProperty("--dy", (Math.sin(a) * d * .5 + 18) + "px"); card.appendChild(s2); setTimeout(() => s2.remove(), 550); } }, T + 760 + 900 * FXS + 60);
-    later(() => { if(my !== token) return; rod.classList.remove("on"); el.classList.remove("shake"); }, T + 760 + 900 * FXS + 520);
+      fxs("spray", 14, (s2, k) => { const a = (k / 14) * Math.PI * 2 + Math.random() * .4, d = 40 + Math.random() * 60; s2.style.left = (cx + Math.cos(a) * el.offsetWidth * .35) + "px"; s2.style.top = (cy + Math.sin(a) * 18) + "px"; s2.style.setProperty("--dx", Math.cos(a) * d + "px"); s2.style.setProperty("--dy", (Math.sin(a) * d * .5 + 18) + "px"); }); }, (END + 20) / FXS);
+    later(() => { if(my !== token) return; rod.classList.remove("on"); el.classList.remove("shake"); }, (END + 480) / FXS);
     // then the row lashes in like a whip, left to right
-    const W0 = T + 760 + 900 * FXS + 300;
+    const W0 = (END + 400) / FXS;
     // the whip
     let t = W0;
     cols.forEach((c, k) => {
       const f = n > 1 ? k / (n - 1) : 1, gap = Math.round(120 * Math.pow(.6, k)), dur = (.5 - .22 * f).toFixed(3);
       c.style.setProperty("--a", (0.6 + 0.9 * f).toFixed(2)); c.style.setProperty("--d", dur + "s");
-      later(() => { if(my !== token) return; c.classList.add("go");
-        if(k === n - 1) later(() => { if(my !== token) return; c.classList.add("crack");
+      later(() => { if(my !== token) return; c.classList.add("go"); snd.ev("whip", k);
+        if(k === n - 1) later(() => { if(my !== token) return; c.classList.add("crack"); snd.ev("crack");
           const fx = document.createElement("i"); fx.className = "crackfx"; fx.style.left = (c.offsetLeft + c.offsetWidth / 2) + "px"; fx.style.top = (c.offsetTop + 17) + "px"; card.appendChild(fx); card.classList.remove("jolt"); void card.offsetWidth; card.classList.add("jolt"); later(() => fx.remove(), 400); }, +dur * 350); }, t);
       t += gap;
     });
-    skip = () => { token++; stop(); done(); };
+    skip = () => { token++; stop(); snd.cut(); done(); };
   }
   document.addEventListener("click", e => { if(skip && e.target.closest && e.target.closest("#reveal .reveal, #resCard")) skip(); });
   return { reveal, pill, total, reel, stop };
@@ -2218,7 +2311,7 @@ window.renderSignNudge = renderSignNudge; window.nudgeLater = nudgeLater;
 
 function showResults(){
   const total = results.reduce((s,r)=>s+r.pts,0);
-  $("total").textContent = ""; requestAnimationFrame(() => FX.reel($("total"), total, results.length));
+  $("total").textContent = ""; requestAnimationFrame(() => { if(!npStill()) snd.start("final"); FX.reel($("total"), total, results.length); });
   const grid = results.map(r=>r.tier.emoji).join("");
   $("grid").className = "grid cols";
   $("grid").innerHTML = results.map((r,k) => `<div class="gc" style="--tc:${r.tier.color}" title="${esc(r.tier.name)}"><span class="e">${r.tier.emoji}</span><span class="p">${r.pts}</span><span class="x">${r.m > 1 ? "×" + r.m : ""}</span></div>`).join("");
@@ -2908,10 +3001,12 @@ function qpStart(n){
   rec.cur = null; qpPut(n, rec);
   QP = {n, set, ans: rec.ans, i: rec.ans.length};
   if(QP.i >= set.q.length) return qpFinish();
-  show("bonus"); window.scrollTo(0, 0); qpAsk();
+  show("bonus"); window.scrollTo(0, 0); qzReset();
+  if(QP.i === 0 && !npStill()) qzIntro(() => qzHandoff(qpAsk)); else qpAsk();
 }
 
-function qpAsk(){
+// the question, drawn hidden (pre) so the bolt can wipe it in
+function qpFace(pre){
   const {set, i} = QP, q = set.q[i];
   $("qpNum").textContent = `Quick Pull · ${i + 1} of ${set.q.length}`;
   $("qpRun").textContent = qpFmt(qpSum(QP.ans)) + " pts";
@@ -2919,28 +3014,97 @@ function qpAsk(){
   $("qpChip").innerHTML = q.s && SPORT[q.s] ? `<span class="schip s-${q.s}">${SPORT[q.s]}</span>` : "";
   $("qpQ").textContent = q.q;
   $("qpVerdict").innerHTML = ""; $("qpNext").classList.add("hide");
-  $("qpOpts").innerHTML = q.o.map((o, k) => `<button class="qpo" data-k="${k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("");
+  $("qpOpts").innerHTML = q.o.map((o, k) => `<button class="qpo${pre ? " pre" : ""}" data-k="${k}"><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`).join("");
   $("qpOpts").querySelectorAll(".qpo").forEach(b => b.onclick = () => qpPick(+b.dataset.k));
-  QP.locked = false;
-  const rec = qpGet(QP.n); rec.cur = i; qpPut(QP.n, rec);   // the clock is running: leaving now forfeits it
-  QP.t0 = performance.now();
-  const frame = () => {
-    if(QP.locked) return;
-    const t = (performance.now() - QP.t0) / 1000;
-    if(t >= QP_TIME){ qpPick(-1); return; }
-    const left = QP_MAX * (1 - t / QP_TIME);
-    $("qpPts").firstChild.textContent = left.toFixed(1);
-    $("qpBar").style.transform = `scaleX(${1 - t / QP_TIME})`;
-    QP.raf = requestAnimationFrame(frame);
-  };
+  $("qpChip").style.visibility = pre ? "hidden" : ""; $("qpQ").style.clipPath = $("qpQ").style.webkitClipPath = pre ? "inset(0 100% 0 0)" : "";
   $("qpPts").firstChild.textContent = QP_MAX.toFixed(1); $("qpBar").style.transform = "scaleX(1)";
-  QP.raf = requestAnimationFrame(frame);
+  if(!QZ.fly){ QZ.fly = true; $("zb").style.opacity = 1; const p = qzPark(); qzSet(p.x, p.y, .9); }   // picking a game back up: the bolt is already in its corner
+}
+function qpAsk(){
+  const run = QP, i = QP.i;
+  qpFace(!npStill());
+  QP.locked = true;                                            // no taps until the question is showing
+  const rec = qpGet(QP.n); rec.cur = i; qpPut(QP.n, rec);   // from here, leaving forfeits this question
+  qzZip(() => {
+    if(QP !== run || QP.i !== i) return;
+    QP.locked = false; QP.t0 = performance.now(); QP.sec = 0;   // the clock starts only once the question is showing
+    const frame = () => {
+      if(QP !== run || QP.locked) return;
+      const t = (performance.now() - QP.t0) / 1000;
+      if(t >= QP_TIME){ qpPick(-1); return; }
+      const left = QP_MAX * (1 - t / QP_TIME);
+      $("qpPts").firstChild.textContent = left.toFixed(1);
+      $("qpBar").style.transform = `scaleX(${1 - t / QP_TIME})`;
+      { const s = Math.floor(t); if(s > QP.sec){ QP.sec = s; if(QP_TIME - s > 0 && !$("bonus").classList.contains("hide")) snd.also("qptick", QP_TIME - s); } }
+      QP.raf = requestAnimationFrame(frame);
+    };
+    QP.raf = requestAnimationFrame(frame);
+  });
+}
+
+// ---------- Quick Pull: the bolt is a character (Austin, Jan 1, 2027) ----------
+// A storm opens the game and the logo lands on the strike. The bolt then stays for the whole game: it parks top left, and on every new question it
+// drops to the question in silence, holds a beat, revs, and dashes left to right, wiping the question in behind it. The clock starts once the question is showing.
+const QZ = { tok: 0, tm: 0, fly: false };
+let qzPos = { x: 0, y: 0, s: 1 };
+const qzRel = el => { const r = el.getBoundingClientRect(), s = $("bonus").getBoundingClientRect(); return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height, cx: r.left - s.left + r.width / 2, cy: r.top - s.top + r.height / 2 }; };
+const qzSet = (x, y, s = 1, lean = 0, sx = 1) => { qzPos = { x, y, s }; $("zb").style.transform = `translate(${(x - 9).toFixed(1)}px,${(y - 15).toFixed(1)}px) skewX(${(-10 - lean).toFixed(1)}deg) rotate(8deg) scale(${(s * sx).toFixed(3)},${s.toFixed(3)})`; };
+const qzPark = () => { const r = qzRel($("qpNum")); return { x: r.x + 8, y: r.cy }; };
+function qzTween(ms, f, done){ const my = QZ.tok, t0 = performance.now(), st = n => { if(my !== QZ.tok) return; const u = Math.min(1, Math.max(0, (n - t0) / ms)); f(u); if(u < 1) requestAnimationFrame(st); else done && done(); }; requestAnimationFrame(st); }
+const qzView = intro => { $("qpIntro").classList.toggle("hide", !intro); $("qpPlay").classList.toggle("hide", !!intro); };
+function qzReset(){
+  QZ.tok++; clearTimeout(QZ.tm); QZ.fly = false;
+  try { if(qpStrike.stop) qpStrike.stop(); } catch(e) {}
+  $("zb").style.opacity = 0; $("ztrail").style.opacity = 0;
+  const lg = $("qpIntroLogo"); lg.style.opacity = ""; lg.style.transition = ""; lg.classList.remove("qpwait", "qppunch"); lg.querySelector(".qpbolt").style.visibility = "";
+  qzView(false);
+}
+// the opening: nothing on screen but the cloud, then the strike drops the logo in
+function qzIntro(then){
+  const S = 2000, logo = $("qpIntroLogo"), my = QZ.tok;
+  qzView(true); snd.start("qpstart", S / 1000);
+  qpStrike(logo, { swell: S, aim: logo.querySelector(".qpbolt"), bolt: logo.querySelector(".qpbolt"), shake: $("bonus") });
+  QZ.tm = setTimeout(() => { if(my === QZ.tok) then(); }, S + 950);
+}
+// after the strike: the words vanish, the bolt stays and slides to its corner
+function qzHandoff(then){
+  const logo = $("qpIntroLogo"), sb = logo.querySelector(".qpbolt"), a = qzRel(sb), my = QZ.tok;
+  $("zb").style.opacity = 1; qzSet(a.cx, a.cy, 2.2); sb.style.visibility = "hidden"; logo.style.transition = "opacity .2s"; logo.style.opacity = 0;
+  QZ.tm = setTimeout(() => { if(my !== QZ.tok) return;
+    qzView(false); logo.style.transition = ""; QZ.fly = true; qpFace(true);
+    const p = qzPark(), from = { ...qzPos };
+    qzTween(320, u => { const e = u * u * (3 - 2 * u); qzSet(from.x + (p.x - from.x) * e, from.y + (p.y - from.y) * e, 2.2 + (.9 - 2.2) * e, 16 * Math.sin(Math.PI * u)); }, then); }, 210);
+}
+// new question: the bolt drops to the question, holds a silent beat, revs, then dashes across. Whatever happens, done() runs once and the question ends up showing
+function qzZip(done){
+  const drop = 95, beat = 110, rev = 200, dash = 185, qEl = $("qpQ"), zt = $("ztrail"), my = QZ.tok;
+  let over = false, safe = 0;
+  const opts = [...$("qpOpts").querySelectorAll(".qpo")];
+  const reveal = () => { qEl.style.clipPath = qEl.style.webkitClipPath = ""; $("qpChip").style.visibility = ""; opts.forEach(b => { if(b.classList.contains("pre")){ b.classList.remove("pre"); b.classList.add("lit"); } }); };
+  const end = () => { if(over) return; over = true; clearTimeout(safe); reveal(); if(my === QZ.tok && done) done(); };
+  if(npStill()) return end();
+  safe = setTimeout(() => { if(over) return; QZ.tok++; zt.style.opacity = 0; try { const pk = qzPark(); qzSet(pk.x, pk.y, .9); } catch(e) {} over = true; reveal(); if(done) done(); }, 2600);
+  try {
+    const q = qzRel(qEl), W = $("bonus").getBoundingClientRect().width, p = qzPark(), x0 = 14, y = q.cy, at = opts.map(b => [b, qzRel(b).cx]);
+    const go = () => { zt.style.transition = "none"; zt.style.opacity = 1;
+      qzTween(dash, u => { const e = u * u * (1.6 - .6 * u), x = x0 + (W + 50 - x0) * e, len = Math.min(170, x - x0); qzSet(x, y, 1.35, 30, 1.7);
+        zt.style.transform = `translate(${(x - len - 6).toFixed(1)}px,${(y - 2.5).toFixed(1)}px)`; zt.style.width = len.toFixed(1) + "px";
+        qEl.style.clipPath = qEl.style.webkitClipPath = `inset(-20px ${Math.max(0, 100 - (x - q.x) / q.w * 100).toFixed(1)}% -20px 0)`;
+        at.forEach(([b, cx]) => { if(x > cx && b.classList.contains("pre")){ b.classList.remove("pre"); b.classList.add("lit"); } }); }, () => {
+        reveal(); zt.style.transition = "opacity .16s"; zt.style.opacity = 0;
+        // it laps the screen and pops back into its corner
+        qzTween(150, u => { const b = 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2); qzSet(-24 + (p.x + 24) * b, p.y, .9, 22 * (1 - u), 1 + .5 * (1 - u)); }, end); }); };
+    qzTween(drop, u => { const e = 1 - Math.pow(1 - u, 3); qzSet(p.x + (x0 - p.x) * e, p.y + (y - p.y) * e, .9 + .45 * e); }, () =>
+      qzTween(beat, u => qzSet(x0, y, 1.35, 0, 1 + Math.exp(-u * 6) * Math.sin(u * 16) * .1), () => { snd.also("qpzip", rev / 1000, dash / 1000);
+        qzTween(rev, u => qzSet(x0 + Math.sin(u * 30) * 2.5 * u, y, 1.35, 10 * u + Math.sin(u * 30) * 6), go); }));
+  } catch(e) { end(); }
 }
 
 function qpPick(k){
   if(QP.locked) return; QP.locked = true; cancelAnimationFrame(QP.raf);
   const q = QP.set.q[QP.i], t = Math.min(QP_TIME, (performance.now() - QP.t0) / 1000);
   const ok = k === q.a, timeout = k < 0;
+  snd.cut(20); if(ok) snd.also("qpright", QP_SPEED.findIndex(s => t < s.max)); else snd.also(timeout ? "qpout" : "qpbuzz");
   const pts = ok ? Math.max(0, Math.round(QP_MAX * (1 - t / QP_TIME) * 10) / 10) : 0;
   const a = {ok, t: Math.round(t * 100) / 100, pts, pick: k, timeout};
   QP.ans.push(a);
@@ -2983,7 +3147,7 @@ function qpShowResults(n, strike){
   $("qpCopy").textContent = "Copy results"; $("qpSend").textContent = "Share ↗";
   $("qpMain").innerHTML = bonusTiles(n, "qp");
   show("bonusRes"); window.scrollTo(0, 0);
-  if(strike) qpStrike($("qpTotal"));
+  if(strike){ if(!npStill()) snd.start("storm"); qpStrike($("qpTotal")); }
 }
 $("qpCopy").onclick = async () => {
   const txt = $("qpShareText").value;
@@ -3002,16 +3166,17 @@ $("qpMenu").onclick = () => { renderStart(); show("start"); window.scrollTo(0, 0
 // A cartoon thundercloud grows over the score for about a second, rumbling and darkening, flickers once
 // inside, then one bolt (the logo's) drops from it onto the score: a quick flash and shake, and the score
 // punches in. The cloud then breaks up. About 1.6 s. Tap to skip. Nothing animates with reduced motion.
-function qpStrike(el){
+function qpStrike(el, opt){
+  opt = opt || {}; const S = opt.swell || 2000; let mraf = 0;
   if(!el) return;
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const card = el.closest(".card"), box = el.getBoundingClientRect();
+  const card = opt.shake || el.closest(".card"), box = (opt.aim || el).getBoundingClientRect();
   const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
   const cw = Math.min(180, innerWidth * .48), ch = cw * .55;            // cloud size
   const cTop = Math.max(-14, cy - 125 - ch), cBot = cTop + ch * .82;     // cloud floats well above the score, leaving room for the bolt
   const LB = "M15 1 L3 22 H11 L8 39 L21 15 H13 Z", k = Math.max(2.8, (cy - (cTop + ch * .5)) / 39), kx = k * 1.35;
-  el.classList.add("qpwait");
-  const fx = document.createElement("div"); fx.className = "qpstorm"; fx.setAttribute("aria-hidden", "true");
+  el.classList.add("qpwait"); if(opt.bolt) opt.bolt.style.visibility = "hidden";
+  const fx = document.createElement("div"); fx.className = "qpstorm" + (opt.bolt ? " one" : ""); fx.setAttribute("aria-hidden", "true");
   fx.innerHTML = `
     <svg class="qpbig" width="${innerWidth}" height="${innerHeight}" viewBox="0 0 ${innerWidth} ${innerHeight}">
       <g transform="translate(${(cx - 8 * kx).toFixed(1)} ${(cy - 39 * k).toFixed(1)}) scale(${kx.toFixed(2)} ${k.toFixed(2)}) skewX(-6)"><path class="b" d="${LB}"/>
@@ -3024,25 +3189,37 @@ function qpStrike(el){
       <ellipse class="glow" cx="100" cy="74" rx="78" ry="34" fill="url(#qpcl)"/>
     </svg>
     <div class="qpflash"></div>`;
-  document.body.appendChild(fx);
+  document.body.appendChild(fx); fx.style.setProperty("--sw", S + "ms");
   const timers = [], at = (ms, f) => timers.push(setTimeout(f, ms));
   let done = false;
   const finish = () => {
     if(done) return; done = true; timers.forEach(clearTimeout);
     el.classList.remove("qpwait", "qppunch"); card && card.classList.remove("qpshake");
-    fx.remove(); document.removeEventListener("pointerdown", finish, true);
+    fx.remove(); cancelAnimationFrame(mraf); if(opt.bolt) opt.bolt.style.visibility = ""; document.removeEventListener("pointerdown", finish, true);
   };
-  document.addEventListener("pointerdown", finish, true);
+  document.addEventListener("pointerdown", finish, true); qpStrike.stop = finish;
   requestAnimationFrame(() => fx.classList.add("on"));                    // cloud starts growing
-  at(760, () => fx.classList.add("lit"));                                 // flicker inside the cloud
-  at(840, () => fx.classList.remove("lit"));
-  at(960, () => {                                                         // the strike
-    fx.classList.add("hit"); el.classList.remove("qpwait"); el.classList.add("qppunch");
+  [.45, .725, .88].map(f => S * f).forEach((m, i) => { at(m, () => fx.classList.add("lit")); at(m + 60 + i * 20, () => fx.classList.remove("lit")); });                                 // flicker inside the cloud
+
+  at(S, () => {                                                         // the strike
+    snd.ev("strike"); fx.classList.add("hit"); el.classList.remove("qpwait"); el.classList.add("qppunch");
     card && card.classList.add("qpshake");
     try { navigator.vibrate && navigator.vibrate([60, 30, 40]); } catch(e) {}
   });
-  at(1180, () => fx.classList.add("out"));                                // bolt fades, cloud breaks up
-  at(1650, finish);
+  at(S + 950, () => fx.classList.add("out"));                                // bolt fades, cloud breaks up
+  if(opt.bolt) at(S + 300, () => {
+    const g = fx.querySelector(".qpbig g"), core = fx.querySelector(".qpbig .c"), sm = opt.bolt, t0 = performance.now(), D = 380, tn = d => Math.tan(d * Math.PI / 180), rad = 8 * Math.PI / 180;
+    const M0 = [kx, 0, kx * tn(-6), k, cx - 8 * kx, cy - 39 * k];
+    core.style.transition = "opacity .25s"; core.style.opacity = 0;
+    const step = now => { const u = Math.min(1, (now - t0) / D), e = u * u * (3 - 2 * u), r = sm.getBoundingClientRect();
+      // where the logo's bolt sits right now (the logo may still be settling), as the same shape the strike is drawn with
+      const sc = parseFloat(getComputedStyle(sm).height) / 40 * ((el.getBoundingClientRect().width / el.offsetWidth) || 1), co = Math.cos(rad) * sc, si = Math.sin(rad) * sc, a = co + tn(-10) * si, c = -si + tn(-10) * co;
+      const M1 = [a, si, c, co, r.left + r.width / 2 - a * 12 - c * 20, r.top + r.height / 2 - si * 12 - co * 20], M = M0.map((v, i) => v + (M1[i] - v) * e);
+      g.setAttribute("transform", `matrix(${M.map(v => v.toFixed(3)).join(" ")})`);
+      if(u < 1) mraf = requestAnimationFrame(step); else { sm.style.visibility = ""; fx.querySelector(".qpbig").style.display = "none"; } };
+    mraf = requestAnimationFrame(step);
+  });
+  at(S + 1500, finish);
 }
 
 const QP_LOGO = `Quick<svg class="qpbolt" viewBox="0 0 24 40" aria-hidden="true"><path d="M15 1 L3 22 H11 L8 39 L21 15 H13 Z"/></svg>Pull`;
@@ -3220,7 +3397,7 @@ function ppStart(n){
   show("party"); ppView("ppTitle"); window.scrollTo(0, 0);
   // iPhones only open the keyboard from a tap. Hold focus on an invisible no-keyboard field now, hand it to the real box at GO.
   try { $("ppKb").focus({ preventScroll: true }); } catch(e) {}
-  steps.forEach((txt, k) => setTimeout(() => { if(PP !== run) return;
+  steps.forEach((txt, k) => setTimeout(() => { if(PP !== run) return; snd.also("ppcount", k);
     num.textContent = txt; num.classList.remove("tick", "go"); void num.offsetWidth; num.classList.add("tick"); if(k === 3) num.classList.add("go");
     lab.textContent = k === 3 ? "Name 'em" : "Game starts in"; }, PP_READ + k * 1000));
   setTimeout(() => { if(PP === run) ppGo(); }, PP_READ + 3 * 1000 + 450);
@@ -3238,6 +3415,7 @@ function ppGo(){
     $("ppSecs").textContent = Math.ceil(left);
     $("ppBar").style.width = (left / PP_TIME * 100) + "%";
     $("ppTimer").classList.toggle("low", left <= 10);
+    { const s = Math.ceil(left); if(s !== PP.sec){ PP.sec = s; if(s >= 1 && s <= 5 && !$("party").classList.contains("hide")) snd.also("tick", s); } }
     if(left <= 0) return ppEnd();
     PP.raf = requestAnimationFrame(frame);
   };
@@ -3254,23 +3432,23 @@ function ppGuess(){
   if(r.how === "which"){ PP.which = r.which; $("ppMsg").innerHTML = askWhich(r); inp.placeholder = `Which ${r.name}?`; return; }
   const bump = () => { wrap.classList.remove("ppshake"); void wrap.offsetWidth; wrap.classList.add("ppshake"); };
   if(r.t >= 0 && r.i !== undefined){
-    if(PP.seen.has(r.i)){ $("ppMsg").innerHTML = `Already got <b>${esc(r.name)}</b>.`; bump(); return; }
+    if(PP.seen.has(r.i)){ $("ppMsg").innerHTML = `Already got <b>${esc(r.name)}</b>.`; bump(); snd.also("wrong"); return; }
     const tier = TIERS[r.t], hit = { i: r.i, t: r.t, pts: tier.pts, s: Math.round((performance.now() - PP.t0) / 100) / 10 };
     PP.seen.add(r.i); PP.hits.push(hit);
     const rec = ppGet(PP.n) || { started: Date.now(), hits: [] }; rec.hits = PP.hits; ppPut(PP.n, rec);
     $("ppMsg").innerHTML = "";
     $("ppHits").insertAdjacentHTML("afterbegin", `<div class="pphit"><div>${esc(NAMES[r.i][0])}</div><div class="r" style="color:var(--cyan,#12c4dc)">#${PP.hits.length}</div></div>`);
     $("ppRun").textContent = ppDudes(PP.hits.length, PP.p);
-    try { navigator.vibrate && navigator.vibrate(18); } catch(e) {}
+    snd.also("pphit", PP.hits.length); try { navigator.vibrate && navigator.vibrate(18); } catch(e) {}
   } else {
     $("ppMsg").innerHTML = r.how === "trim" ? `<b>${esc(r.name)}</b> doesn't make the cut on this one.` : `Nope: <b>${esc(r.name)}</b> doesn't fit.`;
-    bump();
+    bump(); snd.also("wrong");
   }
 }
 $("ppIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); ppGuess(); } });
 function ppEnd(){
   if(!PP) return; PP.running = false; cancelAnimationFrame(PP.raf);
-  $("ppIn").disabled = true; $("ppIn").blur(); $("ppSecs").textContent = "0"; $("ppBar").style.width = "0%";
+  $("ppIn").disabled = true; $("ppIn").blur(); $("ppSecs").textContent = "0"; $("ppBar").style.width = "0%"; snd.also("qpout");
   const n = PP.n; setTimeout(() => ppFinish(n), 450);
 }
 function ppFinish(n){
@@ -3337,6 +3515,7 @@ function ppReveal(total){
   if(still){ num.textContent = total; return; }
   // count up, faster when there's more to count
   const dur = Math.min(1700, 450 + total * 90), t0 = performance.now(); let shown = -1;
+  if(total > 0){ snd.start("count", 0, Math.min(300, total * 10), dur); setTimeout(() => { if(!$("party").classList.contains("hide")) snd.also("qpright", 0); }, dur + 80); }
   const up = now => { const k = Math.min(1, (now - t0) / dur), v = Math.round(total * (1 - Math.pow(1 - k, 3)));
     if(v !== shown){ shown = v; num.textContent = v; num.classList.add("bump"); setTimeout(() => num.classList.remove("bump"), 70); }
     if(k < 1) requestAnimationFrame(up); };
