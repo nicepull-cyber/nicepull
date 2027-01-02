@@ -856,16 +856,22 @@
   #ppPlay .clock{margin-top:6px;margin-bottom:8px}
   #ppPlay .ppfine{margin-top:16px;font-size:13px}
   #ppKb{position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none}
-  /* Pull Party score reveal: two party poppers fire confetti while the count runs up (Austin, Dec 28) */
-  .ppreveal{position:relative;overflow:hidden;padding-bottom:54px}
+  /* Pull Party score reveal: two party poppers shiver while the count runs up, then pop as it lands (Austin, Dec 28; real poppers Jan 1) */
+  .ppreveal{position:relative;overflow:hidden;padding-bottom:74px}
   .ppreveal canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-  .pppop{position:absolute;bottom:-8px;width:68px;height:68px;z-index:2;pointer-events:none;opacity:0}
-  .pppop.l{left:-4px;transform:rotate(38deg)}
-  .pppop.r{right:-4px;transform:scaleX(-1) rotate(38deg)}
-  .ppreveal.go .pppop{opacity:1;animation:ppKick .5s cubic-bezier(.2,1.6,.4,1) .15s both}
-  .ppreveal.go .pppop.r{animation-name:ppKickR}
-  @keyframes ppKick{0%{transform:rotate(38deg) translate(0,14px)}40%{transform:rotate(30deg) translate(-6px,4px)}100%{transform:rotate(38deg)}}
-  @keyframes ppKickR{0%{transform:scaleX(-1) rotate(38deg) translate(0,14px)}40%{transform:scaleX(-1) rotate(30deg) translate(-6px,4px)}100%{transform:scaleX(-1) rotate(38deg)}}
+  .pppop{position:absolute;bottom:2px;width:64px;height:92px;z-index:2;pointer-events:none;opacity:0;overflow:visible;transform-origin:50% 100%;--r:34deg;--f:1}
+  .pppop.l{left:0}.pppop.r{right:0;--f:-1}
+  .pppop{transform:scaleX(var(--f)) rotate(var(--r))}
+  .pppop .bang,.pppop .in{opacity:0}.pppop .bang{transform-origin:32px 12px}
+  .ppreveal.go .pppop{opacity:1;animation:ppShiver .12s linear infinite}
+  .ppreveal.go .pppop.fired{animation:ppKick .55s cubic-bezier(.2,1.5,.4,1) both}
+  .pppop.fired .lid{opacity:0}.pppop.fired .in{opacity:1}
+  .pppop.fired .bang{animation:ppBang .26s ease-out both}
+  .pppop.fired .str{animation:ppTug .3s ease-out both}
+  @keyframes ppShiver{0%,100%{transform:scaleX(var(--f)) rotate(calc(var(--r) - 1.2deg))}50%{transform:scaleX(var(--f)) rotate(calc(var(--r) + 1.2deg))}}
+  @keyframes ppKick{0%{transform:scaleX(var(--f)) rotate(var(--r))}18%{transform:scaleX(var(--f)) rotate(calc(var(--r) - 9deg)) translateY(13px) scale(1.14,.84)}100%{transform:scaleX(var(--f)) rotate(var(--r))}}
+  @keyframes ppBang{0%{opacity:1;transform:scale(.3)}45%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.5)}}
+  @keyframes ppTug{0%{transform:translateY(0)}25%{transform:translateY(7px)}100%{transform:translateY(2px)}}
   #ppTotal{font-size:76px;transition:transform .08s}
   #ppTotal.bump{transform:scale(1.12)}
   .ppreveal.go #ppTotal{text-shadow:0 0 18px rgba(255,178,31,.8),0 0 42px rgba(255,31,142,.55)}
@@ -934,8 +940,16 @@
     <div id="ppRes" class="hide">
       <div class="card ppreveal" id="ppStage" style="margin-top:16px;text-align:center">
         <canvas id="ppFx" aria-hidden="true"></canvas>
-        <svg class="pppop l" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 56 L30 6 L52 56 Z" fill="#ff1f8e"/><path d="M14 43 L46 43 L49 50 L11 50 Z" fill="#ffc93a"/><path d="M19 31 L41 31 L43.5 37 L16.5 37 Z" fill="#12c4dc"/><ellipse cx="30" cy="56" rx="22" ry="4" fill="#7a0b48"/></svg>
-        <svg class="pppop r" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 56 L30 6 L52 56 Z" fill="#12c4dc"/><path d="M14 43 L46 43 L49 50 L11 50 Z" fill="#ffc93a"/><path d="M19 31 L41 31 L43.5 37 L16.5 37 Z" fill="#ff1f8e"/><ellipse cx="30" cy="56" rx="22" ry="4" fill="#0b4a55"/></svg>
+        <svg class="pppop l" viewBox="0 0 64 92" aria-hidden="true">
+          <g class="str"><path d="M32 74 q-5 6 0 11" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="32" cy="87" r="3" fill="#ffc93a"/></g>
+          <path d="M10 14 L54 14 L38 74 Q32 78 26 74 Z" fill="#ff1f8e"/><path d="M13.2 26 L50.8 26 L47.6 38 L16.4 38 Z" fill="#ffc93a"/><path d="M19.6 50 L44.4 50 L41.2 62 L22.8 62 Z" fill="#12c4dc"/><path d="M43 14 L54 14 L38 74 L34 76 Z" fill="#000" opacity=".2"/>
+          <ellipse cx="32" cy="14" rx="23" ry="6" fill="#12c4dc"/><ellipse class="in" cx="32" cy="14" rx="18.5" ry="4" fill="#5c0836"/><ellipse class="lid" cx="32" cy="13.4" rx="19" ry="4.4" fill="#fff"/>
+          <path class="bang" d="M32 -26 L37 -7 L52 -20 L46 -2 L66 -2 L49 8 L15 8 L-2 -2 L18 -2 L12 -20 L27 -7 Z" fill="#fff3b0"/></svg>
+        <svg class="pppop r" viewBox="0 0 64 92" aria-hidden="true">
+          <g class="str"><path d="M32 74 q-5 6 0 11" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="32" cy="87" r="3" fill="#ffc93a"/></g>
+          <path d="M10 14 L54 14 L38 74 Q32 78 26 74 Z" fill="#12c4dc"/><path d="M13.2 26 L50.8 26 L47.6 38 L16.4 38 Z" fill="#ffc93a"/><path d="M19.6 50 L44.4 50 L41.2 62 L22.8 62 Z" fill="#ff1f8e"/><path d="M43 14 L54 14 L38 74 L34 76 Z" fill="#000" opacity=".2"/>
+          <ellipse cx="32" cy="14" rx="23" ry="6" fill="#ff1f8e"/><ellipse class="in" cx="32" cy="14" rx="18.5" ry="4" fill="#07404a"/><ellipse class="lid" cx="32" cy="13.4" rx="19" ry="4.4" fill="#fff"/>
+          <path class="bang" d="M32 -26 L37 -7 L52 -20 L46 -2 L66 -2 L49 8 L15 8 L-2 -2 L18 -2 L12 -20 L27 -7 Z" fill="#fff3b0"/></svg>
         <div class="label" id="ppResLabel">🎉 Pull Party</div>
         <div class="pplogo sm">Pull <span>Party</span></div>
         <div class="qppts" id="ppTotal" style="margin-top:10px">0</div>
@@ -1452,7 +1466,7 @@ const $ = id => document.getElementById(id);
 // Every sound lives in /sfx.js, which loads after the game is up. Nothing here can break the game: each call does nothing until that file has loaded,
 // while sound is switched off (menu, remembered on this device), or if anything inside it throws. SND holds Austin's picks from the sound boards.
 const SND = {play:"A", home:"A", wrong:"B", tick:"A", chalk:"A", flap:"A", nice:"B", deep:"B", beast:"B", miss:"A", mult:"B", final:"B", count:"B",
-  qpstart:"B", qpzip:"C", qptick:"A", qpright:"B", qpbuzz:"C", qpout:"A", storm:"A", "storm:strike":"A", ppcount:"A", pphit:"A"};
+  qpstart:"B", qpzip:"C", qptick:"A", qpright:"B", qpbuzz:"C", qpout:"A", storm:"A", "storm:strike":"A", ppcount:"A", pphit:"A", pppop:"A"};
 let npSndMem = null, npTickSec = -1, npBlipped = false;
 const npSoundOn = () => { if(npSndMem !== null) return npSndMem; try { return localStorage.getItem("np-sound") !== "off"; } catch(e) { return true; } };
 const npStill = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) { return false; } };
@@ -1465,7 +1479,7 @@ const snd = (() => {
 window.NP_COUNT = (a, b, ms) => snd.also("count", a, b, ms);
 // browsers only allow sound after a tap or key press, and phones pause it when the page is put away: wake it on every one
 ["pointerdown", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, () => snd.unlock(), { capture: true, passive: true }));
-(() => { const s = document.createElement("script"); s.src = "/sfx.js?v=1"; s.async = true; document.head.appendChild(s); })();
+(() => { const s = document.createElement("script"); s.src = "/sfx.js?v=2"; s.async = true; document.head.appendChild(s); })();
 // the switch in the menu
 const npSoundPaint = () => { const a = $("npSound"); if(!a) return; const on = npSoundOn(); a.textContent = on ? "🔊 Sound is on" : "🔇 Sound is off"; a.setAttribute("aria-pressed", String(on)); };
 npSoundPaint();
@@ -1797,7 +1811,7 @@ function submit(raw){
     $("missMsg").innerHTML = `<b>${r.how === "team" || r.how === "nick" || r.how === "nickplayer" || r.how === "place" ? "Nope" : "Not a Guy"}:</b> ${esc(r.name)}. ${why} Keep going.`;
     $("missList").innerHTML = misses.map(m=>`<span class="chip miss">${esc(m)}</span>`).join("");
     $("answer").value = "";
-    $("answer").classList.remove("shake"); void $("answer").offsetWidth; $("answer").classList.add("shake"); snd.also("wrong");
+    $("answer").classList.remove("shake"); void $("answer").offsetWidth; $("answer").classList.add("shake"); snd.also("qpbuzz");
     if(!(p.kind === "team")) $("answer").focus();
     return;
   }
@@ -2208,7 +2222,7 @@ const FX = (() => {
           snd.also("mult"); try { navigator.vibrate && navigator.vibrate(30); } catch(e) {}
           later(() => (window.NP_COUNT && NP_COUNT(base, pts, 520 * FXS), 0) || roll(plus, base, pts, 520, v => "+" + v + ` <span class="slam" style="animation:none">×${m}</span><span class="math">${base} × ${m}</span>`, my), 330);
         }, 260);
-      } else window.NP_COUNT && NP_COUNT(0, pts, 380 * FXS), roll(plus, 0, pts, 380, v => "+" + v, my);
+      } else window.NP_COUNT && pts && NP_COUNT(0, pts, 380 * FXS), roll(plus, 0, pts, 380, v => "+" + v, my);
       later(() => { if(my === token){ const tp = card.querySelector(".fxtap"); if(tp) tp.remove(); skip = null; } }, 1300);
     }, wait);
   }
@@ -3442,7 +3456,7 @@ function ppGuess(){
     snd.also("pphit", PP.hits.length); try { navigator.vibrate && navigator.vibrate(18); } catch(e) {}
   } else {
     $("ppMsg").innerHTML = r.how === "trim" ? `<b>${esc(r.name)}</b> doesn't make the cut on this one.` : `Nope: <b>${esc(r.name)}</b> doesn't fit.`;
-    bump(); snd.also("wrong");
+    bump(); snd.also("qpbuzz");
   }
 }
 $("ppIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); ppGuess(); } });
@@ -3510,35 +3524,47 @@ window.ppRenderBoard = ppRenderBoard;
 // the reveal: poppers kick, confetti flies from both bottom corners, the count runs up
 function ppReveal(total){
   const stage = $("ppStage"), num = $("ppTotal"), cv = $("ppFx");
+  const pops = [...stage.querySelectorAll(".pppop")]; pops.forEach(x => x.classList.remove("fired"));
   stage.classList.remove("go"); void stage.offsetWidth; stage.classList.add("go");
   const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(still){ num.textContent = total; return; }
+  if(still){ num.textContent = total; pops.forEach(x => x.classList.add("fired")); return; }
   // count up, faster when there's more to count
   const dur = Math.min(1700, 450 + total * 90), t0 = performance.now(); let shown = -1;
-  if(total > 0){ snd.start("count", 0, Math.min(300, total * 10), dur); setTimeout(() => { if(!$("party").classList.contains("hide")) snd.also("qpright", 0); }, dur + 80); }
+  if(total > 0){ snd.start("count", 0, Math.min(300, total * 10), dur); setTimeout(() => { if(!$("party").classList.contains("hide")) snd.also("qpright", 0); }, dur + 300); }
   const up = now => { const k = Math.min(1, (now - t0) / dur), v = Math.round(total * (1 - Math.pow(1 - k, 3)));
     if(v !== shown){ shown = v; num.textContent = v; num.classList.add("bump"); setTimeout(() => num.classList.remove("bump"), 70); }
     if(k < 1) requestAnimationFrame(up); };
   num.textContent = "0"; requestAnimationFrame(up);
-  // confetti
-  const r = stage.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = r.width * dpr; cv.height = r.height * dpr;
-  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const cols = ["#ff1f8e", "#ffc93a", "#12c4dc", "#22e08a", "#ffffff", "#b06cff"], P = [];
-  const n = Math.min(170, 70 + total * 6);
-  for(let side of [0, 1]) for(let i = 0; i < n / 2; i++){
-    const a = (side ? 180 - (52 + Math.random() * 26) : 52 + Math.random() * 26) * Math.PI / 180, sp = 7 + Math.random() * 7;
-    P.push({ x: side ? r.width - 26 : 26, y: r.height - 26, vx: Math.cos(a) * sp, vy: -Math.sin(a) * sp, w: 4 + Math.random() * 5, h: 6 + Math.random() * 7,
-      rot: Math.random() * 6.3, vr: (Math.random() - .5) * .4, c: cols[(Math.random() * cols.length) | 0], d: Math.random() * 180 });
-  }
-  const f0 = performance.now();
-  const tick = now => {
-    const el = now - f0; g.clearRect(0, 0, r.width, r.height);
-    for(const p of P){ if(el < p.d) continue; p.vy += .22; p.vx *= .99; p.vy *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-      g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.globalAlpha = Math.max(0, 1 - el / 2600); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot))); g.restore(); }
-    if(el < 2600) requestAnimationFrame(tick); else g.clearRect(0, 0, r.width, r.height);
+  // each popper shoots from its own open end, along the way it points: paper, a few streamers and the white lid
+  const dpr = Math.min(2, window.devicePixelRatio || 1), g = cv.getContext("2d"), P = [];
+  const cols = ["#ff1f8e", "#ffc93a", "#12c4dc", "#22e08a", "#ffffff", "#b06cff"], col = () => cols[(Math.random() * cols.length) | 0];
+  let W = 0, H = 0, last = 0, fired = 0;
+  const fire = k => {
+    if($("party").classList.contains("hide") || !stage.classList.contains("go")) return;
+    const r = stage.getBoundingClientRect(), m = pops[k].querySelector(".lid").getBoundingClientRect(), x = m.left + m.width / 2 - r.left, y = m.top + m.height / 2 - r.top, dir = k ? -1 : 1;
+    if(!W){ W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    const add = (spread, lo, hi, o) => { const a = (34 + (Math.random() - .5) * spread) * Math.PI / 180, sp = lo + Math.random() * (hi - lo); P.push({ x, y, vx: Math.sin(a) * sp * dir, vy: -Math.cos(a) * sp, rot: Math.random() * 6.3, vr: (Math.random() - .5) * .45, c: col(), age: 0, ...o }); };
+    for(let i = 0, n = Math.min(95, 45 + total * 4); i < n; i++) add(58, 5, 21, { w: 4 + Math.random() * 5, h: 6 + Math.random() * 7 });
+    for(let i = 0; i < 5; i++) add(44, 13, 20, { tail: [], ph: Math.random() * 6 });
+    add(8, 15, 17, { lid: 1, c: "#ffffff", vr: .35 });
+    pops[k].classList.add("fired"); snd.also("pppop", k); try { navigator.vibrate && navigator.vibrate(20); } catch(e) {}
+    if(!fired++) { last = performance.now(); requestAnimationFrame(tick); }
   };
-  requestAnimationFrame(tick);
+  const LIFE = 2700;
+  const tick = now => {
+    const ms = Math.min(50, Math.max(0, now - last)), f = ms / 16.67; last = now; g.clearRect(0, 0, W, H); let alive = false;
+    for(const p of P){ p.age += ms; if(p.age > LIFE) continue; alive = true;
+      const dr = Math.pow(p.tail ? .95 : .925, f); p.vx *= dr; p.vy = p.vy * dr + .2 * f; p.x += p.vx * f; p.y += p.vy * f; p.rot += p.vr * f;
+      g.globalAlpha = Math.min(1, Math.max(0, (LIFE - p.age) / 700));
+      if(p.tail){ p.tail.unshift([p.x + Math.sin(p.age / 45 + p.ph) * 4, p.y + Math.cos(p.age / 45 + p.ph) * 4]); if(p.tail.length > 26) p.tail.pop();
+        g.strokeStyle = p.c; g.lineWidth = 3; g.lineJoin = g.lineCap = "round"; g.beginPath(); p.tail.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); g.stroke(); continue; }
+      g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = p.c;
+      if(p.lid){ g.beginPath(); g.ellipse(0, 0, 10, 3 + 6 * Math.abs(Math.sin(p.age / 90)), 0, 0, 7); g.fill(); } else g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot)));
+      g.restore(); }
+    g.globalAlpha = 1; if(alive) requestAnimationFrame(tick); else g.clearRect(0, 0, W, H);
+  };
+  g.clearRect(0, 0, cv.width, cv.height);
+  setTimeout(() => fire(0), dur); setTimeout(() => fire(1), dur + 140);
 }
 function ppShowResults(n, fresh){
   const p = ppPrompt(n), rec = ppGet(n); if(!p || !rec) return openParty();

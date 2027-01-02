@@ -211,11 +211,13 @@ const SFX = (() => {
     qpout(o, t, k){ if(k === "A"){ neon(o, t, [[0, .09], [.14, .2, .6]], "A", .26); tone(o, t + .14, .4, {type: "triangle", f: 420, f2: 90, g: .22}); } else { mTick(o, t); thud(o, t + .09, .4); } },
     // ---- Pull Party (Jan 1): race-start beeps for 3, 2, 1 and a brighter pair on GO; a quick two-note blip for every name that counts, climbing a little over the first few.
     // Everything else in Pull Party reuses sounds Austin already picked: the main game's knock and last-five tick, Quick Pull's time's-up and bells, the soft count-up
+    // party popper: a hard paper crack with a hollow "pop" under it, then a short rustle. The second popper is a touch higher
+    pppop(o, t, k, i = 0){ const u = i ? 1.15 : 1; hit(o, t, .035, {type: "highpass", f: 1500, g: .7, a: .0006}); tone(o, t, .075, {f: 980 * u, f2: 260 * u, g: .5, a: .001}); tone(o, t, .12, {type: "triangle", f: 420 * u, f2: 120, g: .3, a: .001}); hit(o, t + .03, .3, {f: 4200, f2: 2600, q: .7, g: .07, a: .02}); },
     ppcount(o, t, k, i = 0){ if(i < 3) bell(o, t, 880, .16, .17); else { bell(o, t, 1319, .17, .4); bell(o, t + .07, 1760, .15, .5); } },
     pphit(o, t, k, n = 1){ const up = Math.pow(2, Math.min(Math.max(n, 1) - 1, 7) / 12); bell(o, t, 1319 * up, .12, .1); bell(o, t + .055, 1760 * up, .14, .22); },
   });
   // loudness balance, measured through a phone-speaker filter: big moments on top, texture underneath
-  const LV = { count: [1.6, .7], qpstart: 1, qpzip: 1, qpnew: 1, qptick: [1.5, 1], qpzone: 1, qpright: [.9, .9], qpwrong: [1, 1], qpout: [1, 1], qpbuzz: .56, ppcount: 1.3, pphit: 1.25, play: 1, home: 1.3, wrong: 1.7, tick: [3, 1.1], "chalk:stroke": 1.45, flap: [4.5, 1.7], nice: 1, "nice:dive": .62,
+  const LV = { count: [1.6, .7], qpstart: 1, qpzip: 1, qpnew: 1, qptick: [1.5, 1], qpzone: 1, qpright: [.9, .9], qpwrong: [1, 1], qpout: [1, 1], qpbuzz: .56, ppcount: 1.3, pphit: 1.25, pppop: .7, play: 1, home: 1.3, wrong: 1.7, tick: [3, 1.1], "chalk:stroke": 1.45, flap: [4.5, 1.7], nice: 1, "nice:dive": .62,
     deep: .7, "deep:ping": [.42, .34], beast: [2.4, 1.6], "beast:slam": 1, mult: [1.3, 1.1], "final:dive": .62, "final:whip": 4.5, "final:crack": 1, storm: 1 };
   for(const k in S){ const f = S[k], l = LV[k] || 1; S[k] = (o, t, take, ...a) => { const g = o.context.createGain(); g.gain.value = Array.isArray(l) ? l[take === "A" ? 0 : 1] : l; g.connect(o); f(g, t, take, ...a); }; }
   // a scene is everything one moment plays, so a tap-to-skip can cut it off in one go
